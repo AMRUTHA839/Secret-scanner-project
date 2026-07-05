@@ -1,0 +1,44 @@
+{
+  "exclusions": {
+    "extensions": [
+      ".lock",
+      ".png",
+      ".jpg",
+      ".svg",
+      ".pdf",
+      ".woff2",
+      ".min.js",
+      ".map"
+    ],
+    "paths": [
+      "**/test/**",
+      "**/tests/**",
+      "**/__tests__/**",
+      "**/fixtures/**",
+      "**/mocks/**",
+      "**/vendor/**",
+      "**/node_modules/**",
+      "**/.git/**",
+      "**/dist/**",
+      "**/build/**"
+    ],
+    "fingerprints": [
+      "abc123def456...",
+      "789xyz000..."
+    ],
+    "suppressPatterns": [
+      "EXAMPLE_.*",
+      "YOUR_.*_HERE"
+    ],
+    "commitHashes": [
+      "a1b2c3d"
+    ]
+  },
+  "toggles": {
+    "skipGitignore": true,
+    "skipComments": false,
+    "skipSamples": true
+  },
+  "customRules": [],
+  "savedAt": "2026-06-18T17:03:03.810Z"
+}

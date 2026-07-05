@@ -1,0 +1,7 @@
+version: "3"
+
+services:
+  app:
+    environment:
+      DB_PASSWORD: secret123
+      API_KEY: demo123

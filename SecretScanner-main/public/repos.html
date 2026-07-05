@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SecretSentinel — Repositories</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080c;--sf:#0f1117;--sf2:#161b24;--sf3:#1c2333;
+  --bd:rgba(255,255,255,0.06);--bd2:rgba(255,255,255,0.12);
+  --tx:#e2e8f0;--mu:#64748b;--ft:#1e2535;
+  --ac:#6366f1;--ac2:#818cf8;--acd:rgba(99,102,241,0.1);
+  --cr:#ef4444;--crs:rgba(239,68,68,0.1);
+  --hi:#f97316;--his:rgba(249,115,22,0.1);
+  --me:#06b6d4;--mes:rgba(6,182,212,0.1);
+  --lo:#22c55e;--los:rgba(34,197,94,0.1);
+  --bl:#3b82f6;--bls:rgba(59,130,246,0.1);
+  --pu:#8b5cf6;--pus:rgba(139,92,246,0.1);
+  --ye:#eab308;--yes:rgba(234,179,8,0.1);
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --sb:220px;--r:6px;--rl:10px;--rxl:14px;
+}
+[data-theme=light]{--bg:#f0f2f7;--sf:#fff;--sf2:#f8fafc;--sf3:#f1f5f9;--bd:rgba(0,0,0,0.07);--bd2:rgba(0,0,0,0.13);--tx:#0f172a;--mu:#64748b;--ft:#e2e8f0;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px;display:flex}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:rgba(128,128,128,.2);border-radius:3px}
+
+.sb{width:var(--sb);background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;height:100vh}
+.sb-top{padding:14px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px;min-height:56px}
+.sb-logo{width:26px;height:26px;background:var(--ac);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.sb-title{font-weight:700;font-size:13px}
+.sb-sec{padding:10px 12px 4px;font-size:10px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.si{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);cursor:pointer;transition:all .12s;margin:1px 4px}
+.si:hover{background:var(--ft)} .si.act{background:var(--ac);color:#fff}
+.si .ico{font-size:14px;width:20px;text-align:center} .si .lbl{font-size:12px;font-weight:500}
+.sb-bot{padding:10px 8px;border-top:1px solid var(--bd);margin-top:auto}
+.theme-btn{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);color:var(--mu);font-size:12px;padding:6px 10px;cursor:pointer;width:100%;text-align:left}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;height:100vh}
+.topbar{height:52px;border-bottom:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;padding:0 18px;gap:10px;flex-shrink:0}
+.tb-title{font-weight:600;font-size:13px}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
+.breadcrumb span{color:var(--tx);font-weight:500}
+.breadcrumb .sep{opacity:.4}
+.breadcrumb a{color:var(--ac2);cursor:pointer}
+.breadcrumb a:hover{text-decoration:underline}
+.tb-right{margin-left:auto;display:flex;gap:8px}
+
+.view{display:none;flex:1;flex-direction:column;overflow:hidden}
+.view.act{display:flex}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;font-family:var(--sans);font-size:12px;font-weight:600;padding:6px 14px;border-radius:var(--r);border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn-ac{background:var(--ac);color:#fff}.btn-ac:hover{filter:brightness(1.1)}
+.btn-gr{background:transparent;border:1px solid var(--bd);color:var(--mu)}.btn-gr:hover{border-color:var(--bd2);color:var(--tx)}
+.btn-lo{background:var(--los);border:1px solid rgba(34,197,94,.25);color:#86efac}
+.btn-hi{background:var(--his);border:1px solid rgba(249,115,22,.25);color:#fdba74}
+.btn-red{background:var(--crs);border:1px solid rgba(239,68,68,.25);color:#fca5a5}
+.btn-pu{background:var(--pus);border:1px solid rgba(139,92,246,.25);color:#c4b5fd}
+.btn-sm{padding:5px 11px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px}
+
+/* ACTION BAR */
+.action-bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:var(--sf);border-bottom:1px solid var(--bd);flex-shrink:0}
+.action-bar .sep{width:1px;height:20px;background:var(--bd2);margin:0 2px}
+
+/* FILTER BAR */
+.filter-bar{padding:8px 14px;border-bottom:1px solid var(--bd);background:var(--sf2);flex-shrink:0;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.srch{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:0 10px;flex:1;min-width:160px;max-width:240px;transition:border-color .2s}
+.srch:focus-within{border-color:var(--ac)}
+.srch input{background:transparent;border:none;outline:none;color:var(--tx);font-family:var(--mono);font-size:11px;padding:7px 0;width:100%}
+.srch input::placeholder{color:var(--mu)}
+select{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);font-family:var(--mono);font-size:11px;padding:6px 22px 6px 8px;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
+select:focus{border-color:var(--ac)}
+select option{background:#1a1e28}
+
+/* TABLE */
+.table-area{flex:1;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead{position:sticky;top:0;z-index:5}
+thead tr{border-bottom:1px solid var(--bd2)}
+th{font-family:var(--mono);font-size:9px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:9px 12px;background:var(--sf2);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.015);cursor:pointer}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:9px;font-weight:500;padding:2px 6px;border-radius:3px;white-space:nowrap}
+.bdo{width:4px;height:4px;border-radius:50%;flex-shrink:0}
+.brc{background:var(--crs);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}.brc .bdo{background:var(--cr)}
+.brh{background:var(--his);color:#fdba74;border:1px solid rgba(249,115,22,.2)}.brh .bdo{background:var(--hi)}
+.brm{background:var(--mes);color:#67e8f9;border:1px solid rgba(6,182,212,.2)}.brm .bdo{background:var(--me)}
+.brl{background:var(--los);color:#86efac;border:1px solid rgba(34,197,94,.2)}.brl .bdo{background:var(--lo)}
+.bac{background:var(--acd);color:var(--ac2);border:1px solid rgba(99,102,241,.2)}
+.bsn{background:var(--pus);color:#c4b5fd;border:1px solid rgba(139,92,246,.2)}
+.b-pub{background:var(--crs);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}
+.b-prv{background:var(--sf3);color:var(--mu);border:1px solid var(--bd2)}
+
+/* RISK BAR */
+.rs{display:flex;align-items:center;gap:5px}
+.rs-bar{width:50px;height:4px;background:var(--ft);border-radius:2px;overflow:hidden;flex-shrink:0}
+.rs-fill{height:100%;border-radius:2px}
+.rs-n{font-family:var(--mono);font-size:11px;font-weight:700;min-width:22px}
+
+/* SPARKLINE */
+.spark{display:flex;align-items:flex-end;gap:2px;height:24px}
+.spark-b{border-radius:2px 2px 0 0;min-width:4px;opacity:.8}
+
+/* ═══ REPO DETAIL ═══ */
+.detail-page{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* HEADER */
+.repo-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:16px}
+.repo-header-left h1{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.repo-meta-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.repo-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:14px 16px}
+.kpi-n{font-size:24px;font-weight:700;font-family:var(--mono);line-height:1}
+.kpi-l{font-size:10px;color:var(--mu);margin-top:3px}
+.kpi-bar{height:3px;border-radius:2px;margin-top:8px;background:var(--ft);overflow:hidden}
+.kpi-bf{height:100%;border-radius:2px}
+
+/* TABS */
+.tab-bar{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin-bottom:16px}
+.tab{font-size:12px;font-weight:500;padding:8px 16px;cursor:pointer;border:none;background:transparent;color:var(--mu);font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab:hover{color:var(--tx)} .tab.act{color:var(--ac2);border-bottom-color:var(--ac)}
+.tab-pane{display:none} .tab-pane.act{display:block}
+
+/* DETAIL GRID */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:16px}
+.card-title{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.dc-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);font-size:11px;gap:12px}
+.dc-row:last-child{border-bottom:none}
+.dc-k{color:var(--mu);font-family:var(--mono)} .dc-v{color:var(--tx);font-family:var(--mono);text-align:right}
+.dc-v.link{color:var(--ac2);cursor:pointer} .dc-v.link:hover{text-decoration:underline}
+
+/* MB */
+.mb{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.mb:last-child{margin-bottom:0}
+.mb-label{font-size:11px;min-width:80px;color:var(--mu)}
+.mb-t{flex:1;height:4px;background:var(--ft);border-radius:2px;overflow:hidden}
+.mb-f{height:100%;border-radius:2px}
+.mb-n{font-family:var(--mono);font-size:10px;min-width:20px;text-align:right;color:var(--mu)}
+
+/* SCAN HISTORY TABLE */
+.hist-table{width:100%;border-collapse:collapse;font-size:11px}
+.hist-table th{font-family:var(--mono);font-size:9px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px;text-align:left;background:var(--sf2);border-bottom:1px solid var(--bd2)}
+.hist-table td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.hist-table tr:last-child td{border-bottom:none}
+.hist-table tr:hover td{background:rgba(255,255,255,.01)}
+
+/* FINDINGS INLINE */
+.findings-table{width:100%;border-collapse:collapse;font-size:11px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden}
+.findings-table th{font-family:var(--mono);font-size:9px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px;text-align:left;background:var(--sf2);border-bottom:1px solid var(--bd2)}
+.findings-table td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.findings-table tr:last-child td{border-bottom:none}
+.findings-table tr:hover td{background:rgba(255,255,255,.015);cursor:pointer}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--sf2);border:1px solid var(--bd2);border-radius:var(--rl);padding:10px 16px;font-family:var(--mono);font-size:11px;color:var(--tx);z-index:999;transform:translateY(6px);opacity:0;transition:all .2s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(34,197,94,.4);color:#86efac}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.live{animation:pulse 1.5s infinite}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-top">
+    <div class="sb-logo">&#128274;</div>
+    <span class="sb-title">SecretSentinel</span>
+  </div>
+  <div class="sb-sec">Navigation</div>
+  <div class="si" onclick="location.href='dashboard.html'"><span class="ico">&#128200;</span><span class="lbl">Dashboard</span></div>
+  <div class="si" onclick="location.href='findings.html'"><span class="ico">&#128269;</span><span class="lbl">Findings</span></div>
+  <div class="si act"><span class="ico">&#128196;</span><span class="lbl">Repositories</span></div>
+  <div class="si" onclick="location.href='config.html'"><span class="ico">&#9881;</span><span class="lbl">Configuration</span></div>
+  <div class="si"><span class="ico">&#127869;</span><span class="lbl">ServiceNow</span></div>
+  <div class="sb-bot">
+    <button class="theme-btn" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">&#9790; Toggle Theme</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <div class="topbar">
+    <div class="breadcrumb" id="breadcrumb"><span>Repositories</span></div>
+    <div class="tb-right" id="tb-right">
+      <button class="btn btn-gr btn-sm" onclick="t('Config opened','ok');location.href='config.html'">&#9881; Configure Repos</button>
+      <button class="btn btn-ac btn-sm" onclick="t('Scanning all repos...','ok')">&#9654; Scan All</button>
+    </div>
+  </div>
+
+  <!-- ═══ VIEW: REPOS LIST ═══ -->
+  <div class="view act" id="view-list">
+
+    <div class="action-bar">
+      <button class="btn btn-ac btn-sm" onclick="t('Scanning all repos...','ok')">&#9654; Run All Scans</button>
+      <div class="sep"></div>
+      <button class="btn btn-gr btn-sm" onclick="t('Export CSV','ok')">&#8681; Export CSV</button>
+      <button class="btn btn-gr btn-sm" onclick="location.href='config.html'">&#43; Add Repository</button>
+      <span style="margin-left:auto;font-size:10px;font-family:var(--mono);color:var(--mu)">4 repos configured · Last scan 13 min ago</span>
+    </div>
+
+    <div class="filter-bar">
+      <div class="srch">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input placeholder="Search repo name or org...">
+      </div>
+      <select><option value="">All Visibility</option><option>Public</option><option>Private</option></select>
+      <select><option value="">All Risk</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>CLEAN</option></select>
+      <select><option value="">All Status</option><option>Scanning</option><option>Passed</option><option>Failed</option></select>
+      <select><option value="">All Schedules</option><option>Hourly</option><option>Every 6h</option><option>Daily</option><option>Weekly</option><option>Manual</option></select>
+    </div>
+
+    <div class="table-area">
+      <table>
+        <thead>
+          <tr>
+            <th>Repository</th>
+            <th>Org</th>
+            <th>Visibility</th>
+            <th>Schedule</th>
+            <th>Last Scan</th>
+            <th>Next Scan</th>
+            <th>Findings</th>
+            <th>Critical</th>
+            <th>High</th>
+            <th>Risk Score</th>
+            <th>Trend (7d)</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="repos-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ VIEW: REPO DETAIL ═══ -->
+  <div class="view" id="view-detail">
+    <div class="detail-page" id="detail-content"></div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast-el"></div>
+
+<script>
+const REPOS = [
+  { id:1, name:'legacy-php-crm', org:'corp', url:'https://github.com/corp/legacy-php-crm',
+    visibility:'Public', branch:'main', allBranches:false, depth:100,
+    schedule:'Every 6h', lastScan:'2026-06-16 14:00', lastScanAgo:'3h ago',
+    nextScan:'2026-06-16 20:00', nextScanIn:'3h',
+    status:'CRITICAL', scanning:true,
+    findings:8, critical:5, high:3, medium:0, low:0,
+    riskScore:92, scannedFiles:1240, scanDuration:'4m 12s',
+    token:'ghp_••••mZ9Q', tokenExpiry:'2026-07-11',
+    trend:[2,3,5,6,8,8,8], trendColor:'var(--cr)',
+    description:'Legacy PHP CRM application — production system handling customer data.',
+    language:'PHP', size:'48 MB', stars:0, forks:2, openPRs:3,
+    lastCommit:'2026-06-16 10:22', defaultBranch:'main',
+    scanHistory:[
+      {date:'2026-06-16 14:00', duration:'4m 12s', findings:8, status:'CRITICAL', files:1240},
+      {date:'2026-06-16 08:00', duration:'4m 08s', findings:7, status:'CRITICAL', files:1238},
+      {date:'2026-06-16 02:00', duration:'4m 21s', findings:7, status:'CRITICAL', files:1236},
+      {date:'2026-06-15 20:00', duration:'3m 58s', findings:6, status:'HIGH',     files:1234},
+      {date:'2026-06-15 14:00', duration:'4m 02s', findings:5, status:'HIGH',     files:1232},
+    ],
+    findings_list:[
+      {id:1,type:'AWS Access Key',file:'config.php',line:42,severity:'CRITICAL',riskScore:96,status:'Open'},
+      {id:3,type:'Database Conn String',file:'.env',line:7,severity:'CRITICAL',riskScore:88,status:'Open'},
+      {id:7,type:'Hardcoded Password',file:'docker-compose.yml',line:22,severity:'HIGH',riskScore:68,status:'Open'},
+    ]
+  },
+  { id:2, name:'knowledge-ai', org:'ravikanukollu', url:'https://github.com/ravikanukollu/knowledge-ai',
+    visibility:'Private', branch:'main', allBranches:false, depth:50,
+    schedule:'Daily 2 AM', lastScan:'2026-06-16 02:00', lastScanAgo:'13h ago',
+    nextScan:'2026-06-17 02:00', nextScanIn:'11h',
+    status:'HIGH', scanning:false,
+    findings:12, critical:2, high:5, medium:3, low:2,
+    riskScore:74, scannedFiles:892, scanDuration:'2m 38s',
+    token:'ghp_••••Xk3R', tokenExpiry:'2026-07-03',
+    trend:[4,5,6,8,10,11,12], trendColor:'var(--hi)',
+    description:'AI-powered knowledge management system with RAG pipeline.',
+    language:'Python / TypeScript', size:'22 MB', stars:14, forks:3, openPRs:7,
+    lastCommit:'2026-06-16 09:15', defaultBranch:'main',
+    scanHistory:[
+      {date:'2026-06-16 02:00', duration:'2m 38s', findings:12, status:'HIGH', files:892},
+      {date:'2026-06-15 02:00', duration:'2m 41s', findings:11, status:'HIGH', files:887},
+      {date:'2026-06-14 02:00', duration:'2m 29s', findings:10, status:'HIGH', files:882},
+    ],
+    findings_list:[
+      {id:4,type:'GitHub Personal Token',file:'scripts/deploy.sh',line:18,severity:'HIGH',riskScore:82,status:'Open'},
+      {id:5,type:'Stripe Secret Key',file:'app/settings.py',line:33,severity:'HIGH',riskScore:79,status:'Accepted Risk'},
+      {id:8,type:'Generic API Key',file:'tests/fixtures.js',line:5,severity:'MEDIUM',riskScore:22,status:'False Positive'},
+    ]
+  },
+  { id:3, name:'infra-scripts', org:'corp', url:'https://github.com/corp/infra-scripts',
+    visibility:'Private', branch:'main', allBranches:true, depth:200,
+    schedule:'Weekly Mon', lastScan:'2026-06-09 02:00', lastScanAgo:'7d ago',
+    nextScan:'2026-06-16 02:00', nextScanIn:'Overdue',
+    status:'HIGH', scanning:false,
+    findings:3, critical:1, high:1, medium:1, low:0,
+    riskScore:61, scannedFiles:342, scanDuration:'8m 55s',
+    token:'ghp_••••pL1T', tokenExpiry:'2026-08-01',
+    trend:[1,1,2,2,3,3,3], trendColor:'var(--hi)',
+    description:'Infrastructure automation scripts — Terraform, Ansible, deploy tooling.',
+    language:'Shell / HCL', size:'8 MB', stars:0, forks:1, openPRs:1,
+    lastCommit:'2026-06-10 14:30', defaultBranch:'main',
+    scanHistory:[
+      {date:'2026-06-09 02:00', duration:'8m 55s', findings:3, status:'HIGH', files:342},
+      {date:'2026-06-02 02:00', duration:'8m 40s', findings:2, status:'HIGH', files:339},
+      {date:'2026-05-26 02:00', duration:'8m 22s', findings:2, status:'HIGH', files:337},
+    ],
+    findings_list:[
+      {id:2,type:'Private Key (RSA)',file:'.ssh/id_rsa',line:1,severity:'CRITICAL',riskScore:91,status:'Open'},
+      {id:6,type:'AWS Access Key',file:'terraform.tfvars',line:14,severity:'HIGH',riskScore:75,status:'Resolved'},
+    ]
+  },
+  { id:4, name:'ml-pipeline', org:'corp', url:'https://github.com/corp/ml-pipeline',
+    visibility:'Public', branch:'main', allBranches:false, depth:50,
+    schedule:'Manual', lastScan:'2026-06-01 10:30', lastScanAgo:'15d ago',
+    nextScan:'—', nextScanIn:'—',
+    status:'CLEAN', scanning:false,
+    findings:0, critical:0, high:0, medium:0, low:0,
+    riskScore:12, scannedFiles:678, scanDuration:'1m 02s',
+    token:'None', tokenExpiry:'—',
+    trend:[0,0,0,0,0,0,0], trendColor:'var(--lo)',
+    description:'ML training and inference pipeline — PyTorch models and data processing.',
+    language:'Python', size:'15 MB', stars:8, forks:2, openPRs:2,
+    lastCommit:'2026-06-14 11:00', defaultBranch:'main',
+    scanHistory:[
+      {date:'2026-06-01 10:30', duration:'1m 02s', findings:0, status:'CLEAN', files:678},
+      {date:'2026-05-15 10:00', duration:'58s',    findings:0, status:'CLEAN', files:671},
+    ],
+    findings_list:[]
+  },
+];
+
+/* ═══ RENDER REPOS LIST ═══ */
+function renderList() {
+  const tbody = document.getElementById('repos-tbody');
+  tbody.innerHTML = '';
+  REPOS.forEach(r => {
+    const riskBadge = {
+      CRITICAL:'<span class="badge brc"><span class="bdo"></span>CRITICAL</span>',
+      HIGH:'<span class="badge brh"><span class="bdo"></span>HIGH</span>',
+      MEDIUM:'<span class="badge brm"><span class="bdo"></span>MEDIUM</span>',
+      CLEAN:'<span class="badge brl"><span class="bdo"></span>Clean</span>',
+    }[r.status];
+    const visBadge = r.visibility==='Public'
+      ? '<span class="badge b-pub">Public</span>'
+      : '<span class="badge b-prv">Private</span>';
+    const rsColor = r.riskScore>=80?'var(--cr)':r.riskScore>=60?'var(--hi)':r.riskScore>=40?'var(--me)':'var(--lo)';
+    const scanning = r.scanning
+      ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);color:var(--lo)"><span class="live" style="width:6px;height:6px;border-radius:50%;background:var(--lo);display:inline-block"></span>Scanning</span>'
+      : '';
+    const sparkBars = r.trend.map((v,i) => {
+      const h = Math.max(4, Math.round((v / Math.max(...r.trend, 1)) * 24));
+      return `<div class="spark-b" style="height:${h}px;width:5px;background:${r.trendColor}"></div>`;
+    }).join('');
+
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr onclick="openRepo(${r.id})">
+        <td>
+          <div style="font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ac2)">${r.name}</div>
+          <div style="font-size:10px;color:var(--mu);margin-top:2px">${r.branch} · depth ${r.depth}</div>
+        </td>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--mu)">${r.org}</td>
+        <td>${visBadge}</td>
+        <td style="font-family:var(--mono);font-size:10px;color:var(--me)">${r.schedule}</td>
+        <td>
+          <div style="font-family:var(--mono);font-size:11px">${r.lastScan}</div>
+          <div style="font-size:10px;color:var(--mu)">${r.lastScanAgo}</div>
+        </td>
+        <td>
+          <div style="font-family:var(--mono);font-size:11px;color:${r.nextScanIn==='Overdue'?'var(--cr)':'var(--tx)'}">${r.nextScan==='—'?'—':r.nextScanIn}</div>
+        </td>
+        <td style="font-family:var(--mono);font-size:12px;font-weight:700">${r.findings}</td>
+        <td style="font-family:var(--mono);font-size:12px;font-weight:700;color:${r.critical?'var(--cr)':'var(--mu)'}">${r.critical}</td>
+        <td style="font-family:var(--mono);font-size:12px;font-weight:700;color:${r.high?'var(--hi)':'var(--mu)'}">${r.high}</td>
+        <td>
+          <div class="rs">
+            <div class="rs-bar"><div class="rs-fill" style="width:${r.riskScore}%;background:${rsColor}"></div></div>
+            <span class="rs-n" style="color:${rsColor}">${r.riskScore}</span>
+          </div>
+        </td>
+        <td><div class="spark">${sparkBars}</div></td>
+        <td>${riskBadge} ${scanning}</td>
+        <td onclick="event.stopPropagation()">
+          <div style="display:flex;gap:4px">
+            <button class="btn btn-lo btn-xs" onclick="t('Scan started for ${r.name}','ok')">&#9654;</button>
+            <button class="btn btn-gr btn-xs" onclick="openRepo(${r.id})">&#128270;</button>
+          </div>
+        </td>
+      </tr>`);
+  });
+}
+
+/* ═══ RENDER REPO DETAIL ═══ */
+function openRepo(id) {
+  const r = REPOS.find(x => x.id === id);
+  if (!r) return;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('act'));
+  document.getElementById('view-detail').classList.add('act');
+  document.getElementById('breadcrumb').innerHTML =
+    `<a onclick="showList()">Repositories</a><span class="sep">›</span><span>${r.name}</span>`;
+  document.getElementById('tb-right').innerHTML =
+    `<button class="btn btn-gr btn-sm" onclick="t('Opening config...','ok');location.href='config.html'">&#9881; Configure</button>
+     <button class="btn btn-lo btn-sm" onclick="t('Scan triggered for ${r.name}','ok')">&#9654; Run Scan Now</button>`;
+
+  const rsColor = r.riskScore>=80?'var(--cr)':r.riskScore>=60?'var(--hi)':r.riskScore>=40?'var(--me)':'var(--lo)';
+  const riskBadge = {CRITICAL:'brc',HIGH:'brh',MEDIUM:'brm',CLEAN:'brl'}[r.status]||'brl';
+  const visBadge = r.visibility==='Public' ? 'b-pub' : 'b-prv';
+
+  const histRows = r.scanHistory.map(h => {
+    const sc = {CRITICAL:'brc',HIGH:'brh',MEDIUM:'brm',CLEAN:'brl'}[h.status]||'brl';
+    return `<tr>
+      <td style="font-family:var(--mono);font-size:11px">${h.date}</td>
+      <td style="font-family:var(--mono);font-size:11px">${h.duration}</td>
+      <td style="font-family:var(--mono);font-size:11px">${h.files.toLocaleString()}</td>
+      <td style="font-family:var(--mono);font-size:12px;font-weight:700;color:${h.findings?'var(--hi)':'var(--lo)'}">${h.findings}</td>
+      <td><span class="badge ${sc}"><span class="bdo"></span>${h.status}</span></td>
+      <td><button class="btn btn-gr btn-xs" onclick="t('Opening scan log...','ok')">&#128196; Log</button></td>
+    </tr>`;
+  }).join('');
+
+  const findingRows = r.findings_list.length ? r.findings_list.map(f => {
+    const fc = {CRITICAL:'brc',HIGH:'brh',MEDIUM:'brm',LOW:'brl'}[f.severity]||'brl';
+    const rsC = f.riskScore>=80?'var(--cr)':f.riskScore>=60?'var(--hi)':'var(--me)';
+    const st = {Open:'b-open',Resolved:'b-res','False Positive':'b-fp','Accepted Risk':'b-acc'}[f.status]||'b-open';
+    return `<tr onclick="location.href='findings.html'">
+      <td style="font-family:var(--mono);font-size:10px;color:var(--mu)">#${String(f.id).padStart(3,'0')}</td>
+      <td style="font-family:var(--mono);font-size:11px">${f.type}</td>
+      <td><span style="font-family:var(--mono);font-size:10px;color:var(--ac2)">${f.file}</span><span style="color:var(--mu);font-family:var(--mono);font-size:10px">:${f.line}</span></td>
+      <td><span class="badge ${fc}"><span class="bdo"></span>${f.severity}</span></td>
+      <td><div class="rs"><div class="rs-bar"><div class="rs-fill" style="width:${f.riskScore}%;background:${rsC}"></div></div><span class="rs-n" style="color:${rsC}">${f.riskScore}</span></div></td>
+      <td><span class="badge ${st}">${f.status}</span></td>
+      <td><button class="btn btn-gr btn-xs" onclick="location.href='findings.html'">&#128270;</button></td>
+    </tr>`;
+  }).join('')
+  : `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--mu);font-family:var(--mono);font-size:12px">No findings — repository is clean</td></tr>`;
+
+  const tokenWarn = r.tokenExpiry !== '—' ? `<div style="font-size:10px;color:var(--ye);font-family:var(--mono);margin-top:6px;background:var(--yes);border:1px solid rgba(234,179,8,.2);padding:4px 8px;border-radius:var(--r)">&#9888; Token expires ${r.tokenExpiry}</div>` : '';
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="repo-header">
+      <div class="repo-header-left">
+        <h1>${r.name}</h1>
+        <div class="repo-meta-chips">
+          <span class="badge ${visBadge}">${r.visibility}</span>
+          <span class="badge ${riskBadge}"><span class="bdo"></span>${r.status}</span>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--mu)">${r.org} / ${r.name}</span>
+          <span class="badge bac" onclick="window.open('${r.url}')" style="cursor:pointer">&#128279; GitHub &#8599;</span>
+        </div>
+        <div style="font-size:12px;color:var(--mu);margin-top:8px">${r.description}</div>
+      </div>
+      <div class="repo-actions">
+        <button class="btn btn-lo" onclick="t('Scan triggered for ${r.name}','ok')">&#9654; Run Scan Now</button>
+        <button class="btn btn-gr" onclick="t('Opening config...','ok');location.href='config.html'">&#9881; Configure</button>
+        <button class="btn btn-gr" onclick="t('Opening findings...','ok');location.href='findings.html'">&#128269; All Findings</button>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-n" style="color:${rsColor}">${r.riskScore}</div>
+        <div class="kpi-l">Risk Score</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:${r.riskScore}%;background:${rsColor}"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n">${r.findings}</div>
+        <div class="kpi-l">Total Findings</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:${Math.min(r.findings*8,100)}%;background:var(--ac)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n" style="color:${r.critical?'var(--cr)':'var(--mu)'}">${r.critical}</div>
+        <div class="kpi-l">Critical</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:${r.critical*12}%;background:var(--cr)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n" style="color:${r.high?'var(--hi)':'var(--mu)'}">${r.high}</div>
+        <div class="kpi-l">High</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:${r.high*10}%;background:var(--hi)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n" style="color:var(--me)">${r.scannedFiles.toLocaleString()}</div>
+        <div class="kpi-l">Files Scanned</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:70%;background:var(--me)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n" style="color:var(--lo)">${r.scanDuration}</div>
+        <div class="kpi-l">Last Scan Duration</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:40%;background:var(--lo)"></div></div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tab-bar">
+      <button class="tab act" onclick="switchTab(this,'tp-overview')">Overview</button>
+      <button class="tab" onclick="switchTab(this,'tp-findings')">Findings (${r.findings})</button>
+      <button class="tab" onclick="switchTab(this,'tp-history')">Scan History (${r.scanHistory.length})</button>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div class="tab-pane act" id="tp-overview">
+      <div class="detail-grid">
+        <div class="card">
+          <div class="card-title">Repository Metadata</div>
+          <div class="dc-row"><span class="dc-k">Full Name</span><span class="dc-v">${r.org}/${r.name}</span></div>
+          <div class="dc-row"><span class="dc-k">URL</span><span class="dc-v link" onclick="t('Opening...','ok')">${r.url}</span></div>
+          <div class="dc-row"><span class="dc-k">Visibility</span><span class="dc-v">${r.visibility}</span></div>
+          <div class="dc-row"><span class="dc-k">Language</span><span class="dc-v">${r.language}</span></div>
+          <div class="dc-row"><span class="dc-k">Size</span><span class="dc-v">${r.size}</span></div>
+          <div class="dc-row"><span class="dc-k">Default Branch</span><span class="dc-v">${r.defaultBranch}</span></div>
+          <div class="dc-row"><span class="dc-k">Open PRs</span><span class="dc-v">${r.openPRs}</span></div>
+          <div class="dc-row"><span class="dc-k">Last Commit</span><span class="dc-v">${r.lastCommit}</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Scan Configuration</div>
+          <div class="dc-row"><span class="dc-k">Schedule</span><span class="dc-v" style="color:var(--me)">${r.schedule}</span></div>
+          <div class="dc-row"><span class="dc-k">Last Scan</span><span class="dc-v">${r.lastScan}</span></div>
+          <div class="dc-row"><span class="dc-k">Next Scan</span><span class="dc-v" style="color:${r.nextScanIn==='Overdue'?'var(--cr)':'var(--tx)'}">${r.nextScan} ${r.nextScanIn!=='—'?'('+r.nextScanIn+')':''}</span></div>
+          <div class="dc-row"><span class="dc-k">Clone Depth</span><span class="dc-v">${r.depth} commits</span></div>
+          <div class="dc-row"><span class="dc-k">Branches</span><span class="dc-v">${r.allBranches?'All branches':'Default only'}</span></div>
+          <div class="dc-row"><span class="dc-k">Token</span><span class="dc-v">${r.token}</span></div>
+          <div class="dc-row"><span class="dc-k">Token Expiry</span><span class="dc-v" style="color:${r.tokenExpiry==='—'?'var(--mu)':'var(--ye)'}">${r.tokenExpiry}</span></div>
+          ${tokenWarn}
+        </div>
+        <div class="card">
+          <div class="card-title">Risk Breakdown</div>
+          <div class="mb"><span class="mb-label">Critical</span><div class="mb-t"><div class="mb-f" style="width:${r.findings?r.critical/r.findings*100:0}%;background:var(--cr)"></div></div><span class="mb-n">${r.critical}</span></div>
+          <div class="mb"><span class="mb-label">High</span><div class="mb-t"><div class="mb-f" style="width:${r.findings?r.high/r.findings*100:0}%;background:var(--hi)"></div></div><span class="mb-n">${r.high}</span></div>
+          <div class="mb"><span class="mb-label">Medium</span><div class="mb-t"><div class="mb-f" style="width:${r.findings?r.medium/r.findings*100:0}%;background:var(--me)"></div></div><span class="mb-n">${r.medium}</span></div>
+          <div class="mb"><span class="mb-label">Low</span><div class="mb-t"><div class="mb-f" style="width:${r.findings?r.low/r.findings*100:0}%;background:var(--lo)"></div></div><span class="mb-n">${r.low}</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Scan Summary</div>
+          <div class="dc-row"><span class="dc-k">Duration</span><span class="dc-v">${r.scanDuration}</span></div>
+          <div class="dc-row"><span class="dc-k">Files Scanned</span><span class="dc-v">${r.scannedFiles.toLocaleString()}</span></div>
+          <div class="dc-row"><span class="dc-k">New Findings</span><span class="dc-v" style="color:${r.findings?'var(--cr)':'var(--lo)'}">${r.findings}</span></div>
+          <div class="dc-row"><span class="dc-k">Overall Risk</span><span class="dc-v"><span class="badge ${riskBadge}"><span class="bdo"></span>${r.status}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINDINGS TAB -->
+    <div class="tab-pane" id="tp-findings">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button class="btn btn-gr btn-sm" onclick="location.href='findings.html'">&#128269; View in Findings</button>
+      </div>
+      <table class="findings-table">
+        <thead><tr><th>ID</th><th>Secret Type</th><th>File : Line</th><th>Severity</th><th>Risk Score</th><th>Status</th><th></th></tr></thead>
+        <tbody>${findingRows}</tbody>
+      </table>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div class="tab-pane" id="tp-history">
+      <table class="hist-table">
+        <thead><tr><th>Scan Date</th><th>Duration</th><th>Files</th><th>Findings</th><th>Result</th><th>Log</th></tr></thead>
+        <tbody>${histRows}</tbody>
+      </table>
+    </div>`;
+}
+
+function showList() {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('act'));
+  document.getElementById('view-list').classList.add('act');
+  document.getElementById('breadcrumb').innerHTML = '<span>Repositories</span>';
+  document.getElementById('tb-right').innerHTML =
+    `<button class="btn btn-gr btn-sm" onclick="location.href='config.html'">&#9881; Configure Repos</button>
+     <button class="btn btn-ac btn-sm" onclick="t('Scanning all repos...','ok')">&#9654; Scan All</button>`;
+}
+
+function switchTab(el, paneId) {
+  el.closest('.detail-page').querySelectorAll('.tab').forEach(t => t.classList.remove('act'));
+  el.closest('.detail-page').querySelectorAll('.tab-pane').forEach(p => p.classList.remove('act'));
+  el.classList.add('act');
+  document.getElementById(paneId).classList.add('act');
+}
+
+function t(msg, type) {
+  const el = document.getElementById('toast-el');
+  el.textContent = (type==='ok'?'✓ ':'✕ ') + msg;
+  el.className = 'toast show ' + (type||'');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// Load real repos from dashboard-admin localStorage
+(function(){
+  try{
+    const stored = localStorage.getItem('ss_repos');
+    if(!stored) return;
+    const real = JSON.parse(stored);
+    if(!real || !real.length) return;
+    // Convert real repo format to mock display format
+    const converted = real.map((r, i) => {
+      const nameFull = (r.url||'').replace(/\.git$/,'').replace(/\/$/,'').split('/').slice(-2);
+      const org = nameFull.length>=2 ? nameFull[0] : 'unknown';
+      const name = nameFull.length>=2 ? nameFull[1] : (nameFull[0]||r.url);
+      const f = r.findings || {critical:0,high:0,medium:0,low:0};
+      const c=f.critical||0, h=f.high||0, m=f.medium||0, l=f.low||0, tot=c+h+m+l;
+      const rs = r._riskScore || 0;
+      const scanStatus = r._riskLabel
+        ? (r._riskLabel==='LOW'?'CLEAN':r._riskLabel)
+        : (tot===0?'CLEAN': rs>=80?'CRITICAL': rs>=60?'HIGH': rs>=40?'MEDIUM':'LOW');
+      return {
+        id: 1000+i, _idx: i,
+        name, org, url: r.url||'',
+        visibility: 'Private',
+        branch: r.branch||'Default branch only', allBranches: false,
+        depth: parseInt(r.depth)||50,
+        schedule: r._cron||'Manual',
+        lastScan: r.lastRun||'—', lastScanAgo: r.lastRun?'recently':'—',
+        nextScan: r.nextRun||'—', nextScanIn: '—',
+        status: scanStatus, scanning: r.status==='scanning',
+        findings: tot, critical: c, high: h, medium: m, low: l,
+        riskScore: rs, scannedFiles: 0, scanDuration: '—',
+        token: r.token ? ('ghp_••••'+r.token.slice(-4)) : '—',
+        tokenExpiry: '—',
+        trend: [0,0,0,0,0,0,tot], trendColor: rs>=60?'var(--hi)':'var(--lo)',
+        description: r.url||'',
+        language: '—', size: '—', stars: 0, forks: 0, openPRs: 0,
+        lastCommit: r.lastRun||'—', defaultBranch: r.branch||'main',
+        scanHistory: r.lastRun ? [{date:r.lastRun, duration:'—', findings:tot, status:scanStatus, files:0}] : [],
+        findings_list: (r._details||[]).slice(0,50).map((d,j)=>({
+          id: j+1, type: d.desc||d.rule||'Secret',
+          file: d.file||'—', line: d.line||1,
+          severity: d.severity||'LOW',
+          riskScore: d._riskScore||50, status:'Open'
+        }))
+      };
+    });
+    // Replace mock data with real data
+    REPOS.splice(0, REPOS.length, ...converted);
+  }catch(e){}
+})();
+
+// Auto-open repo detail if ?idx= param is present
+(function(){
+  const idx = new URLSearchParams(location.search).get('idx');
+  if(idx !== null) { renderList(); openRepo(1000 + parseInt(idx)); return; }
+  renderList();
+})();
+</script>
+</body>
+</html>

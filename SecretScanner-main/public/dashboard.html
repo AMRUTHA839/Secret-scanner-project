@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SecretSentinel — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080c;--sf:#0f1117;--sf2:#161b24;--sf3:#1c2333;
+  --bd:rgba(255,255,255,0.06);--bd2:rgba(255,255,255,0.12);
+  --tx:#e2e8f0;--mu:#64748b;--ft:#1e2535;
+  --ac:#6366f1;--ac2:#818cf8;--acd:rgba(99,102,241,0.1);
+  --cr:#ef4444;--crs:rgba(239,68,68,0.1);
+  --hi:#f97316;--his:rgba(249,115,22,0.1);
+  --me:#06b6d4;--mes:rgba(6,182,212,0.1);
+  --lo:#22c55e;--los:rgba(34,197,94,0.1);
+  --bl:#3b82f6;--bls:rgba(59,130,246,0.1);
+  --pu:#8b5cf6;--pus:rgba(139,92,246,0.1);
+  --ye:#eab308;--yes:rgba(234,179,8,0.1);
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --sb:240px;--r:6px;--rl:10px;--rxl:14px;
+}
+[data-theme=light]{
+  --bg:#f0f2f7;--sf:#fff;--sf2:#f8fafc;--sf3:#f1f5f9;
+  --bd:rgba(0,0,0,0.07);--bd2:rgba(0,0,0,0.13);--tx:#0f172a;--mu:#64748b;--ft:#e2e8f0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px;display:flex}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:rgba(128,128,128,.2);border-radius:3px}
+
+/* SIDEBAR */
+.sb{width:var(--sb);background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;height:100vh;overflow:hidden}
+.sb-top{padding:14px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px;min-height:56px}
+.sb-logo{width:26px;height:26px;background:var(--ac);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.sb-title{font-weight:700;font-size:13px}
+.sb-tog{margin-left:auto;background:none;border:none;color:var(--mu);cursor:pointer;font-size:14px}
+.sb-sec{padding:10px 12px 4px;font-size:10px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.si{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);cursor:pointer;transition:all .12s;margin:1px 4px}
+.si:hover{background:var(--ft)}
+.si.act{background:var(--ac);color:#fff}
+.si .ico{font-size:15px;width:22px;text-align:center}
+.si .lbl{font-size:12px;font-weight:500}
+.repo-list{padding:0 4px;flex:1;overflow-y:auto}
+.ri{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:var(--r);cursor:pointer;transition:all .12s;margin:1px 0}
+.ri:hover{background:var(--ft)}
+.ri.act{background:var(--pus);border-left:2px solid var(--pu)}
+.rd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.rn{font-size:11px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc{margin-left:auto;font-size:10px;font-family:var(--mono);color:var(--mu)}
+.sb-bot{padding:10px 8px;border-top:1px solid var(--bd)}
+.theme-btn{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);color:var(--mu);font-size:12px;padding:6px 10px;cursor:pointer;width:100%;text-align:left}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;height:100vh}
+.topbar{height:52px;border-bottom:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0}
+.tb-title{font-weight:600;font-size:13px}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tb-range{display:flex;gap:2px}
+.tbt{font-size:11px;padding:4px 11px;border-radius:var(--r);cursor:pointer;border:none;background:transparent;color:var(--mu);font-family:var(--sans);font-weight:500;transition:all .12s}
+.tbt:hover{color:var(--tx);background:var(--ft)}
+.tbt.act{background:var(--acd);color:var(--ac2)}
+.content{flex:1;overflow-y:auto;padding:18px 20px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;font-weight:600;padding:6px 14px;border-radius:var(--r);border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn-gr{background:transparent;border:1px solid var(--bd);color:var(--mu)}.btn-gr:hover{border-color:var(--bd2);color:var(--tx)}
+.btn-sm{padding:4px 10px;font-size:11px}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:14px 16px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden;user-select:none}
+.kpi:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 4px 20px rgba(99,102,241,.15)}
+.kpi-ico{font-size:16px;margin-bottom:6px}
+.kpi-n{font-size:26px;font-weight:700;letter-spacing:-.04em;font-family:var(--mono);line-height:1}
+.kpi-l{font-size:10px;color:var(--mu);margin-top:3px;font-weight:500}
+.kpi-bar{height:3px;border-radius:2px;margin-top:10px;background:var(--ft);overflow:hidden}
+.kpi-bf{height:100%;border-radius:2px}
+.kpi-trend{position:absolute;top:12px;right:12px;font-size:10px;font-family:var(--mono);display:flex;align-items:center;gap:2px}
+.trend-up{color:var(--cr)}.trend-dn{color:var(--lo)}.trend-neu{color:var(--mu)}
+
+/* CHARTS GRID */
+.charts-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.charts-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.charts-row3{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:14px}
+.chart-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:14px 16px}
+.chart-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chart-t{font-size:12px;font-weight:600}
+.chart-sub{font-size:10px;color:var(--mu);font-family:var(--mono)}
+.chart-wrap{position:relative}
+.chart-wrap.h180{height:180px}
+.chart-wrap.h200{height:200px}
+.chart-wrap.h220{height:220px}
+.chart-wrap.h160{height:160px}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:9px;font-weight:500;padding:2px 6px;border-radius:3px;letter-spacing:.03em;white-space:nowrap}
+.bdo{width:4px;height:4px;border-radius:50%;flex-shrink:0}
+.brc{background:var(--crs);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}.brc .bdo{background:var(--cr)}
+.brh{background:var(--his);color:#fdba74;border:1px solid rgba(249,115,22,.2)}.brh .bdo{background:var(--hi)}
+.brm{background:var(--mes);color:#67e8f9;border:1px solid rgba(6,182,212,.2)}.brm .bdo{background:var(--me)}
+.brl{background:var(--los);color:#86efac;border:1px solid rgba(34,197,94,.2)}.brl .bdo{background:var(--lo)}
+.bac{background:var(--acd);color:var(--ac2);border:1px solid rgba(99,102,241,.2)}
+
+/* MINI BAR */
+.mb{display:flex;align-items:center;gap:7px}
+.mb-t{flex:1;height:4px;background:var(--ft);border-radius:2px;overflow:hidden}
+.mb-f{height:100%;border-radius:2px;transition:width .6s}
+.mb-n{font-family:var(--mono);font-size:10px;min-width:24px;text-align:right;color:var(--mu)}
+.mb-label{font-size:11px;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* TABLE */
+.tcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead tr{border-bottom:1px solid var(--bd2)}
+th{font-family:var(--mono);font-size:9px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:9px 12px;background:var(--sf2)}
+td{padding:9px 12px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+
+/* RISK SCORE BAR */
+.rs-wrap{display:flex;align-items:center;gap:6px}
+.rs-bar{width:60px;height:4px;background:var(--ft);border-radius:2px;overflow:hidden;flex-shrink:0}
+.rs-fill{height:100%;border-radius:2px}
+.rs-n{font-family:var(--mono);font-size:10px;min-width:24px}
+
+/* HEATMAP */
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}
+.hc{height:14px;border-radius:2px;cursor:pointer;transition:transform .1s}
+.hc:hover{transform:scale(1.15)}
+.hc-0{background:var(--ft)}
+.hc-1{background:rgba(34,197,94,.3)}
+.hc-2{background:rgba(234,179,8,.4)}
+.hc-3{background:rgba(249,115,22,.5)}
+.hc-4{background:rgba(239,68,68,.7)}
+.hm-labels{display:flex;justify-content:space-between;font-size:9px;font-family:var(--mono);color:var(--mu);margin-bottom:4px}
+
+/* ACTIVITY FEED */
+.feed-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);align-items:flex-start}
+.feed-item:last-child{border-bottom:none}
+.feed-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.feed-body{flex:1;min-width:0}
+.feed-msg{font-size:12px;line-height:1.4}
+.feed-meta{font-size:10px;color:var(--mu);font-family:var(--mono);margin-top:2px}
+.feed-badge{flex-shrink:0}
+
+/* HEALTH RING */
+.health-wrap{display:flex;align-items:center;justify-content:center;gap:20px;padding:10px 0}
+.health-ring{position:relative;width:90px;height:90px}
+.health-ring svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--ft);stroke-width:8}
+.ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s}
+.health-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.health-pct{font-size:18px;font-weight:700;font-family:var(--mono);line-height:1}
+.health-txt{font-size:9px;color:var(--mu);margin-top:1px}
+.health-legend{display:flex;flex-direction:column;gap:8px}
+.hleg{display:flex;align-items:center;gap:8px;font-size:11px}
+.hleg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.hleg-val{font-family:var(--mono);margin-left:auto;color:var(--mu)}
+
+/* STAT PILLS */
+.stat-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.stat-pill{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:8px 12px;text-align:center;flex:1;min-width:70px}
+.sp-n{font-size:18px;font-weight:700;font-family:var(--mono)}
+.sp-l{font-size:9px;color:var(--mu);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+
+/* SECTION HEADER */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-hdr h3{font-size:12px;font-weight:600}
+
+/* SPARKLINE */
+.sparkline{display:flex;align-items:flex-end;gap:2px;height:32px}
+.spark-bar{flex:1;border-radius:2px 2px 0 0;min-width:4px;opacity:.7;transition:opacity .2s}
+.spark-bar:hover{opacity:1}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.live{animation:pulse 1.5s infinite}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-top">
+    <div class="sb-logo">&#128274;</div>
+    <span class="sb-title">SecretSentinel</span>
+    <button class="sb-tog">&#9664;</button>
+  </div>
+  <div class="sb-sec">Navigation</div>
+  <div class="si act"><span class="ico">&#128200;</span><span class="lbl">Dashboard</span></div>
+  <div class="si" onclick="location.href='findings.html'"><span class="ico">&#128269;</span><span class="lbl">Findings</span></div>
+  <div class="si" onclick="location.href='repos.html'"><span class="ico">&#128196;</span><span class="lbl">Repositories</span></div>
+  <div class="si" onclick="location.href='config.html'"><span class="ico">&#9881;</span><span class="lbl">Configuration</span></div>
+  <div class="si"><span class="ico">&#127869;</span><span class="lbl">ServiceNow</span></div>
+
+  <div class="sb-sec">Repos at Risk</div>
+  <div class="repo-list">
+    <div class="ri act"><div class="rd" style="background:var(--ac)"></div><span class="rn">All repos</span><span class="rc">23</span></div>
+    <div class="ri"><div class="rd" style="background:var(--cr)"></div><span class="rn">legacy-php-crm</span><span class="rc">8</span></div>
+    <div class="ri"><div class="rd" style="background:var(--hi)"></div><span class="rn">knowledge-ai</span><span class="rc">12</span></div>
+    <div class="ri"><div class="rd" style="background:var(--cr)"></div><span class="rn">infra-scripts</span><span class="rc">3</span></div>
+    <div class="ri"><div class="rd" style="background:var(--lo)"></div><span class="rn">ml-pipeline</span><span class="rc">0</span></div>
+  </div>
+  <div class="sb-bot">
+    <button class="theme-btn" onclick="toggleTheme()">&#9790; Toggle Theme</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <span class="tb-title">Security Dashboard</span>
+    <div style="font-size:10px;font-family:var(--mono);color:var(--mu);margin-left:8px">Last scan: <span style="color:var(--lo)">13 min ago</span></div>
+    <div class="tb-right">
+      <div class="tb-range">
+        <button class="tbt" onclick="setRange(this)">24h</button>
+        <button class="tbt act" onclick="setRange(this)">7d</button>
+        <button class="tbt" onclick="setRange(this)">30d</button>
+        <button class="tbt" onclick="setRange(this)">90d</button>
+      </div>
+      <button class="btn btn-gr btn-sm">&#8681; Export PDF</button>
+      <button class="btn btn-gr btn-sm">&#8635; Refresh</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- KPI ROW -->
+    <!-- KPI hint -->
+    <div style="font-size:10px;font-family:var(--mono);color:var(--mu);margin-bottom:6px;display:flex;align-items:center;gap:5px">
+      <span style="background:var(--acd);color:var(--ac2);border:1px solid rgba(99,102,241,.2);border-radius:3px;padding:1px 6px">Click any card to open filtered findings</span>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi" onclick="navFindings('')" title="View all findings">
+        <div class="kpi-trend trend-up">&#9650; 14%</div>
+        <div class="kpi-ico">&#128273;</div>
+        <div class="kpi-n" style="color:var(--tx)">23</div>
+        <div class="kpi-l">Total Findings &#8599;</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="background:var(--ac);width:46%"></div></div>
+      </div>
+      <div class="kpi" onclick="navFindings('severity=CRITICAL')" title="View Critical findings">
+        <div class="kpi-trend trend-up">&#9650; 3</div>
+        <div class="kpi-ico">&#128308;</div>
+        <div class="kpi-n" style="color:var(--cr)">8</div>
+        <div class="kpi-l">Critical &#8599;</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="background:var(--cr);width:35%"></div></div>
+      </div>
+      <div class="kpi" onclick="navFindings('severity=HIGH')" title="View High findings">
+        <div class="kpi-trend trend-up">&#9650; 2</div>
+        <div class="kpi-ico">&#128312;</div>
+        <div class="kpi-n" style="color:var(--hi)">9</div>
+        <div class="kpi-l">High &#8599;</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="background:var(--hi);width:39%"></div></div>
+      </div>
+      <div class="kpi" onclick="location.href='repos.html'" title="View repos at risk">
+        <div class="kpi-trend trend-dn">&#9660; 1</div>
+        <div class="kpi-ico">&#128679;</div>
+        <div class="kpi-n" style="color:var(--pu)">4</div>
+        <div class="kpi-l">Repos at Risk &#8599;</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="background:var(--pu);width:80%"></div></div>
+      </div>
+      <div class="kpi" onclick="navFindings('exposure=long')" title="View long-exposure findings">
+        <div class="kpi-trend trend-dn">&#9660; 12%</div>
+        <div class="kpi-ico">&#9203;</div>
+        <div class="kpi-n" style="color:var(--me)">4.2d</div>
+        <div class="kpi-l">Avg Exposure &#8599;</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="background:var(--me);width:55%"></div></div>
+      </div>
+      <div class="kpi" onclick="navFindings('status=Open')" title="View open incidents">
+        <div class="kpi-trend trend-neu">&#8212; 0</div>
+        <div class="kpi-ico">&#127869;</div>
+        <div class="kpi-n" style="color:var(--ye)">5</div>
+        <div class="kpi-l">Open Incidents &#8599;</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="background:var(--ye);width:25%"></div></div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 1 -->
+    <div class="charts-row">
+
+      <!-- FINDINGS TREND -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-t">Findings Over Time</div>
+            <div class="chart-sub">Daily new findings — last 7 days</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono)"><span style="width:8px;height:3px;background:var(--cr);display:inline-block;border-radius:2px"></span>Critical</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono)"><span style="width:8px;height:3px;background:var(--hi);display:inline-block;border-radius:2px"></span>High</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono)"><span style="width:8px;height:3px;background:var(--me);display:inline-block;border-radius:2px"></span>Medium</div>
+          </div>
+        </div>
+        <div class="chart-wrap h200"><canvas id="trendChart"></canvas></div>
+      </div>
+
+      <!-- RISK DISTRIBUTION -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-t">Risk Distribution</div>
+            <div class="chart-sub">By risk level</div>
+          </div>
+        </div>
+        <div class="chart-wrap h160" style="display:flex;align-items:center;justify-content:center">
+          <canvas id="riskChart" style="max-width:140px;max-height:140px"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;margin-top:8px">
+          <div class="mb"><span style="width:8px;height:8px;border-radius:50%;background:var(--cr);flex-shrink:0"></span><span class="mb-label" style="font-size:10px;color:var(--mu)">Critical</span><div class="mb-t"><div class="mb-f" style="width:35%;background:var(--cr)"></div></div><span class="mb-n">8</span></div>
+          <div class="mb"><span style="width:8px;height:8px;border-radius:50%;background:var(--hi);flex-shrink:0"></span><span class="mb-label" style="font-size:10px;color:var(--mu)">High</span><div class="mb-t"><div class="mb-f" style="width:39%;background:var(--hi)"></div></div><span class="mb-n">9</span></div>
+          <div class="mb"><span style="width:8px;height:8px;border-radius:50%;background:var(--me);flex-shrink:0"></span><span class="mb-label" style="font-size:10px;color:var(--mu)">Medium</span><div class="mb-t"><div class="mb-f" style="width:17%;background:var(--me)"></div></div><span class="mb-n">4</span></div>
+          <div class="mb"><span style="width:8px;height:8px;border-radius:50%;background:var(--lo);flex-shrink:0"></span><span class="mb-label" style="font-size:10px;color:var(--mu)">Low</span><div class="mb-t"><div class="mb-f" style="width:9%;background:var(--lo)"></div></div><span class="mb-n">2</span></div>
+        </div>
+      </div>
+
+      <!-- HEALTH SCORE -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-t">Security Health</div>
+            <div class="chart-sub">Overall posture score</div>
+          </div>
+        </div>
+        <div class="health-wrap" style="flex-direction:column;gap:10px">
+          <div class="health-ring">
+            <svg width="90" height="90" viewBox="0 0 90 90">
+              <circle class="ring-bg" cx="45" cy="45" r="36"/>
+              <circle class="ring-fill" cx="45" cy="45" r="36"
+                stroke="var(--hi)"
+                stroke-dasharray="226"
+                stroke-dashoffset="70"/>
+            </svg>
+            <div class="health-label">
+              <span class="health-pct" style="color:var(--hi)">69</span>
+              <span class="health-txt">/ 100</span>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--hi);font-weight:600;text-align:center">Needs Attention</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <div class="stat-pill" style="flex:1">
+            <div class="sp-n" style="color:var(--lo);font-size:14px">78%</div>
+            <div class="sp-l">Resolved</div>
+          </div>
+          <div class="stat-pill" style="flex:1">
+            <div class="sp-n" style="color:var(--cr);font-size:14px">22%</div>
+            <div class="sp-l">Open</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 2 -->
+    <div class="charts-row2">
+
+      <!-- SECRET TYPES BAR -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-t">Findings by Secret Type</div>
+            <div class="chart-sub">Top detected categories</div>
+          </div>
+        </div>
+        <div class="chart-wrap h220"><canvas id="typeChart"></canvas></div>
+      </div>
+
+      <!-- EXPOSURE TIMELINE -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-t">Scan Coverage</div>
+            <div class="chart-sub">Repos scanned vs total</div>
+          </div>
+        </div>
+        <div class="chart-wrap h220"><canvas id="coverChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW 3 -->
+    <div class="charts-row3">
+
+      <!-- REPO RISK TABLE -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div class="chart-t">Repository Risk Summary</div>
+          <button class="btn btn-gr btn-sm" onclick="location.href='findings.html'">View All</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Repository</th>
+              <th>Visibility</th>
+              <th>Critical</th>
+              <th>High</th>
+              <th>Risk Score</th>
+              <th>Last Scan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--ac2)">legacy-php-crm</span></td>
+              <td><span class="badge bac">Public</span></td>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--cr);font-weight:700">5</span></td>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--hi);font-weight:700">3</span></td>
+              <td>
+                <div class="rs-wrap">
+                  <div class="rs-bar"><div class="rs-fill" style="width:92%;background:var(--cr)"></div></div>
+                  <span class="rs-n" style="color:var(--cr)">92</span>
+                </div>
+              </td>
+              <td style="font-size:10px;color:var(--mu);font-family:var(--mono)">3h ago</td>
+              <td><span class="badge brc"><span class="bdo"></span>Critical</span></td>
+            </tr>
+            <tr>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--ac2)">knowledge-ai</span></td>
+              <td><span class="badge" style="background:var(--sf3);color:var(--mu);border:1px solid var(--bd)">Private</span></td>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--cr);font-weight:700">2</span></td>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--hi);font-weight:700">5</span></td>
+              <td>
+                <div class="rs-wrap">
+                  <div class="rs-bar"><div class="rs-fill" style="width:74%;background:var(--hi)"></div></div>
+                  <span class="rs-n" style="color:var(--hi)">74</span>
+                </div>
+              </td>
+              <td style="font-size:10px;color:var(--mu);font-family:var(--mono)">13h ago</td>
+              <td><span class="badge brh"><span class="bdo"></span>High</span></td>
+            </tr>
+            <tr>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--ac2)">infra-scripts</span></td>
+              <td><span class="badge" style="background:var(--sf3);color:var(--mu);border:1px solid var(--bd)">Private</span></td>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--cr);font-weight:700">1</span></td>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--hi);font-weight:700">1</span></td>
+              <td>
+                <div class="rs-wrap">
+                  <div class="rs-bar"><div class="rs-fill" style="width:61%;background:var(--hi)"></div></div>
+                  <span class="rs-n" style="color:var(--hi)">61</span>
+                </div>
+              </td>
+              <td style="font-size:10px;color:var(--mu);font-family:var(--mono)">5d ago</td>
+              <td><span class="badge brh"><span class="bdo"></span>High</span></td>
+            </tr>
+            <tr>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--ac2)">ml-pipeline</span></td>
+              <td><span class="badge bac">Public</span></td>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--mu)">0</span></td>
+              <td><span style="font-family:var(--mono);font-size:11px;color:var(--mu)">0</span></td>
+              <td>
+                <div class="rs-wrap">
+                  <div class="rs-bar"><div class="rs-fill" style="width:12%;background:var(--lo)"></div></div>
+                  <span class="rs-n" style="color:var(--lo)">12</span>
+                </div>
+              </td>
+              <td style="font-size:10px;color:var(--mu);font-family:var(--mono)">12d ago</td>
+              <td><span class="badge brl"><span class="bdo"></span>Clean</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- ACTIVITY HEATMAP -->
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)">
+          <div class="chart-hdr" style="margin-bottom:6px">
+            <div class="chart-t" style="font-size:11px">Finding Activity — Last 28 Days</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--mu);font-family:var(--mono)">
+              <span style="width:10px;height:10px;background:var(--ft);border-radius:2px;display:inline-block"></span>none
+              <span style="width:10px;height:10px;background:rgba(249,115,22,.5);border-radius:2px;display:inline-block"></span>some
+              <span style="width:10px;height:10px;background:rgba(239,68,68,.7);border-radius:2px;display:inline-block"></span>many
+            </div>
+          </div>
+          <div class="hm-labels"><span>4w ago</span><span>3w ago</span><span>2w ago</span><span>1w ago</span><span>today</span></div>
+          <div class="heatmap" id="heatmap"></div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY FEED -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div class="chart-t">Recent Activity</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);color:var(--lo)"><span class="live" style="width:6px;height:6px;border-radius:50%;background:var(--lo);display:inline-block"></span>Live</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--cr)"></div>
+          <div class="feed-body">
+            <div class="feed-msg"><strong>CRITICAL</strong> — AWS Access Key found in <span style="color:var(--ac2);font-family:var(--mono)">legacy-php-crm/config.php</span></div>
+            <div class="feed-meta">legacy-php-crm · 3 min ago</div>
+          </div>
+          <span class="badge brc">NEW</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--hi)"></div>
+          <div class="feed-body">
+            <div class="feed-msg">Scan completed for <span style="color:var(--ac2);font-family:var(--mono)">legacy-php-crm</span> — 8 findings</div>
+            <div class="feed-meta">Scheduled scan · 13 min ago</div>
+          </div>
+          <span class="badge brh">SCAN</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--pu)"></div>
+          <div class="feed-body">
+            <div class="feed-msg">ServiceNow incident <strong>INC0041930</strong> created for finding #3</div>
+            <div class="feed-meta">knowledge-ai · 2h ago</div>
+          </div>
+          <span class="badge" style="background:var(--pus);color:#c4b5fd;border:1px solid rgba(139,92,246,.2)">SN</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--lo)"></div>
+          <div class="feed-body">
+            <div class="feed-msg">Finding #12 marked as <strong>resolved</strong> — secret rotated</div>
+            <div class="feed-meta">infra-scripts · 5h ago</div>
+          </div>
+          <span class="badge brl">FIXED</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--cr)"></div>
+          <div class="feed-body">
+            <div class="feed-msg"><strong>CRITICAL</strong> — Private SSH Key exposed in <span style="color:var(--ac2);font-family:var(--mono)">infra-scripts/.ssh/id_rsa</span></div>
+            <div class="feed-meta">infra-scripts · 5d ago</div>
+          </div>
+          <span class="badge brc">OPEN</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--me)"></div>
+          <div class="feed-body">
+            <div class="feed-msg">Scheduled scan triggered for <span style="color:var(--ac2);font-family:var(--mono)">knowledge-ai</span></div>
+            <div class="feed-meta">Cron: daily 2 AM · 13h ago</div>
+          </div>
+          <span class="badge brm">SCAN</span>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--ye)"></div>
+          <div class="feed-body">
+            <div class="feed-msg">Token expiry warning — <span style="color:var(--ac2);font-family:var(--mono)">legacy-php-crm</span> token expires in 3 days</div>
+            <div class="feed-meta">System · 1d ago</div>
+          </div>
+          <span class="badge" style="background:var(--yes);color:#fde047;border:1px solid rgba(234,179,8,.2)">WARN</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TOP SECRET TYPES & FILES -->
+    <div class="charts-row2" style="margin-bottom:0">
+
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div class="chart-t">Top Secret Types by Frequency</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="mb"><span class="mb-label">AWS Access Key</span><div class="mb-t"><div class="mb-f" style="width:87%;background:var(--cr)"></div></div><span class="mb-n" style="color:var(--cr)">7</span></div>
+          <div class="mb"><span class="mb-label">GitHub Token</span><div class="mb-t"><div class="mb-f" style="width:62%;background:var(--hi)"></div></div><span class="mb-n" style="color:var(--hi)">5</span></div>
+          <div class="mb"><span class="mb-label">Database Conn String</span><div class="mb-t"><div class="mb-f" style="width:50%;background:var(--hi)"></div></div><span class="mb-n" style="color:var(--hi)">4</span></div>
+          <div class="mb"><span class="mb-label">Private Key (RSA/EC)</span><div class="mb-t"><div class="mb-f" style="width:37%;background:var(--pu)"></div></div><span class="mb-n" style="color:var(--pu)">3</span></div>
+          <div class="mb"><span class="mb-label">Stripe Secret Key</span><div class="mb-t"><div class="mb-f" style="width:25%;background:var(--me)"></div></div><span class="mb-n" style="color:var(--me)">2</span></div>
+          <div class="mb"><span class="mb-label">Hardcoded Password</span><div class="mb-t"><div class="mb-f" style="width:25%;background:var(--me)"></div></div><span class="mb-n" style="color:var(--me)">2</span></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div class="chart-t">Top Exposed Files</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="mb"><span class="mb-label" style="color:var(--ac2);font-family:var(--mono);font-size:10px">config.php</span><div class="mb-t"><div class="mb-f" style="width:75%;background:var(--cr)"></div></div><span class="mb-n" style="color:var(--cr)">5</span></div>
+          <div class="mb"><span class="mb-label" style="color:var(--ac2);font-family:var(--mono);font-size:10px">.env</span><div class="mb-t"><div class="mb-f" style="width:62%;background:var(--hi)"></div></div><span class="mb-n" style="color:var(--hi)">4</span></div>
+          <div class="mb"><span class="mb-label" style="color:var(--ac2);font-family:var(--mono);font-size:10px">terraform.tfvars</span><div class="mb-t"><div class="mb-f" style="width:37%;background:var(--hi)"></div></div><span class="mb-n" style="color:var(--hi)">3</span></div>
+          <div class="mb"><span class="mb-label" style="color:var(--ac2);font-family:var(--mono);font-size:10px">docker-compose.yml</span><div class="mb-t"><div class="mb-f" style="width:25%;background:var(--me)"></div></div><span class="mb-n" style="color:var(--me)">2</span></div>
+          <div class="mb"><span class="mb-label" style="color:var(--ac2);font-family:var(--mono);font-size:10px">app/settings.py</span><div class="mb-t"><div class="mb-f" style="width:25%;background:var(--me)"></div></div><span class="mb-n" style="color:var(--me)">2</span></div>
+          <div class="mb"><span class="mb-label" style="color:var(--ac2);font-family:var(--mono);font-size:10px">.ssh/id_rsa</span><div class="mb-t"><div class="mb-f" style="width:12%;background:var(--lo)"></div></div><span class="mb-n" style="color:var(--lo)">1</span></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<script>
+/* ── KPI NAVIGATION ── */
+function navFindings(filter) {
+  const url = 'findings.html' + (filter ? '?filter=' + encodeURIComponent(filter) : '');
+  location.href = url;
+}
+
+/* ── THEME ── */
+function toggleTheme(){
+  document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  buildCharts();
+}
+function setRange(el){ document.querySelectorAll('.tb-range .tbt').forEach(b=>b.classList.remove('act')); el.classList.add('act'); }
+
+/* ── HEATMAP ── */
+(function buildHeatmap(){
+  const levels = [0,0,1,0,0,1,2,0,1,0,2,1,0,0,1,3,2,0,1,0,2,4,1,0,0,2,3,4];
+  const classes = ['hc-0','hc-1','hc-2','hc-3','hc-4'];
+  const hm = document.getElementById('heatmap');
+  levels.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'hc ' + classes[l];
+    d.title = l === 0 ? 'No findings' : l + ' finding' + (l>1?'s':'');
+    hm.appendChild(d);
+  });
+})();
+
+/* ── CHARTS ── */
+const GRID = { color:'rgba(255,255,255,0.04)', drawBorder:false };
+const TICK = { color:'#64748b', font:{ family:'JetBrains Mono', size:9 } };
+const commonOpts = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{ legend:{ display:false }, tooltip:{ backgroundColor:'#1c2333', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, padding:10, titleFont:{ family:'JetBrains Mono', size:10 }, bodyFont:{ family:'JetBrains Mono', size:10 } } }
+};
+
+/* TREND */
+new Chart(document.getElementById('trendChart'), {
+  type:'line',
+  data:{
+    labels:['Jun 7','Jun 8','Jun 9','Jun 10','Jun 11','Jun 12','Jun 13'],
+    datasets:[
+      { label:'Critical', data:[1,2,1,3,2,1,3], borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.08)', tension:.4, fill:true, pointRadius:3, pointBackgroundColor:'#ef4444' },
+      { label:'High',     data:[2,3,2,4,3,2,4], borderColor:'#f97316', backgroundColor:'rgba(249,115,22,0.06)', tension:.4, fill:true, pointRadius:3, pointBackgroundColor:'#f97316' },
+      { label:'Medium',   data:[1,1,2,1,0,1,1], borderColor:'#06b6d4', backgroundColor:'rgba(6,182,212,0.04)', tension:.4, fill:true, pointRadius:3, pointBackgroundColor:'#06b6d4' },
+    ]
+  },
+  options:{ ...commonOpts, scales:{
+    x:{ grid:GRID, ticks:TICK },
+    y:{ grid:GRID, ticks:{ ...TICK, stepSize:1 }, beginAtZero:true }
+  }}
+});
+
+/* RISK DOUGHNUT */
+new Chart(document.getElementById('riskChart'), {
+  type:'doughnut',
+  data:{
+    labels:['Critical','High','Medium','Low'],
+    datasets:[{ data:[8,9,4,2], backgroundColor:['#ef4444','#f97316','#06b6d4','#22c55e'], borderColor:'#07080c', borderWidth:3 }]
+  },
+  options:{ ...commonOpts, cutout:'70%', plugins:{ ...commonOpts.plugins, legend:{ display:false } } }
+});
+
+/* SECRET TYPES */
+new Chart(document.getElementById('typeChart'), {
+  type:'bar',
+  data:{
+    labels:['AWS Access Key','GitHub Token','DB Conn String','Private Key','Stripe Key','Hardcoded Password'],
+    datasets:[{ data:[7,5,4,3,2,2], backgroundColor:['rgba(239,68,68,0.7)','rgba(249,115,22,0.7)','rgba(249,115,22,0.6)','rgba(139,92,246,0.7)','rgba(6,182,212,0.7)','rgba(6,182,212,0.6)'], borderRadius:3, borderSkipped:false }]
+  },
+  options:{ ...commonOpts, indexAxis:'y', scales:{
+    x:{ grid:GRID, ticks:{ ...TICK, stepSize:1 } },
+    y:{ grid:{ display:false }, ticks:TICK }
+  }}
+});
+
+/* SCAN COVERAGE */
+new Chart(document.getElementById('coverChart'), {
+  type:'bar',
+  data:{
+    labels:['legacy-php-crm','knowledge-ai','infra-scripts','ml-pipeline'],
+    datasets:[
+      { label:'Scanned', data:[100,100,100,100], backgroundColor:'rgba(99,102,241,0.15)', borderRadius:3 },
+      { label:'Findings', data:[8,12,3,0], backgroundColor:['rgba(239,68,68,0.7)','rgba(249,115,22,0.7)','rgba(249,115,22,0.6)','rgba(34,197,94,0.5)'], borderRadius:3 },
+    ]
+  },
+  options:{ ...commonOpts, scales:{
+    x:{ grid:{ display:false }, ticks:TICK },
+    y:{ grid:GRID, ticks:{ ...TICK, stepSize:2 }, beginAtZero:true }
+  }, plugins:{ ...commonOpts.plugins, legend:{ display:true, labels:{ color:'#64748b', font:{ family:'JetBrains Mono', size:9 }, boxWidth:8, boxHeight:8 } } } }
+});
+</script>
+</body>
+</html>

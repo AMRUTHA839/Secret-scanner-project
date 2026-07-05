@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SecretSentinel – Admin Dashboard</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;--sidebar:#111318;--card:#161a22;--card2:#1c2030;
+  --border:#252a38;--accent:#6366f1;--accent2:#818cf8;
+  --green:#22c55e;--red:#ef4444;--orange:#f97316;--blue:#3b82f6;--yellow:#eab308;
+  --t1:#e2e8f0;--t2:#94a3b8;--tm:#64748b;
+  --font:'Segoe UI',system-ui,sans-serif;--mono:'Consolas','Cascadia Code',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);display:flex;height:100vh;overflow:hidden}
+#sidebar{width:230px;min-width:230px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:16px 14px;border-bottom:1px solid var(--border)}
+.sb-logo-badge{background:var(--accent);color:#fff;font-weight:800;font-size:11px;width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-name{font-weight:700;font-size:15px}
+.sb-section{padding:12px 10px 4px}
+.sb-label{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--tm);text-transform:uppercase;padding:0 4px 6px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--t2);font-size:13.5px;transition:background .15s,color .15s;white-space:nowrap}
+.nav-item:hover{background:var(--card2);color:var(--t1)}
+.nav-item.active{background:rgba(99,102,241,.18);color:var(--accent2)}
+.nav-item .ni{font-size:15px;flex-shrink:0}
+.sb-repos{flex:1;overflow-y:auto;padding:4px 10px 12px}
+.repo-nav-item{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;cursor:pointer;color:var(--t2);font-size:12px;transition:background .15s}
+.repo-nav-item:hover{background:var(--card2);color:var(--t1)}
+.rni-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.rni-name{font-family:var(--mono);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.rni-count{font-size:10px;font-weight:700;margin-left:auto;flex-shrink:0}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 24px;border-bottom:1px solid var(--border);background:var(--sidebar);flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-title{font-size:18px;font-weight:700}
+.ent-badge{background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.35);color:var(--accent2);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.btn-ghost{background:var(--card2);border:1px solid var(--border);color:var(--t2);border-radius:7px;padding:6px 13px;font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.btn-ghost:hover{background:var(--border);color:var(--t1)}
+.btn-save{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.btn-save:hover{background:var(--accent2)}
+.user-chip{display:flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--t2)}
+.btn-signout{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#f87171;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;transition:background .15s}
+.btn-signout:hover{background:rgba(239,68,68,.22)}
+.content{flex:1;overflow-y:auto;padding:0}
+.page{display:none}
+.page.active{display:flex;flex-direction:column;height:100%}
+.config-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--sidebar);padding:0 24px;flex-shrink:0}
+.ctab{padding:13px 18px;font-size:13.5px;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;white-space:nowrap}
+.ctab:hover{color:var(--t1)}
+.ctab.active{color:var(--accent2);border-bottom-color:var(--accent)}
+.tab-content{flex:1;overflow-y:auto;padding:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.card-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.btn-primary:hover{background:var(--accent2)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{border-bottom:1px solid var(--border)}
+th{text-align:left;padding:9px 12px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm)}
+td{padding:12px 12px;border-bottom:1px solid rgba(37,42,56,.5);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.015)}
+.repo-link{font-family:var(--mono);font-size:12.5px;color:var(--accent2);font-weight:600;cursor:pointer}
+.repo-sub{color:var(--tm);font-size:11px;margin-top:3px}
+.tok-box{font-family:var(--mono);font-size:12px;background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:3px 8px;display:inline-flex;align-items:center;gap:6px;color:var(--t2)}
+.tok-eye{cursor:pointer;background:none;border:none;color:var(--tm);font-size:11px;padding:0;transition:color .15s}
+.tok-eye:hover{color:var(--t1)}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:3px 9px;font-size:11.5px;font-weight:600}
+.bg{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.br{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+.bo{background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.3);color:var(--orange)}
+.bb{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);color:var(--blue)}
+.bm{background:var(--card2);border:1px solid var(--border);color:var(--tm)}
+.bc{background:rgba(239,68,68,.22);border:2px solid rgba(239,68,68,.7);color:#ff4444;font-weight:800;letter-spacing:.04em}
+.finds{display:flex;gap:5px;flex-wrap:wrap}
+.act-row{display:flex;gap:5px}
+.btn-scan{background:var(--green);color:#000;border:none;border-radius:6px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s}
+.btn-scan:hover{background:#16a34a;color:#fff}
+.btn-scanning{background:rgba(99,102,241,.18);color:var(--accent2);border:1px solid rgba(99,102,241,.3);border-radius:6px;padding:5px 11px;font-size:12px;font-weight:700;cursor:not-allowed}
+.btn-ic{background:var(--card2);border:1px solid var(--border);color:var(--tm);border-radius:6px;padding:5px 8px;font-size:12px;cursor:pointer;transition:background .15s,color .15s}
+.btn-ic:hover{background:var(--border);color:var(--t1)}
+.btn-ic.del:hover{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.3)}
+.empty{text-align:center;padding:60px 20px;color:var(--tm)}
+.empty-ico{font-size:38px;margin-bottom:12px}
+.empty-t{font-size:15px;font-weight:600;color:var(--t2);margin-bottom:6px}
+.empty-s{font-size:13px}
+.engine-row{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)}
+.engine-row:last-child{border-bottom:none}
+.engine-info{flex:1}
+.engine-name{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.engine-desc{font-family:var(--mono);font-size:12px;color:var(--tm)}
+.rec-badge{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:var(--green);font-size:10px;font-weight:700;border-radius:20px;padding:2px 8px}
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0;margin-left:20px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#2d3344;border-radius:24px;cursor:pointer;transition:background .2s}
+.toggle-slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(18px)}
+#add-repo-page{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;overflow:hidden}
+#add-repo-page.open{display:flex}
+.arp-topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 24px;border-bottom:1px solid var(--border);background:var(--sidebar);flex-shrink:0}
+.arp-title{font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
+.arp-topbar-right{display:flex;align-items:center;gap:8px}
+.arp-body{flex:1;overflow-y:auto;padding:28px 32px}
+.arp-section-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.arp-grid{display:grid;gap:18px;margin-bottom:24px}
+.arp-grid-2{grid-template-columns:1fr 1fr}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl label{font-size:11.5px;font-weight:600;color:var(--t2);display:flex;align-items:center;gap:6px}
+.fl label span{font-size:10.5px;color:var(--tm);font-weight:400}
+.fi{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--t1);font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s}
+.fi:focus{border-color:var(--accent)}
+.fi::placeholder{color:var(--tm)}
+.fi-pw{position:relative}
+.fi-pw .fi{padding-right:36px}
+.fi-pw-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--tm);cursor:pointer;font-size:14px;transition:color .15s}
+.fi-pw-eye:hover{color:var(--t1)}
+select.fi{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+.cron-preview{display:flex;align-items:center;gap:8px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:7px;padding:10px 14px;font-size:12.5px;color:var(--accent2);margin-top:4px}
+.arp-footer{display:flex;align-items:center;gap:10px;padding:16px 32px;border-top:1px solid var(--border);background:var(--sidebar);flex-shrink:0}
+.btn-run{background:var(--green);color:#000;border:none;border-radius:7px;padding:9px 20px;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s}
+.btn-run:hover{background:#16a34a;color:#fff}
+.btn-saveonly{background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);color:var(--accent2);border-radius:7px;padding:9px 18px;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s}
+.btn-saveonly:hover{background:rgba(99,102,241,.25)}
+.btn-cancel2{background:none;border:none;color:var(--t2);font-size:13.5px;cursor:pointer;padding:9px 14px;transition:color .15s}
+.btn-cancel2:hover{color:var(--t1)}
+.toasts{position:fixed;bottom:22px;right:22px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:11px 16px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.4);min-width:240px;animation:toastIn .22s ease}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--accent)}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.status-pill{display:flex;align-items:center;gap:6px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.28);border-radius:20px;padding:3px 10px;font-size:12px;color:var(--green)}
+/* Modal overlay */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;width:480px;max-width:95vw}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:20px}
+.modal-fields{display:flex;flex-direction:column;gap:14px}
+.modal-footer{display:flex;gap:10px;margin-top:22px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── EXCLUSION TAGS ── */
+.etag{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-family:var(--mono);font-size:12px;color:var(--t2);white-space:nowrap}
+.etag.ext-tag{color:var(--t1)}
+.etag.path-tag{color:var(--accent2)}
+.etag.fp-tag{color:var(--accent2)}
+.etag.sp-tag{color:var(--red)}
+.etag.ch-tag{color:var(--accent2)}
+.etag-x{background:none;border:none;color:var(--tm);cursor:pointer;font-size:13px;line-height:1;padding:0;margin-left:2px;transition:color .15s}
+.etag-x:hover{color:var(--red)}
+.preset-btn{background:var(--card2);border:1px solid var(--border);color:var(--t2);border-radius:6px;padding:5px 12px;font-size:12.5px;cursor:pointer;transition:background .15s,color .15s}
+.preset-btn:hover{background:var(--border);color:var(--t1)}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-badge">SS</div>
+    <span class="sb-logo-name">SecretSentinel</span>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Navigation</div>
+    <div class="nav-item active" id="nav-config" onclick="switchTab('repos')" style="cursor:pointer">
+      <span class="ni">⚙️</span><span>Configuration</span>
+    </div>
+  </div>
+  <div class="sb-section">
+    <div class="nav-item" id="nav-audit" onclick="switchTab('audit')" style="cursor:pointer">
+      <span class="ni">📋</span><span>Audit Log</span>
+    </div>
+  </div>
+</aside>
+
+<div id="main">
+  <header class="topbar">
+    <div class="topbar-right" style="margin-left:auto">
+      <button class="btn-signout" id="btn-signout">Sign out</button>
+    </div>
+  </header>
+
+  <div class="page active" id="page-config">
+    <div class="config-tabs">
+      <div class="ctab active" id="ctab-repos">Repositories &amp; Schedules</div>
+      <div class="ctab" id="ctab-scan">Scan Settings</div>
+      <div class="ctab" id="ctab-excl">Exclusions</div>
+      <div class="ctab" id="ctab-audit" style="display:none">Audit Log</div>
+      <div class="ctab" id="ctab-snow" style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:14px">🎫</span> ServiceNow
+        <span id="snow-tab-badge" style="display:none;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:2px">0</span>
+      </div>
+      <div class="ctab" id="ctab-risk" style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:14px">⚖️</span> Risk Calculation Rules
+      </div>
+      <div class="ctab" id="ctab-fcr" style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:14px">🎯</span> Finding Creation Rules
+      </div>
+    </div>
+
+    <div class="tab-content">
+
+      <!-- REPOSITORIES TAB -->
+      <div id="tab-repos" style="display:block">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">📁 Repository Management</div>
+            <button class="btn-primary" id="btn-add-repo">＋ Add Repository</button>
+          </div>
+          <div class="tbl-wrap">
+            <table id="repo-table">
+              <thead><tr>
+                <th>Repository</th><th>GitHub Token</th><th>Status</th>
+                <th>Last Run</th><th>Next Run</th><th>Findings</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="repo-tbody"></tbody>
+            </table>
+            <div id="repo-empty" class="empty" style="display:none">
+              <div class="empty-ico">🔍</div>
+              <div class="empty-t">No repositories yet</div>
+              <div class="empty-s">Click <strong>+ Add Repository</strong> to start scanning for secrets.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCAN SETTINGS TAB -->
+      <div id="tab-scan" style="display:none">
+        <!-- Custom Regex Rules FIRST -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">🔍 Custom Regex Rules</div>
+            <button class="btn-primary" id="btn-add-rule">＋ Add Rule</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr>
+                <th>Rule ID</th><th>Pattern</th><th>Description</th><th>Severity</th><th></th>
+              </tr></thead>
+              <tbody id="regex-rules-tbody"></tbody>
+            </table>
+            <div id="regex-rules-empty" class="empty" style="display:none">
+              <div class="empty-ico">🔍</div>
+              <div class="empty-t">No custom rules yet</div>
+              <div class="empty-s">Click <strong>+ Add Rule</strong> to define a custom regex pattern.</div>
+            </div>
+          </div>
+        </div>
+        <!-- Scan Engines -->
+        <div class="card">
+          <div style="font-size:16px;font-weight:700;margin-bottom:20px">Scan Engines</div>
+          <div id="engines-list"></div>
+        </div>
+        <!-- Scan Performance -->
+        <div class="card">
+          <div style="font-size:15px;font-weight:700;margin-bottom:16px">Scan Performance</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+            <div class="fl"><label>Max File Size to Scan</label><select class="fi"><option>1 MB</option><option selected>5 MB</option><option>10 MB</option><option>No limit</option></select></div>
+            <div class="fl"><label>Parallel Workers</label><select class="fi"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></div>
+            <div class="fl"><label>Timeout Per Repo</label><select class="fi"><option>5 min</option><option selected>15 min</option><option>30 min</option><option>60 min</option></select></div>
+            <div class="fl"><label>Scan Binary Files</label><select class="fi"><option selected>No (recommended)</option><option>Yes</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXCLUSIONS TAB -->
+      <div id="tab-excl" style="display:none">
+
+        <!-- Global notice banner -->
+        <div style="background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.35);border-radius:10px;padding:13px 18px;margin-bottom:12px;font-family:var(--mono);font-size:12.5px;color:#fb923c;display:flex;align-items:center;gap:10px">
+          <span>⚠</span>
+          <span>Exclusions apply globally to all repositories. Use repo-level overrides in the Repositories tab for repo-specific exclusions.</span>
+        </div>
+
+        <!-- Backend sync status bar -->
+        <div id="excl-sync-bar" style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.25);border-radius:10px;padding:11px 18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--t2)">
+            <span id="excl-sync-dot" style="width:8px;height:8px;border-radius:50%;background:var(--tm);flex-shrink:0"></span>
+            <span id="excl-sync-label">Exclusions connected to scan engine — changes take effect on next scan</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;flex-shrink:0">
+            <span style="font-family:var(--mono);font-size:12px;color:var(--tm)">Active: <strong id="excl-ext-count" style="color:var(--accent2)">0</strong> extensions &nbsp;·&nbsp; <strong id="excl-path-count" style="color:var(--accent2)">0</strong> paths</span>
+            <button id="btn-sync-excl" style="background:var(--accent);color:#fff;border:none;border-radius:6px;padding:5px 13px;font-size:12px;font-weight:600;cursor:pointer">↑ Sync to Backend</button>
+          </div>
+        </div>
+
+        <!-- Excluded File Extensions -->
+        <div class="card">
+          <div class="card-hd" style="margin-bottom:14px">
+            <div class="card-title" style="font-size:15px">Excluded File Extensions</div>
+            <span style="font-size:12px;color:var(--tm);font-family:var(--mono)">Files with these extensions are skipped entirely</span>
+          </div>
+          <div id="ext-tags-wrap" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px">
+            <!-- tags injected by JS -->
+            <input id="ext-input" type="text" placeholder="Type extension + Enter..." style="background:none;border:none;outline:none;color:var(--t1);font-size:13px;font-family:var(--mono);min-width:180px;padding:2px 4px">
+          </div>
+          <div style="margin-top:14px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:10px">Quick Add Presets</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button class="preset-btn" data-preset="binary">+ Binary files</button>
+              <button class="preset-btn" data-preset="media">+ Media files</button>
+              <button class="preset-btn" data-preset="build">+ Build artifacts</button>
+              <button class="preset-btn" data-preset="font">+ Font files</button>
+              <button class="preset-btn" data-preset="data">+ Data files (.csv .parquet)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Excluded Paths & Patterns -->
+        <div class="card">
+          <div class="card-hd" style="margin-bottom:14px">
+            <div class="card-title" style="font-size:15px">Excluded Paths &amp; Patterns</div>
+            <span style="font-size:12px;color:var(--tm);font-family:var(--mono)">Glob patterns — supports ** wildcards</span>
+          </div>
+          <div id="path-tags-wrap" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px">
+            <input id="path-input" type="text" placeholder="e.g. **/docs/** + Enter" style="background:none;border:none;outline:none;color:var(--t1);font-size:13px;font-family:var(--mono);min-width:200px;padding:2px 4px">
+          </div>
+          <!-- Skip toggles -->
+          <div style="margin-top:20px;display:flex;flex-direction:column;gap:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-top:1px solid var(--border)">
+              <div>
+                <div style="font-size:14px;font-weight:600;margin-bottom:3px">Skip files in .gitignore</div>
+                <div style="font-size:12px;font-family:var(--mono);color:var(--tm)">Automatically exclude all files listed in .gitignore</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-gitignore" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-top:1px solid var(--border)">
+              <div>
+                <div style="font-size:14px;font-weight:600;margin-bottom:3px">Skip comments in code</div>
+                <div style="font-size:12px;font-family:var(--mono);color:var(--tm)">Do not flag secrets found inside code comments</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-comments"><span class="toggle-slider"></span></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-top:1px solid var(--border)">
+              <div>
+                <div style="font-size:14px;font-weight:600;margin-bottom:3px">Skip example / sample files</div>
+                <div style="font-size:12px;font-family:var(--mono);color:var(--tm)">Auto-detect and skip *.example, *.sample, *.template files</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-samples" checked><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Allowlist — Known False Positives -->
+        <div class="card">
+          <div class="card-hd" style="margin-bottom:20px">
+            <div class="card-title" style="font-size:15px">Allowlist — Known False Positives</div>
+            <span style="font-size:12px;color:var(--tm);font-family:var(--mono)">Suppress findings by fingerprint or match pattern</span>
+          </div>
+
+          <!-- Suppressed Fingerprints -->
+          <div style="margin-bottom:20px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:10px">Suppressed Fingerprints <span style="font-weight:400;color:var(--tm);text-transform:none;letter-spacing:0">from existing findings</span></div>
+            <div id="fp-tags-wrap" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px">
+              <input id="fp-input" type="text" placeholder="Paste fingerprint + Enter" style="background:none;border:none;outline:none;color:var(--t1);font-size:13px;font-family:var(--mono);min-width:200px;padding:2px 4px">
+            </div>
+          </div>
+
+          <!-- Suppressed Secret Patterns + Commit Hashes -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div>
+              <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:10px">Suppressed Secret Patterns <span style="font-weight:400;color:var(--tm);text-transform:none;letter-spacing:0">regex</span></div>
+              <div id="sp-tags-wrap" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px">
+                <input id="sp-input" type="text" placeholder="Pattern + Enter" style="background:none;border:none;outline:none;color:var(--t1);font-size:13px;font-family:var(--mono);min-width:120px;padding:2px 4px">
+              </div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:10px">Suppressed Commit Hashes</div>
+              <div id="ch-tags-wrap" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px">
+                <input id="ch-input" type="text" placeholder="Commit SHA + Enter" style="background:none;border:none;outline:none;color:var(--t1);font-size:13px;font-family:var(--mono);min-width:140px;padding:2px 4px">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+
+
+      <!-- SERVICENOW TAB -->
+      <div id="tab-snow" style="display:none">
+        <div class="card" style="max-width:520px">
+          <div class="card-title" style="font-size:15px;font-weight:700;margin-bottom:20px">🎫 ServiceNow Configuration</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="fl">
+              <label>Instance URL</label>
+              <input class="fi" id="snow-url" type="text" placeholder="https://yourinstance.service-now.com">
+            </div>
+            <div class="fl">
+              <label>Username</label>
+              <input class="fi" id="snow-user" type="text" placeholder="admin">
+            </div>
+            <div class="fl">
+              <label>Password</label>
+              <div class="fi-pw">
+                <input class="fi" id="snow-pass" type="password" placeholder="••••••••">
+                <button class="fi-pw-eye" id="btn-snow-toggle-pass">👁</button>
+              </div>
+            </div>
+            <div class="fl">
+              <label>Auto-create incidents for</label>
+              <select class="fi" id="snow-auto-sev">
+                <option value="">Disabled</option>
+                <option value="CRITICAL">Critical only</option>
+                <option value="HIGH" selected>High and Critical</option>
+                <option value="MEDIUM">Medium and above</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:22px">
+            <button id="btn-snow-save" class="btn-primary">💾 Save</button>
+            <button id="btn-snow-test" class="btn-ghost" style="padding:9px 16px">🔌 Test Connection</button>
+            <span id="snow-conn-status" style="font-size:12px;font-family:var(--mono);color:var(--tm)"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RISK CALCULATION RULES TAB -->
+      <div id="tab-risk" style="display:none">
+
+        <!-- Backend sync bar -->
+        <div id="risk-sync-bar" style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.25);border-radius:10px;padding:12px 18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--t2)">
+            <span id="risk-sync-dot" style="width:8px;height:8px;border-radius:50%;background:var(--tm);flex-shrink:0"></span>
+            <span id="risk-sync-label">Configure scoring weights &amp; thresholds from scorer.js</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <span id="risk-last-saved" style="font-family:var(--mono);font-size:11px;color:var(--tm)">Not saved yet</span>
+            <button id="btn-risk-fetch" style="background:var(--card2);border:1px solid var(--border);color:var(--t2);border-radius:6px;padding:5px 13px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px">🔄 Load from Backend</button>
+          </div>
+        </div>
+
+        <!-- SEVERITY WEIGHTS -->
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px">
+            <div>
+              <div style="font-size:15px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;margin-bottom:4px">Severity Weights</div>
+              <div style="font-size:12px;color:var(--tm)">Severity → rule score contribution</div>
+            </div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--accent2);background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);border-radius:5px;padding:3px 8px">SEVERITY_WEIGHTS[finding.severity]</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px">
+            <div class="fl">
+              <label style="display:flex;align-items:center;gap:7px">
+                🔴 CRITICAL
+                <span style="background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.4);color:#f87171;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700">max</span>
+              </label>
+              <div style="position:relative">
+                <select class="fi risk-weight" id="sev-critical">
+                  <option value="50">50</option><option value="45">45</option><option value="40">40</option>
+                  <option value="36" selected>36</option><option value="30">30</option><option value="25">25</option>
+                </select>
+              </div>
+            </div>
+            <div class="fl">
+              <label>🟡 HIGH</label>
+              <select class="fi risk-weight" id="sev-high">
+                <option value="30">30</option><option value="28">28</option><option value="25" selected>25</option>
+                <option value="20">20</option><option value="15">15</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label>🟠 MEDIUM</label>
+              <select class="fi risk-weight" id="sev-medium">
+                <option value="20">20</option><option value="18">18</option><option value="15" selected>15</option>
+                <option value="12">12</option><option value="10">10</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label>🔵 LOW</label>
+              <select class="fi risk-weight" id="sev-low">
+                <option value="10">10</option><option value="8">8</option><option value="5" selected>5</option>
+                <option value="3">3</option><option value="1">1</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRIVILEGE WEIGHTS -->
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px">
+            <div>
+              <div style="font-size:15px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;margin-bottom:4px">Privilege Weights</div>
+              <div style="font-size:12px;color:var(--tm)">Privilege level → rule score contribution</div>
+            </div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--accent2);background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);border-radius:5px;padding:3px 8px">PRIVILEGE_WEIGHTS[finding.privilege]</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px">
+            <div class="fl">
+              <label style="display:flex;align-items:center;gap:7px">
+                Admin
+                <span style="background:rgba(249,115,22,.18);border:1px solid rgba(249,115,22,.4);color:#fb923c;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700">highest</span>
+              </label>
+              <select class="fi risk-weight" id="priv-admin">
+                <option value="40">40</option><option value="35">35</option><option value="30" selected>30</option>
+                <option value="25">25</option><option value="20">20</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label>High</label>
+              <select class="fi risk-weight" id="priv-high">
+                <option value="30">30</option><option value="25" selected>25</option><option value="20">20</option>
+                <option value="15">15</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label>Medium</label>
+              <select class="fi risk-weight" id="priv-medium">
+                <option value="20">20</option><option value="15" selected>15</option><option value="10">10</option>
+                <option value="8">8</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label>Low</label>
+              <select class="fi risk-weight" id="priv-low">
+                <option value="10">10</option><option value="8">8</option><option value="5" selected>5</option>
+                <option value="3">3</option><option value="1">1</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXPOSURE & VISIBILITY -->
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px">
+            <div>
+              <div style="font-size:15px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;margin-bottom:4px">Exposure &amp; Visibility</div>
+              <div style="font-size:12px;color:var(--tm)">Exposure days factor + public repo bonus</div>
+            </div>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--accent2);background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);border-radius:5px;padding:3px 8px">min(days × factor, cap) + publicBonus</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px">
+            <div class="fl">
+              <label style="display:flex;align-items:center;gap:7px">
+                Days factor
+                <span style="background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:#60a5fa;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700">per day</span>
+              </label>
+              <select class="fi risk-weight" id="exp-days-factor">
+                <option value="1.0">1.0</option><option value="0.8">0.8</option>
+                <option value="0.6" selected>0.6</option><option value="0.4">0.4</option><option value="0.2">0.2</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label style="display:flex;align-items:center;gap:7px">
+                Days cap
+                <span style="background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);color:var(--accent2);border-radius:20px;padding:1px 8px;font-size:10px;font-weight:700">max pts</span>
+              </label>
+              <select class="fi risk-weight" id="exp-days-cap">
+                <option value="50">50</option><option value="40">40</option><option value="30" selected>30</option>
+                <option value="20">20</option><option value="10">10</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label>Public repo bonus</label>
+              <select class="fi risk-weight" id="exp-public-bonus">
+                <option value="20">20</option><option value="15">15</option><option value="10" selected>10</option>
+                <option value="5">5</option><option value="0">0</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label>Max batch size</label>
+              <select class="fi risk-weight" id="exp-max-batch">
+                <option value="20">20</option><option value="15">15</option><option value="10" selected>10</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- RISK LEVEL THRESHOLDS -->
+        <div class="card">
+          <div style="margin-bottom:6px">
+            <div style="font-size:15px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;margin-bottom:4px">Risk Level Thresholds</div>
+            <div style="font-size:12px;color:var(--tm)">Minimum score to classify at each risk level</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px">
+            <div class="fl">
+              <label>🔴 Critical (≥%)</label>
+              <select class="fi risk-weight" id="thresh-critical">
+                <option value="95">95</option><option value="90">90</option><option value="85" selected>85</option>
+                <option value="80">80</option><option value="75">75</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label>🟡 High (≥%)</label>
+              <select class="fi risk-weight" id="thresh-high">
+                <option value="80">80</option><option value="75">75</option><option value="70">70</option>
+                <option value="65" selected>65</option><option value="60">60</option>
+              </select>
+            </div>
+            <div class="fl">
+              <label>🟠 Medium (≥%)</label>
+              <select class="fi risk-weight" id="thresh-medium">
+                <option value="55">55</option><option value="50">50</option><option value="45">45</option>
+                <option value="40" selected>40</option><option value="35">35</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Score preview bar -->
+          <div id="risk-score-preview" style="margin-top:20px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-bottom:10px">Score Band Preview</div>
+            <div style="position:relative;height:22px;border-radius:6px;overflow:hidden;background:#1c2030">
+              <div style="position:absolute;left:0;top:0;height:100%;width:40%;background:rgba(59,130,246,.5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#93c5fd">LOW &lt;40</div>
+              <div id="band-medium" style="position:absolute;height:100%;background:rgba(249,115,22,.5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fdba74">MED 40–65</div>
+              <div id="band-high" style="position:absolute;height:100%;background:rgba(239,68,68,.5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fca5a5">HIGH 65–85</div>
+              <div id="band-critical" style="position:absolute;right:0;top:0;height:100%;background:rgba(239,68,68,.85);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">CRIT ≥85</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div style="display:flex;align-items:center;gap:12px;padding-bottom:24px">
+          <button id="btn-risk-save" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .15s">💾 Save Rules</button>
+          <button id="btn-risk-reset" style="background:var(--card2);border:1px solid var(--border);color:var(--t2);border-radius:8px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s">↺ Reset to defaults</button>
+          <span id="risk-save-status" style="font-size:12px;color:var(--tm);font-family:var(--mono)"></span>
+        </div>
+
+      </div>
+
+      <!-- AUDIT LOG TAB -->
+      <div id="tab-audit" style="display:none">
+        <div class="card">
+          <div class="card-hd" style="margin-bottom:0">
+            <div class="card-title" style="font-size:16px;font-weight:700">Audit Log</div>
+            <span style="font-size:12px;color:var(--tm);font-family:var(--mono)">Last 30 days of configuration changes</span>
+          </div>
+          <div id="audit-list" style="margin-top:4px">
+            <div id="audit-empty" style="color:var(--tm);text-align:center;padding:60px 20px;font-size:13px"><div style="font-size:32px;margin-bottom:12px">🔍</div><div style="font-size:15px;font-weight:600;color:var(--t2);margin-bottom:6px">No activity yet</div><div>Audit events will appear here after you scan a repository.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINDING CREATION RULES TAB -->
+      <div id="tab-fcr" style="display:none">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+          <!-- REPOSITORY SCOPE -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px">🗂 Repository Scope</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="fl">
+                <label>Visibility</label>
+                <select class="fi" id="fcr-visibility">
+                  <option value="all">All repos (public &amp; private)</option>
+                  <option value="public">Public repos only</option>
+                  <option value="private">Private repos only</option>
+                </select>
+              </div>
+              <div class="fl">
+                <label>Repository Type</label>
+                <select class="fi" id="fcr-repo-type">
+                  <option value="all">All repositories</option>
+                  <option value="external">External repos only</option>
+                  <option value="internal">Internal repos only</option>
+                </select>
+              </div>
+              <div class="fl">
+                <label>Branch Scope</label>
+                <select class="fi" id="fcr-branch-scope">
+                  <option value="default">Default branch only</option>
+                  <option value="all">All branches</option>
+                  <option value="main">main / master only</option>
+                </select>
+              </div>
+              <div class="fl">
+                <label>Minimum Risk Score to Create Finding</label>
+                <select class="fi" id="fcr-min-risk">
+                  <option value="0">Any score (create all)</option>
+                  <option value="40">≥ 40 (Medium+)</option>
+                  <option value="65" selected>≥ 65 (High+)</option>
+                  <option value="85">≥ 85 (Critical only)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEVERITY & DEDUPLICATION -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px">⚖️ Severity &amp; Deduplication</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="fl">
+                <label>Minimum Severity</label>
+                <select class="fi" id="fcr-min-severity">
+                  <option value="LOW">LOW and above</option>
+                  <option value="MEDIUM">MEDIUM and above</option>
+                  <option value="HIGH" selected>HIGH and above</option>
+                  <option value="CRITICAL">CRITICAL only</option>
+                </select>
+              </div>
+              <div class="fl">
+                <label>Auto-assign Status</label>
+                <select class="fi" id="fcr-default-status">
+                  <option value="Open" selected>Open</option>
+                  <option value="Needs Review">Needs Review</option>
+                  <option value="Pending Triage">Pending Triage</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--t2)">
+                  <input type="checkbox" id="fcr-dedup" checked style="width:14px;height:14px;accent-color:var(--accent)">
+                  Skip duplicate findings (same file + rule + repo)
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--t2)">
+                  <input type="checkbox" id="fcr-skip-excluded" checked style="width:14px;height:14px;accent-color:var(--accent)">
+                  Skip findings in excluded paths / extensions
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--t2)">
+                  <input type="checkbox" id="fcr-skip-tests" style="width:14px;height:14px;accent-color:var(--accent)">
+                  Skip findings in test / fixture files
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--t2)">
+                  <input type="checkbox" id="fcr-create-sn" style="width:14px;height:14px;accent-color:var(--accent)">
+                  Create ServiceNow incident for matching findings
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECRET TYPE FILTER -->
+          <div class="card" style="grid-column:1/-1">
+            <div class="card-title" style="margin-bottom:4px">🔑 Secret Types — Create Findings For</div>
+            <div style="font-size:12px;color:var(--tm);margin-bottom:16px">Uncheck a category to suppress findings for that secret type</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px" id="fcr-secret-types">
+              <!-- rendered by JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SAVE / EXECUTE -->
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px;padding-bottom:16px;flex-wrap:wrap">
+          <button id="btn-fcr-save" class="btn-primary">💾 Save Rules</button>
+          <button id="btn-fcr-execute" style="background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.35);color:var(--accent2);border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px">▶ Execute Now</button>
+          <button id="btn-fcr-reset" style="background:var(--card2);border:1px solid var(--border);color:var(--t2);border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer">↺ Reset to defaults</button>
+          <span id="fcr-save-status" style="font-size:12px;color:var(--tm);font-family:var(--mono)"></span>
+        </div>
+        <!-- EXECUTE RESULT -->
+        <div id="fcr-execute-result" style="display:none;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:13px;font-family:var(--mono);color:var(--t2)"></div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ADD REPOSITORY PAGE -->
+<div id="add-repo-page">
+  <div class="arp-topbar">
+    <div class="arp-title">📦 New Repository</div>
+    <div class="arp-topbar-right">
+      <div class="status-pill"><span class="sdot"></span> Ready</div>
+      <div class="user-chip">👤 Admin</div>
+      <button class="btn-signout" id="btn-close-repo-page">✕ Close</button>
+    </div>
+  </div>
+  <div class="arp-body">
+    <div class="arp-section-title">New Repository</div>
+    <div class="arp-grid" style="grid-template-columns:1fr">
+      <div class="fl"><label>GitHub Repository URL</label><input class="fi" id="arp-url" type="text" placeholder="https://github.com/org/repo-name"></div>
+    </div>
+    <div class="arp-grid arp-grid-2">
+      <div class="fl">
+        <label>GitHub Token <span>ghp_ or fine-grained</span></label>
+        <div class="fi-pw">
+          <input class="fi" id="arp-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxx">
+          <button class="fi-pw-eye" id="btn-toggle-token">👁</button>
+        </div>
+      </div>
+      <div class="fl"><label>Token Scope</label>
+        <select class="fi" id="arp-scope">
+          <option>repo (classic – full access)</option>
+          <option>public_repo (read-only)</option>
+          <option>Fine-grained – contents:read</option>
+        </select>
+      </div>
+    </div>
+    <div class="arp-grid arp-grid-2">
+      <div class="fl"><label>Scan Schedule</label>
+        <select class="fi" id="arp-sched">
+          <option value="0 2 * * 1">Weekly (Monday 2 AM)</option>
+          <option value="0 2 * * *">Daily (2 AM)</option>
+          <option value="0 2 * * 0">Weekly (Sunday 2 AM)</option>
+          <option value="0 */6 * * *">Every 6 hours</option>
+          <option value="custom">Custom cron…</option>
+        </select>
+      </div>
+      <div class="fl"><label>Clone Depth <span>commits</span></label>
+        <select class="fi" id="arp-depth">
+          <option value="10">10</option>
+          <option value="50" selected>50 (default)</option>
+          <option value="100">100</option>
+          <option value="500">500</option>
+          <option value="0">Full history</option>
+        </select>
+      </div>
+    </div>
+    <div class="arp-grid" style="grid-template-columns:1fr">
+      <div class="fl"><label>Branches to Scan</label>
+        <select class="fi" id="arp-branch">
+          <option>Default branch only</option>
+          <option>All branches</option>
+          <option>main, develop</option>
+          <option>Custom…</option>
+        </select>
+      </div>
+    </div>
+    <div class="arp-grid" style="grid-template-columns:1fr">
+      <div class="fl">
+        <label>Custom Cron Expression <span>optional</span></label>
+        <input class="fi" id="arp-cron" type="text" placeholder="0 2 * * 1" value="0 2 * * 1">
+        <div class="cron-preview" id="cron-preview">🕐 Runs at 02:00 AM, every Monday</div>
+      </div>
+    </div>
+    <div class="arp-section-title" style="margin-top:10px">Repo-Level Overrides</div>
+    <div class="arp-grid arp-grid-2">
+      <div class="fl"><label>Min Risk Level to Report</label>
+        <select class="fi" id="arp-risk"><option>LOW</option><option>MEDIUM</option><option selected>HIGH</option><option>CRITICAL</option></select>
+      </div>
+      <div class="fl"><label>Auto-Score After Scan</label>
+        <select class="fi" id="arp-autoscore"><option selected>Yes – immediately</option><option>Yes – after review</option><option>No</option></select>
+      </div>
+      <div class="fl"><label>Auto-Create ServiceNow Incident</label>
+        <select class="fi" id="arp-snow"><option selected>No</option><option>Yes – High only</option><option>Yes – all findings</option></select>
+      </div>
+      <div class="fl"><label>Notify Team</label>
+        <select class="fi" id="arp-notify"><option selected>Slack – #security-alerts</option><option>Email – security@company.com</option><option>Both</option><option>None</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="arp-footer">
+    <button class="btn-run" id="btn-save-run">▶ Save &amp; Run Now</button>
+    <button class="btn-saveonly" id="btn-save-only">💾 Save Only</button>
+    <button class="btn-cancel2" id="btn-cancel-repo">Cancel</button>
+  </div>
+</div>
+
+<!-- ADD RULE MODAL -->
+<div class="modal-overlay" id="add-rule-modal">
+  <div class="modal-box">
+    <div class="modal-title">New Regex Rule</div>
+    <div class="modal-fields">
+      <div class="fl"><label>Rule ID</label><input class="fi" id="rule-id" type="text" placeholder="e.g. corp-internal-key"></div>
+      <div class="fl"><label>Pattern</label><input class="fi" id="rule-pattern" type="text" placeholder="e.g. CORP-[A-Z0-9]{32}" style="font-family:var(--mono)"></div>
+      <div class="fl"><label>Description</label><input class="fi" id="rule-desc" type="text" placeholder="e.g. Internal API Key format"></div>
+      <div class="fl"><label>Severity</label>
+        <select class="fi" id="rule-severity">
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="LOW">LOW</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" id="btn-save-rule">Save Rule</button>
+      <button class="btn-ghost" id="btn-cancel-rule">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ── AUTH GUARD ──
+(function(){
+  const token = sessionStorage.getItem('ss_token');
+  const role  = sessionStorage.getItem('ss_role');
+  if(!token || role !== 'admin'){
+    sessionStorage.clear();
+    window.location.replace('index.html');
+  }
+})();
+
+const BACKEND_URL = window.location.origin || 'http://localhost:3000';
+const _origFetch = window.fetch;
+window.fetch = function(url, opts={}){
+  const token = sessionStorage.getItem('ss_token');
+  const urlStr = typeof url === 'string' ? url : (url && url.url ? url.url : '');
+  if(token && urlStr.startsWith(BACKEND_URL)){
+    opts.headers = Object.assign({'Authorization':'Bearer '+token}, opts.headers||{});
+  }
+  return _origFetch(url, opts);
+};
+
+function logout(){
+  sessionStorage.clear();
+  fetch(BACKEND_URL+'/api/auth/logout',{method:'POST'}).catch(()=>{});
+  window.location.replace('index.html');
+}
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let repos = [];
+
+function saveRepos(){ try{ localStorage.setItem('ss_repos', JSON.stringify(repos)); }catch(e){} }
+function loadRepos(){ try{ const d=localStorage.getItem('ss_repos'); if(d) repos=JSON.parse(d); }catch(e){} }
+
+let regexRules = [];
+
+const ENGINES = [
+  {id:'gitleaks', name:'Gitleaks',                     rec:true,  on:true,  desc:'Industry-standard secret detection with 150+ built-in rules'},
+  {id:'entropy',  name:'Entropy Analyzer',             rec:false, on:true,  desc:'Shannon entropy to detect high-randomness strings (API keys, tokens)'},
+  {id:'keyword',  name:'Keyword Scanner',              rec:false, on:true,  desc:'Pattern match on variable names: password=, api_key=, secret=, etc.'},
+  {id:'regex',    name:'Custom Regex Rules',           rec:false, on:true,  desc:'User-defined regex rules (configure above)'},
+  {id:'base64',   name:'Base64 Decoder',               rec:false, on:true,  desc:'Decode base64-encoded strings and scan the decoded content'},
+  {id:'fuzzy',    name:'Fuzzy Matcher',                rec:false, on:false, desc:'Catch obfuscated secrets: p@ssw0rd, s3cr3t, p4ssw_rd'},
+  {id:'ctx',      name:'Contextual Confidence Scoring',rec:false, on:true,  desc:'Reduce false positives using surrounding code context'},
+];
+
+let tokVis = {};
+let editIdx = -1;
+const CRON_LABELS = {
+  '0 2 * * 1':'Runs at 02:00 AM, every Monday',
+  '0 2 * * *':'Runs at 02:00 AM, every day',
+  '0 2 * * 0':'Runs at 02:00 AM, every Sunday',
+  '0 */6 * * *':'Runs every 6 hours'
+};
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function shortName(url){ try{const u=url.replace(/\.git$/,'').replace(/\/$/,'');return u.split('/').slice(-2).join('/');}catch{return url;} }
+function mask(t){ if(!t)return'—'; return t.slice(0,6)+'·'.repeat(Math.min(t.length-6,10)); }
+function nowStr(){ return new Date().toISOString().slice(0,16).replace('T',' '); }
+function nextRunStr(){ const d=new Date(); d.setHours(d.getHours()+24); return d.toISOString().slice(0,16).replace('T',' '); }
+
+function showToast(msg, type='info'){
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast '+type;
+  t.innerHTML='<span>'+icons[type]+'</span><span>'+msg+'</span>';
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),400); },3500);
+}
+
+// ══════════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════════
+const TAB_IDS = ['repos','scan','excl','audit','snow','risk','fcr'];
+function switchTab(t){
+  TAB_IDS.forEach(id=>{
+    document.getElementById('tab-'+id).style.display = id===t ? 'block' : 'none';
+    document.getElementById('ctab-'+id).classList.toggle('active', id===t);
+  });
+  // Show/hide config tabs bar
+  const tabsBar = document.querySelector('.config-tabs');
+  if(tabsBar) tabsBar.style.display = t==='audit' ? 'none' : 'flex';
+  // Sync sidebar nav highlights
+  const navAudit = document.getElementById('nav-audit');
+  if(navAudit) navAudit.classList.toggle('active', t==='audit');
+  const navConfig = document.getElementById('nav-config');
+  if(navConfig) navConfig.classList.toggle('active', t!=='audit');
+}
+
+document.querySelectorAll('.ctab').forEach(el=>{
+  el.addEventListener('click', function(){
+    const id = this.id.replace('ctab-','');
+    switchTab(id);
+  });
+});
+
+// ══════════════════════════════════════════
+//  SIDEBAR
+// ══════════════════════════════════════════
+function renderSidebar(){
+  // sidebar repo list removed; nothing to render
+}
+
+// ══════════════════════════════════════════
+//  REPO TABLE
+// ══════════════════════════════════════════
+function renderTable(){
+  const tbody = document.getElementById('repo-tbody');
+  const empty = document.getElementById('repo-empty');
+  tbody.innerHTML='';
+  if(repos.length===0){ empty.style.display='block'; return; }
+  empty.style.display='none';
+  repos.forEach((r,i)=>{
+    const statusHtml = r.status==='scanning'
+      ? '<span class="badge bb">⏳ Scanning</span>'
+      : r.status==='passed' ? '<span class="badge bg">✔ Passed</span>'
+      : r.status==='pending' ? '<span class="badge bm">– Pending</span>'
+      : '<span class="badge br">✖ Failed</span>';
+    let finds='';
+    if(r.status==='scanning') finds='<span class="badge bm">⏳ …</span>';
+    else if(!r.findings) finds='<span class="badge bm">—</span>';
+    else {
+      const {critical:c=0,high:h,medium:m,low:l} = r.findings;
+      const tot=c+h+m+l;
+      if(tot===0) finds='<span class="badge bg">✔ 0 findings</span>';
+      else {
+        if(c>0) finds+='<span class="badge bc">🔴 '+c+' Critical</span> ';
+        if(h>0) finds+='<span class="badge br">● '+h+' High</span> ';
+        if(m>0) finds+='<span class="badge bo">● '+m+' Medium</span> ';
+        if(l>0) finds+='<span class="badge bb">● '+l+' Low</span>';
+      }
+    }
+    const tr = document.createElement('tr');
+    tr.innerHTML=''
+      +'<td><div class="repo-link" style="cursor:pointer;color:var(--accent2)" onclick="openRepoPage('+i+')">'+esc(shortName(r.url))+'.git</div><div class="repo-sub">'+esc(r.branch)+' · depth '+esc(r.depth)+'</div></td>'
+      +'<td><span class="tok-box"><span id="tv-'+i+'">'+(tokVis[i]?esc(r.token):mask(r.token))+'</span>'
+      +'<button class="tok-eye" data-i="'+i+'">👁</button></span></td>'
+      +'<td>'+statusHtml+'</td>'
+      +'<td style="font-family:var(--mono);font-size:12px;color:var(--t2)">'+(r.lastRun||'—')+'</td>'
+      +'<td style="font-family:var(--mono);font-size:12px;color:var(--t2)">'+(r.nextRun||'—')+'</td>'
+      +'<td><div class="finds">'+finds+(r._riskScore!==undefined && r._riskLabel
+        ? ' <span title="Risk Score (from Risk Calculation Rules)" style="font-size:11px;font-weight:800;color:'+(r._riskLabel==='CRITICAL'?'#ff4444':r._riskLabel==='HIGH'?'var(--red)':r._riskLabel==='MEDIUM'?'var(--orange)':'var(--blue)')+';background:rgba(0,0,0,.18);border:1px solid currentColor;border-radius:4px;padding:2px 7px;margin-left:2px">⚖️ '+r._riskScore+' '+r._riskLabel+'</span>'
+        : '')+'</div></td>'
+      +'<td><div class="act-row">'
+        +'<button class="'+(r.status==='scanning'?'btn-scanning':'btn-scan')+'" '+(r.status==='scanning'?'disabled':'')+' data-scan="'+i+'">'+(r.status==='scanning'?'⏳ Scanning':'▶ Scan')+'</button>'
+        +'<button class="btn-ic" data-edit="'+i+'">✏️</button>'
+        +'<button class="btn-ic del" data-del="'+i+'">🗑</button>'
+      +'</div></td>';
+    tbody.appendChild(tr);
+  });
+
+  // Attach events
+  tbody.querySelectorAll('.tok-eye').forEach(btn=>{
+    btn.addEventListener('click', function(){ toggleTok(+this.dataset.i); });
+  });
+  tbody.querySelectorAll('[data-scan]').forEach(btn=>{
+    btn.addEventListener('click', function(){ if(!this.disabled) triggerScan(+this.dataset.scan); });
+  });
+  tbody.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.addEventListener('click', function(){ openEditRepo(+this.dataset.edit); });
+  });
+  tbody.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', function(){ deleteRepo(+this.dataset.del); });
+  });
+}
+
+function toggleTok(i){
+  tokVis[i]=!tokVis[i];
+  const el=document.getElementById('tv-'+i);
+  if(el) el.textContent = tokVis[i] ? repos[i].token : mask(repos[i].token);
+}
+
+function render(){ renderTable(); renderSidebar(); }
+
+// ══════════════════════════════════════════
+//  ADD REPO PAGE
+// ══════════════════════════════════════════
+function openAddRepo(){
+  editIdx=-1;
+  document.getElementById('arp-url').value='';
+  document.getElementById('arp-token').value='';
+  document.getElementById('arp-depth').value='50';
+  document.getElementById('arp-branch').selectedIndex=0;
+  document.getElementById('arp-sched').selectedIndex=0;
+  document.getElementById('arp-cron').value='0 2 * * 1';
+  updateCronPreview();
+  document.querySelector('.arp-title').textContent='📦 New Repository';
+  document.getElementById('add-repo-page').classList.add('open');
+}
+function closeAddRepo(){ document.getElementById('add-repo-page').classList.remove('open'); }
+
+function openEditRepo(i){
+  if(!repos[i]) return;
+  editIdx=i;
+  const r=repos[i];
+  document.getElementById('arp-url').value=r.url||'';
+  document.getElementById('arp-token').value=r.token||'';
+  const ds=document.getElementById('arp-depth'); ds.value=r.depth||'50'; if(!ds.value) ds.selectedIndex=1;
+  const bs=document.getElementById('arp-branch'); bs.value=r.branch||'Default branch only';
+  const cron=r._cron||'0 2 * * 1';
+  const ss=document.getElementById('arp-sched');
+  ss.value=Object.keys(CRON_LABELS).includes(cron)?cron:'custom';
+  document.getElementById('arp-cron').value=cron;
+  updateCronPreview();
+  document.querySelector('.arp-title').textContent='✏️ Edit Repository';
+  document.getElementById('add-repo-page').classList.add('open');
+}
+
+function openRepoPage(i){ saveRepos(); window.location.href='/public/repos.html?idx='+i; }
+
+document.getElementById('btn-add-repo').addEventListener('click', openAddRepo);
+document.getElementById('btn-close-repo-page').addEventListener('click', closeAddRepo);
+document.getElementById('btn-cancel-repo').addEventListener('click', closeAddRepo);
+
+document.getElementById('btn-toggle-token').addEventListener('click', function(){
+  const inp=document.getElementById('arp-token');
+  inp.type = inp.type==='password' ? 'text' : 'password';
+});
+
+document.getElementById('arp-sched').addEventListener('change', function(){
+  const v=this.value;
+  if(v!=='custom'){ document.getElementById('arp-cron').value=v; updateCronPreview(); }
+});
+document.getElementById('arp-cron').addEventListener('input', updateCronPreview);
+
+function updateCronPreview(){
+  const v=document.getElementById('arp-cron').value.trim();
+  document.getElementById('cron-preview').innerHTML='🕐 '+(CRON_LABELS[v]||'Custom schedule: '+v);
+}
+
+function submitRepo(runNow){
+  const url=document.getElementById('arp-url').value.trim();
+  const token=document.getElementById('arp-token').value.trim();
+  const depth=document.getElementById('arp-depth').value;
+  const branch=document.getElementById('arp-branch').value;
+  const _cron=document.getElementById('arp-cron').value.trim();
+  if(!url){ showToast('Please enter a repository URL.','error'); return; }
+  if(!token){ showToast('Please enter a GitHub token.','error'); return; }
+  if(editIdx>=0){
+    repos[editIdx].url=url; repos[editIdx].token=token;
+    repos[editIdx].depth=depth; repos[editIdx].branch=branch; repos[editIdx]._cron=_cron;
+    closeAddRepo(); saveRepos(); render();
+    addAudit('Repository updated: <strong>'+shortName(url)+'</strong>','ravi@corp.com','change');
+    showToast('Repository updated.','success');
+    if(runNow){ addAudit('Scan started for <strong>'+shortName(url)+'</strong>','system','scan'); serverScan(editIdx); }
+    return;
+  }
+  const repo={url,token,branch,depth,_cron,status:runNow?'scanning':'pending',findings:null,lastRun:null,nextRun:null};
+  repos.push(repo);
+  closeAddRepo(); saveRepos(); render();
+  addAudit('New repository added: <strong>'+shortName(url)+'</strong>', 'ravi@corp.com', 'add');
+  showToast(runNow?'Repository added. Scanning in progress…':'Repository saved. Scan when ready.', runNow?'info':'success');
+  if(runNow){
+    const idx=repos.length-1;
+    addAudit('Scan started for <strong>'+shortName(url)+'</strong>', 'system', 'scan');
+    serverScan(idx);
+  }
+}
+
+document.getElementById('btn-save-run').addEventListener('click', function(){ submitRepo(true); });
+document.getElementById('btn-save-only').addEventListener('click', function(){ submitRepo(false); });
+
+// ══════════════════════════════════════════
+//  SCAN / DELETE REPO
+// ══════════════════════════════════════════
+function triggerScan(i){
+  repos[i].status='scanning'; repos[i].findings=null; render();
+  showToast('Scanning '+shortName(repos[i].url)+'…','info');
+  addAudit('Scan started for <strong>'+shortName(repos[i].url)+'</strong> (manual)', 'system', 'scan');
+  serverScan(i);
+}
+
+function deleteRepo(i){
+  const n=shortName(repos[i].url);
+  if(!confirm('Remove "'+n+'" from monitoring?'))return;
+  addAudit('Repository removed: <strong>'+n+'</strong>', 'ravi@corp.com', 'remove');
+  repos.splice(i,1);
+  saveRepos(); render();
+  showToast(n+' removed.','info');
+}
+
+// ══════════════════════════════════════════
+//  SERVER-SIDE SCAN  (uses test-scan.js via POST /api/scan — full patterns)
+// ══════════════════════════════════════════
+async function serverScan(idx){
+  if(!repos[idx]) return;
+  repos[idx].status='scanning'; repos[idx].findings=null; render();
+  const repoUrl = repos[idx].url;
+  const name = shortName(repoUrl);
+  showToast('Delegating scan to server (test-scan.js)...','info');
+  addAudit('Server scan started for <strong>'+name+'</strong>', 'system', 'scan');
+  try{
+    const res = await fetch(`${BACKEND_URL}/api/scan`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({urls:[repoUrl], token:repos[idx].token})
+    });
+    if(!res.ok){
+      const err = await res.json().catch(()=>({}));
+      throw new Error(err.error || 'Scan failed');
+    }
+    const data = await res.json();
+    const findings = data.findings || [];
+    // Count by severity
+    const counts = {critical:0, high:0, medium:0, low:0};
+    findings.forEach(f => {
+      const sev = (f.severity || '').toUpperCase();
+      if(sev === 'CRITICAL') counts.critical++;
+      else if(sev === 'HIGH') counts.high++;
+      else if(sev === 'MEDIUM') counts.medium++;
+      else counts.low++;
+    });
+    const tot = counts.critical + counts.high + counts.medium + counts.low;
+    repos[idx].status = 'passed';
+    repos[idx].lastRun = nowStr();
+    repos[idx].nextRun = nextRunStr();
+    repos[idx].findings = counts;
+    const SEV_RISK = {CRITICAL:90, HIGH:75, MEDIUM:55, LOW:30};
+    const allDetails = findings.map(f => {
+      const sev = (f.severity || 'HIGH').toUpperCase();
+      return {
+        file: f.File || f.file || '',
+        rule: f.RuleID || f.ruleId || f.rule || '',
+        value: f.Match || f.match || '',
+        severity: sev,
+        engine: f.detector || 'Server Scan',
+        desc: f.Description || f.desc || f.secret_type || '',
+        _riskScore: SEV_RISK[sev] || 50,
+        repo: f.repo || shortName(repoUrl),
+        repo_visibility: f.repo_visibility || 'Unknown',
+        scannedAt: f.scannedAt || new Date().toISOString(),
+      };
+    });
+    // Store raw findings for server sync (before FCR filter)
+    repos[idx]._rawFindings = findings;
+    // Apply finding creation rules
+    const _fcrCfg = loadFcrRules ? loadFcrRules() : null;
+    repos[idx]._details = _fcrCfg
+      ? allDetails.filter(f => findingPassesFcr(f, repoUrl, _fcrCfg))
+      : allDetails;
+    repos[idx]._riskScore = tot > 0 ? Math.min(100, 70 + counts.critical * 5) : 0;
+    repos[idx]._riskLabel = repos[idx]._riskScore >= 85 ? 'CRITICAL' : repos[idx]._riskScore >= 65 ? 'HIGH' : repos[idx]._riskScore >= 40 ? 'MEDIUM' : 'LOW';
+    const created = repos[idx]._details.length;
+    addAudit(`Server scan complete — <strong>${name}</strong>: ${tot} raw findings → <strong>${created}</strong> findings created (FCR rules applied)`, 'system', 'scan');
+    showToast(`✅ ${created} findings created from ${tot} scan results (FCR rules applied)`, 'success');
+    saveRepos(); render();
+    syncAllFindingsToServer();
+  } catch(err){
+    repos[idx].status = 'failed';
+    repos[idx].lastRun = nowStr();
+    repos[idx].findings = null;
+    const msg = err.message || 'Server scan failed';
+    showToast(`❌ Server scan failed: ${msg}`, 'error');
+    addAudit(`Server scan FAILED: <strong>${name}</strong> — ${msg}`, 'system', 'scan');
+    saveRepos(); render();
+  }
+}
+
+// Findings are accumulated server-side by /api/scan (findings.json + scan-results.json).
+// This function exists to prevent ReferenceError; no additional sync needed.
+async function syncAllFindingsToServer() {}
+
+// ══════════════════════════════════════════
+//  CLIENT-SIDE SCAN ENGINE  (GitHub API + client-side engines + backend)
+// ══════════════════════════════════════════
+
+// ── Built-in Gitleaks-style patterns ──
+const BUILTIN_RULES = [
+  // AWS
+  {id:'aws-access-key',   pat:/AKIA[0-9A-Z]{16}/g,                                                         desc:'AWS Access Key ID',              severity:'CRITICAL'},
+  {id:'aws-secret-key',   pat:/(?:aws_secret|aws_secret_access_key)\s*[=:]\s*["']?([A-Za-z0-9/+=]{40})["']?/gi, desc:'AWS Secret Access Key',      severity:'CRITICAL'},
+  // GitHub
+  {id:'github-pat',       pat:/ghp_[A-Za-z0-9]{36}/g,                                                      desc:'GitHub Personal Access Token',   severity:'CRITICAL'},
+  {id:'github-oauth',     pat:/gho_[A-Za-z0-9]{36}/g,                                                      desc:'GitHub OAuth Token',             severity:'CRITICAL'},
+  {id:'github-app',       pat:/(?:ghu|ghs|ghr)_[A-Za-z0-9]{36}/g,                                         desc:'GitHub App Token',               severity:'HIGH'},
+  // Hardcoded passwords
+  {id:'hardcoded-password', pat:/(?:password|passwd|pwd)\s*[=:]\s*["']?([^\s"',;]{4,})["']?/gi,           desc:'Hardcoded password assignment',  severity:'CRITICAL'},
+  {id:'hardcoded-secret',   pat:/(?:^|[\s,{(])secret\s*[=:]\s*["']([^"'\s]{6,})["']/gim,                  desc:'Hardcoded secret assignment',    severity:'CRITICAL'},
+  // API keys
+  {id:'api-key',          pat:/(?:api_key|apikey|api-key)\s*[=:]\s*["']?([A-Za-z0-9\-_]{16,})["']?/gi,   desc:'Hardcoded API key',              severity:'HIGH'},
+  // JWT
+  {id:'jwt',              pat:/eyJ[A-Za-z0-9-_]{10,}\.[A-Za-z0-9-_]{5,}\.[A-Za-z0-9-_]*/g,              desc:'JSON Web Token (JWT)',            severity:'HIGH'},
+  // Private keys
+  {id:'private-key',      pat:/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,                        desc:'Private Key Block',              severity:'CRITICAL'},
+  // DB connection strings
+  {id:'db-postgres',      pat:/postgresql:\/\/[^:@\s]+:[^@\s]+@[^\s"']+/gi,                               desc:'PostgreSQL connection string',   severity:'CRITICAL'},
+  {id:'db-mysql',         pat:/mysql:\/\/[^:@\s]+:[^@\s]+@[^\s"']+/gi,                                    desc:'MySQL connection string',        severity:'CRITICAL'},
+  {id:'db-mongo',         pat:/mongodb(?:\+srv)?:\/\/[^:@\s]+:[^@\s]+@[^\s"']+/gi,                        desc:'MongoDB connection string',      severity:'CRITICAL'},
+  {id:'db-redis',         pat:/redis:\/\/:[^@\s]+@[^\s"']+/gi,                                             desc:'Redis connection string',        severity:'HIGH'},
+  // Cloud / SaaS
+  {id:'stripe-key',       pat:/sk_(?:live|test)_[A-Za-z0-9]{24,}/g,                                       desc:'Stripe Secret Key',              severity:'CRITICAL'},
+  {id:'sendgrid-key',     pat:/SG\.[A-Za-z0-9\-_.]{22}\.[A-Za-z0-9\-_.]{43}/g,                           desc:'SendGrid API Key',               severity:'HIGH'},
+  {id:'slack-token',      pat:/xox[baprs]-[A-Za-z0-9\-]{10,}/g,                                           desc:'Slack Token',                    severity:'HIGH'},
+  {id:'google-api-key',   pat:/AIza[0-9A-Za-z\-_]{35}/g,                                                  desc:'Google API Key',                 severity:'HIGH'},
+  {id:'twilio-key',       pat:/SK[0-9a-fA-F]{32}/g,                                                       desc:'Twilio API Key',                 severity:'HIGH'},
+  {id:'firebase-url',     pat:/https:\/\/[a-z0-9\-]+\.firebaseio\.com/g,                                   desc:'Firebase Database URL',          severity:'MEDIUM'},
+  // Misc
+  {id:'bearer-token',     pat:/Authorization:\s*Bearer\s+([A-Za-z0-9\-_.~+\/]+=*)/gi,                     desc:'Bearer token in code',           severity:'MEDIUM'},
+  {id:'basic-auth-url',   pat:/https?:\/\/[^:\s]+:[^@\s]+@[^\s"']{6,}/gi,                                 desc:'Credentials embedded in URL',    severity:'HIGH'},
+  {id:'private-key-var',  pat:/private_key\s*[=:]\s*["']([^"']{20,})["']/gi,                              desc:'Private key variable',           severity:'HIGH'},
+];
+
+// ── Keyword scanner ──
+const KEYWORD_PATTERNS = [
+  {pat:/(?:^|[\s,;{(["'])(?:PASSWORD|password|passwd|pwd)\s*[=:]\s*["']?([^\s"',;)\]]{4,})/gm, desc:'password= assignment', severity:'CRITICAL'},
+  {pat:/(?:^|[\s,;{(["'])(?:api_key|API_KEY|apikey)\s*[=:]\s*["']?([^\s"',;)\]]{8,})/gm,      desc:'api_key= assignment',  severity:'HIGH'},
+  {pat:/(?:^|[\s,;{(["'])(?:SECRET|secret)\s*[=:]\s*["']([^"'\s]{6,})["']/gm,                 desc:'secret= assignment',   severity:'CRITICAL'},
+  {pat:/(?:^|[\s,;{(["'])(?:TOKEN|token)\s*[=:]\s*["']([^"'\s]{10,})["']/gm,                  desc:'token= assignment',    severity:'HIGH'},
+  {pat:/process\.env\.[A-Z_]{4,}\s*\|\|\s*["']([^"']{6,})["']/gm,                             desc:'env var with hardcoded fallback', severity:'MEDIUM'},
+];
+
+// ── Shannon entropy ──
+function shannonEntropy(s){
+  const f={}; for(const c of s) f[c]=(f[c]||0)+1;
+  let e=0; const n=s.length;
+  for(const v of Object.values(f)){ const p=v/n; e-=p*Math.log2(p); }
+  return e;
+}
+function findHighEntropyStrings(content){
+  const hits=[], re=/["']([A-Za-z0-9+/=_\-]{20,80})["']/g; let m;
+  while((m=re.exec(content))!==null){
+    const s=m[1];
+    if(/^https?:|^\/|localhost|example\.com/.test(s)) continue;
+    if(shannonEntropy(s)>4.3) hits.push({value:s.slice(0,40), entropy:shannonEntropy(s).toFixed(2)});
+  }
+  return hits;
+}
+
+// ── Base64 decoder ──
+function scanBase64(content){
+  const hits=[], re=/[A-Za-z0-9+/]{40,}={0,2}/g; let m;
+  while((m=re.exec(content))!==null){
+    try{
+      const d=atob(m[0]);
+      if(/password|secret|api_key|token|private/i.test(d)) hits.push({encoded:m[0].slice(0,24)+'…', decoded:d.slice(0,60)});
+    }catch(e){}
+  }
+  return hits;
+}
+
+// ── Severity bucket ──
+function sevBucket(sev){
+  if(sev==='CRITICAL') return 'critical';
+  if(sev==='HIGH')     return 'high';
+  if(sev==='MEDIUM')   return 'medium';
+  return 'low';
+}
+
+// ── Build exclusion helpers from TAG_STORES ──
+function buildExclusionFilter(){
+  const extList = (TAG_STORES.ext||[]).map(e=>e.replace(/\./g,'\\.').replace(/\*/g,'.*')).join('|');
+  const extRe = extList ? new RegExp('(?:'+extList+')$','i') : null;
+
+  const pathRes = (TAG_STORES.path||[]).map(glob=>{
+    const re = glob
+      .replace(/[.+^${}()|[\]\\]/g, s=> s==='*'?s:'\\'+s)
+      .replace(/\*\*\//g,'(?:.+/)?')
+      .replace(/\*\*/g,'.*')
+      .replace(/\*/g,'[^/]*');
+    return new RegExp('^'+re+'$','i');
+  });
+
+  return function isExcluded(filePath){
+    if(extRe && extRe.test(filePath)) return true;
+    for(const re of pathRes){
+      if(re.test(filePath)) return true;
+      if(re.test('/'+filePath)) return true;
+    }
+    return false;
+  };
+}
+
+// ── Fetch GitHub files via backend proxy ──
+async function fetchGitHubFiles(repoUrl, token){
+  const isExcluded = buildExclusionFilter();
+  const exclusions = { extensions: TAG_STORES.ext||[], paths: TAG_STORES.path||[] };
+
+  // First try backend proxy
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/fetch-files`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({repoUrl, token, exclusions})
+    });
+    if(res.ok){
+      const data = await res.json();
+      if(data.files && data.files.length>0){
+        return data.files.filter(f=>!isExcluded(f.path));
+      }
+    }
+  } catch(e){ /* backend unavailable — fall back to direct GitHub API */ }
+
+  // Fallback: direct GitHub API
+  const match = repoUrl.replace(/\.git$/,'').match(/github\.com\/([^/]+)\/([^/]+)/);
+  if(!match) throw new Error('Invalid GitHub URL — must be https://github.com/owner/repo');
+  const [,owner,repo] = match;
+  const headers = {'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(token) headers['Authorization']='Bearer '+token;
+
+  const repoInfo = await fetch(`https://api.github.com/repos/${owner}/${repo}`,{headers}).then(r=>r.json());
+  if(repoInfo.message) throw new Error('GitHub API: '+repoInfo.message);
+  const branch = repoInfo.default_branch||'main';
+
+  const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`,{headers});
+  const tree = await treeRes.json();
+  if(!tree.tree) throw new Error(tree.message||'Cannot read repository tree');
+
+  const textFiles = tree.tree.filter(f=>f.type==='blob' && !isExcluded(f.path) && f.size<300000);
+  const toFetch = textFiles.slice(0,80);
+
+  const results=[];
+  for(let i=0;i<toFetch.length;i+=10){
+    const batch=toFetch.slice(i,i+10);
+    const settled=await Promise.allSettled(
+      batch.map(f=>
+        fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(f.path)}`,{headers})
+          .then(r=>r.json())
+          .then(d=>({path:f.path, content:d.encoding==='base64'?atob(d.content.replace(/\n/g,'')):'' }))
+      )
+    );
+    settled.forEach(r=>{ if(r.status==='fulfilled'&&r.value.content) results.push(r.value); });
+  }
+  return results;
+}
+
+// ── Main scan orchestrator ──
+async function runRealScan(idx){
+  if(!repos[idx]) return;
+  repos[idx].status='scanning'; repos[idx].findings=null; render();
+
+  const repoUrl = repos[idx].url;
+  const token   = repos[idx].token;
+  const name    = shortName(repoUrl);
+  const activeEngines = ENGINES.filter(e=>e.on).map(e=>e.id);
+  const allFindings = [];
+
+  try {
+    showToast('Connecting to GitHub…','info');
+    const files = await fetchGitHubFiles(repoUrl, token);
+    showToast(`Scanning ${files.length} files with ${activeEngines.length} engines…`,'info');
+
+    for(const file of files){
+      const content = file.content;
+      if(!content||content.length<2) continue;
+
+      // ENGINE 1: Gitleaks built-in rules
+      if(activeEngines.includes('gitleaks')){
+        for(const rule of BUILTIN_RULES){
+          const re = new RegExp(rule.pat.source, rule.pat.flags);
+          let m;
+          while((m=re.exec(content))!==null){
+            allFindings.push({file:file.path, rule:rule.id, value:(m[0]||'').slice(0,80).trim(), severity:rule.severity, engine:'Gitleaks', desc:rule.desc});
+          }
+        }
+      }
+
+      // ENGINE 2: Keyword scanner
+      if(activeEngines.includes('keyword')){
+        for(const kp of KEYWORD_PATTERNS){
+          const re = new RegExp(kp.pat.source, kp.pat.flags);
+          let m;
+          while((m=re.exec(content))!==null){
+            allFindings.push({file:file.path, rule:'keyword-'+kp.desc.replace(/\s/g,'-'), value:(m[0]||'').slice(0,80).trim(), severity:kp.severity, engine:'Keyword Scanner', desc:kp.desc});
+          }
+        }
+      }
+
+      // ENGINE 3: Entropy analyzer
+      if(activeEngines.includes('entropy')){
+        for(const h of findHighEntropyStrings(content)){
+          allFindings.push({file:file.path, rule:'entropy', value:h.value+' [entropy='+h.entropy+']', severity:'MEDIUM', engine:'Entropy Analyzer', desc:'High-entropy string — possible key or token'});
+        }
+      }
+
+      // ENGINE 4: Base64 decoder
+      if(activeEngines.includes('base64')){
+        for(const h of scanBase64(content)){
+          allFindings.push({file:file.path, rule:'base64', value:h.encoded, severity:'MEDIUM', engine:'Base64 Decoder', desc:'Base64 encoded secret: '+h.decoded});
+        }
+      }
+
+      // ENGINE 5: Custom regex rules
+      if(activeEngines.includes('regex') && regexRules.length>0){
+        for(const rule of regexRules){
+          let re;
+          try{ re = new RegExp(rule.pattern, 'gi'); } catch(e){ continue; }
+          let m;
+          while((m=re.exec(content))!==null){
+            const val=(m[0]||'').slice(0,80).trim();
+            if(!val) continue;
+            allFindings.push({
+              file: file.path,
+              rule: rule.id,
+              value: val,
+              severity: rule.severity,
+              engine: 'Custom Regex',
+              desc: rule.desc||rule.id
+            });
+          }
+        }
+      }
+    }
+
+    // Deduplicate
+    const seen=new Set();
+    const deduped=allFindings.filter(f=>{
+      const k=f.file+'||'+f.rule+'||'+f.value.slice(0,30);
+      if(seen.has(k)) return false; seen.add(k); return true;
+    });
+
+    // ENGINE 6: Contextual confidence scoring
+    const finalFindings = activeEngines.includes('ctx') ? deduped.filter(f=>{
+      const v=f.value.toLowerCase();
+      if(/your[_-]?(api[_-]?)?key[_-]?here|insert[_-]?key[_-]?here|replace[_-]?me|<your[_-]|xxx+yyy|changeme123|todo:/.test(v)) return false;
+      return true;
+    }) : deduped;
+
+    // Send to backend
+    const scannedAt = new Date().toISOString();
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/scan-results`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          repoUrl, scannedAt,
+          fileCount: files.length,
+          findings: finalFindings,
+          customRules: regexRules,
+          engines: activeEngines
+        })
+      });
+      if(!res.ok){
+        const err = await res.json().catch(()=>({}));
+        showToast('Failed to save scan results: '+(err.error||res.statusText),'error');
+      } else {
+        const saved = await res.json().catch(()=>({}));
+        showToast(`Saved ${saved.total ?? finalFindings.length} findings — visible in user dashboard`,'success');
+      }
+    } catch(e){
+      showToast('Backend unreachable — scan results not saved','error');
+    }
+
+    // Count by severity bucket
+    const counts = {critical:0, high:0, medium:0, low:0};
+    for(const f of finalFindings) counts[sevBucket(f.severity)]=(counts[sevBucket(f.severity)]||0)+1;
+
+    // Risk scoring
+    const riskCfg = getLiveRiskConfig();
+    const isPublic = repoUrl.includes('github.com') && !repoUrl.includes('enterprise');
+    const exposureDays = 7;
+    let maxRiskScore = 0;
+    finalFindings.forEach(f => {
+      f._riskScore = computeFindingRiskScore(f, riskCfg, isPublic, exposureDays);
+      if (f._riskScore > maxRiskScore) maxRiskScore = f._riskScore;
+    });
+    const repoRisk = riskLabel(maxRiskScore, riskCfg);
+
+    if(!repos[idx]) return;
+    repos[idx].status  = 'passed';
+    repos[idx].lastRun = nowStr();
+    repos[idx].nextRun = nextRunStr();
+    repos[idx].findings= counts;
+    repos[idx]._details= finalFindings;
+    repos[idx]._riskScore = maxRiskScore;
+    repos[idx]._riskLabel = repoRisk.label;
+
+    const tot=counts.critical+counts.high+counts.medium+counts.low;
+    const exclInfo = `(${TAG_STORES.ext.length} ext, ${TAG_STORES.path.length} paths excluded)`;
+
+    // Render findings panel into Audit Log
+    const auditEl = document.getElementById('audit-list');
+    const placeholder = document.getElementById('audit-empty');
+    if(placeholder) placeholder.remove();
+
+    const panelId = 'findings-panel-'+Date.now();
+    const panel = document.createElement('div');
+    panel.style.cssText = 'border-bottom:1px solid var(--border);padding:16px 0';
+
+    const sevColors = {CRITICAL:'#ff4444',HIGH:'var(--red)',MEDIUM:'var(--orange)',LOW:'var(--blue)'};
+    const riskBadgeHtml = tot > 0
+      ? ' <span style="font-size:11px;font-weight:800;color:'+repoRisk.color+';background:rgba(0,0,0,.2);border:1px solid '+repoRisk.color+';border-radius:5px;padding:2px 8px;margin-left:6px">⚖️ Risk: '+repoRisk.label+' ('+maxRiskScore+')</span>'
+      : '';
+    const headerHtml =
+      '<div style="display:grid;grid-template-columns:160px auto 1fr auto;align-items:center;gap:14px;margin-bottom:'+(tot>0?'14px':'0')+'">'
+      +'<span style="font-family:var(--mono);font-size:12px;color:var(--tm);white-space:nowrap">'+nowStr()+'</span>'
+      +'<span style="font-size:11px;font-weight:700;color:var(--blue);white-space:nowrap;background:rgba(255,255,255,.05);border-radius:4px;padding:2px 7px">🔍 SCAN</span>'
+      +'<span style="font-size:13px;color:var(--t1)"><strong>'+esc(name)+'</strong> — '
+        +(tot>0
+          ? counts.critical+' Critical &nbsp;'+counts.high+' High &nbsp;'+counts.medium+' Medium &nbsp;'+counts.low+' Low'
+          : '✅ No secrets found')
+        +riskBadgeHtml
+        +' <span style="color:var(--tm);font-size:11.5px">'+files.length+' files scanned '+exclInfo+'</span></span>'
+      +(tot>0
+        ? '<button onclick="document.getElementById(\''+panelId+'\').style.display=document.getElementById(\''+panelId+'\').style.display===\'none\'?\'block\':\'none\'" style="background:var(--card2);border:1px solid var(--border);color:var(--t2);border-radius:6px;padding:4px 11px;font-size:12px;cursor:pointer;flex-shrink:0;white-space:nowrap">▼ Details</button>'
+        : '')
+      +'</div>';
+
+    let detailHtml = '';
+    if(tot>0){
+      const sevOrder = {CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3};
+      const sorted = [...finalFindings].sort((a,b)=>(sevOrder[a.severity]||4)-(sevOrder[b.severity]||4));
+      detailHtml = '<div id="'+panelId+'" style="display:block;overflow-x:auto">'
+        +'<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:4px">'
+        +'<thead><tr style="border-bottom:1px solid var(--border)">'
+        +'<th style="text-align:left;padding:7px 10px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm);white-space:nowrap">Severity</th>'
+        +'<th style="text-align:left;padding:7px 10px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm);white-space:nowrap">Risk Score</th>'
+        +'<th style="text-align:left;padding:7px 10px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm)">File</th>'
+        +'<th style="text-align:left;padding:7px 10px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm)">Rule / Engine</th>'
+        +'<th style="text-align:left;padding:7px 10px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm)">Description</th>'
+        +'<th style="text-align:left;padding:7px 10px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tm)">Matched Value</th>'
+        +'</tr></thead><tbody>';
+      sorted.forEach(f=>{
+        const sc = sevColors[f.severity]||'var(--tm)';
+        const rs = f._riskScore || 0;
+        const rl = riskLabel(rs, riskCfg);
+        detailHtml +=
+          '<tr style="border-bottom:1px solid rgba(37,42,56,.4)">'
+          +'<td style="padding:9px 10px;white-space:nowrap"><span style="font-weight:800;font-size:11px;color:'+sc+'">'+esc(f.severity)+'</span></td>'
+          +'<td style="padding:9px 10px;white-space:nowrap">'
+            +'<span style="font-weight:800;font-size:13px;color:'+rl.color+'">'+rs+'</span>'
+            +'<span style="font-size:10px;margin-left:5px;font-weight:700;color:'+rl.color+';opacity:.8">'+rl.label+'</span>'
+          +'</td>'
+          +'<td style="padding:9px 10px;font-family:var(--mono);font-size:11.5px;color:var(--accent2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(f.file)+'">'+esc(f.file)+'</td>'
+          +'<td style="padding:9px 10px"><div style="font-family:var(--mono);font-size:11px;color:var(--orange)">'+esc(f.rule)+'</div><div style="font-size:10.5px;color:var(--tm);margin-top:2px">'+esc(f.engine)+'</div></td>'
+          +'<td style="padding:9px 10px;font-size:12px;color:var(--t2)">'+esc(f.desc)+'</td>'
+          +'<td style="padding:9px 10px;font-family:var(--mono);font-size:11px;color:var(--t2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(f.value)+'">'+esc(f.value)+'</td>'
+          +'</tr>';
+      });
+      detailHtml += '</tbody></table></div>';
+    }
+
+    panel.innerHTML = headerHtml + detailHtml;
+    auditEl.prepend(panel);
+
+    if(tot>0){
+      showToast(`🚨 ${tot} findings — ${counts.critical} Critical, ${counts.high} High, ${counts.medium} Medium, ${counts.low} Low`,'error');
+    } else {
+      showToast(`✅ ${name} is clean — ${files.length} files scanned, 0 secrets found`,'success');
+    }
+
+  } catch(err){
+    if(!repos[idx]) return;
+    repos[idx].status ='failed';
+    repos[idx].lastRun=nowStr();
+    repos[idx].findings=null;
+    const msg=err.message||'Unknown error';
+    showToast(`❌ Scan failed: ${msg}`,'error');
+    addAudit(`Scan FAILED: <strong>${name}</strong> — ${msg}`,'system','scan');
+  }
+  saveRepos(); render();
+}
+// ══════════════════════════════════════════
+//  ENGINES
+// ══════════════════════════════════════════
+function renderEngines(){
+  const el=document.getElementById('engines-list');
+  el.innerHTML=ENGINES.map(e=>
+    '<div class="engine-row">'
+    +'<div class="engine-info">'
+    +'<div class="engine-name">'+esc(e.name)+(e.rec?'<span class="rec-badge">Recommended</span>':'')+'</div>'
+    +'<div class="engine-desc">'+esc(e.desc)+'</div>'
+    +'</div>'
+    +'<label class="toggle"><input type="checkbox" '+(e.on?'checked':'')+' data-eid="'+e.id+'"><span class="toggle-slider"></span></label>'
+    +'</div>'
+  ).join('');
+  el.querySelectorAll('input[data-eid]').forEach(inp=>{
+    inp.addEventListener('change', function(){
+      const e=ENGINES.find(x=>x.id===this.dataset.eid);
+      if(e){ e.on=this.checked; showToast(e.name+' '+(this.checked?'enabled':'disabled'),'info'); }
+    });
+  });
+}
+
+// ══════════════════════════════════════════
+//  CUSTOM REGEX RULES
+// ══════════════════════════════════════════
+function renderRules(){
+  const tbody=document.getElementById('regex-rules-tbody');
+  const empty=document.getElementById('regex-rules-empty');
+  tbody.innerHTML='';
+  if(regexRules.length===0){ empty.style.display='block'; return; }
+  empty.style.display='none';
+  regexRules.forEach((r,i)=>{
+    const sevColor = r.severity==='CRITICAL'||r.severity==='HIGH' ? 'var(--orange)' : r.severity==='MEDIUM' ? 'var(--yellow)' : 'var(--green)';
+    const tr=document.createElement('tr');
+    tr.innerHTML=''
+      +'<td><span class="repo-link">'+esc(r.id)+'</span></td>'
+      +'<td><span style="font-family:var(--mono);font-size:12px;color:var(--orange)">'+esc(r.pattern)+'</span></td>'
+      +'<td style="color:var(--t2);font-size:13px">'+esc(r.desc)+'</td>'
+      +'<td><span style="font-weight:700;font-size:12px;color:'+sevColor+'">'+esc(r.severity)+'</span></td>'
+      +'<td><button class="btn-ic del" data-drule="'+i+'">🗑</button></td>';
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-drule]').forEach(btn=>{
+    btn.addEventListener('click', function(){ deleteRule(+this.dataset.drule); });
+  });
+}
+
+function openAddRule(){
+  document.getElementById('rule-id').value='';
+  document.getElementById('rule-pattern').value='';
+  document.getElementById('rule-desc').value='';
+  document.getElementById('rule-severity').value='CRITICAL';
+  document.getElementById('add-rule-modal').classList.add('open');
+}
+function closeAddRule(){ document.getElementById('add-rule-modal').classList.remove('open'); }
+
+document.getElementById('btn-add-rule').addEventListener('click', openAddRule);
+document.getElementById('btn-cancel-rule').addEventListener('click', closeAddRule);
+document.getElementById('add-rule-modal').addEventListener('click', function(e){ if(e.target===this) closeAddRule(); });
+
+document.getElementById('btn-save-rule').addEventListener('click', function(){
+  const id=document.getElementById('rule-id').value.trim();
+  const pattern=document.getElementById('rule-pattern').value.trim();
+  const desc=document.getElementById('rule-desc').value.trim();
+  const severity=document.getElementById('rule-severity').value;
+  if(!id){ showToast('Please enter a Rule ID.','error'); return; }
+  if(!pattern){ showToast('Please enter a Pattern.','error'); return; }
+  if(regexRules.find(r=>r.id===id)){ showToast('Rule ID already exists.','error'); return; }
+  regexRules.push({id,pattern,desc,severity});
+  closeAddRule();
+  renderRules();
+  addAudit('Custom regex rule added: <strong>'+id+'</strong>', 'ravi@corp.com', 'add');
+  showToast('Rule "'+id+'" added.','success');
+});
+
+function deleteRule(i){
+  const id=regexRules[i].id;
+  if(!confirm('Remove rule "'+id+'"?'))return;
+  regexRules.splice(i,1);
+  renderRules();
+  addAudit('Custom regex rule removed: <strong>'+id+'</strong>', 'ravi@corp.com', 'remove');
+  showToast('Rule "'+id+'" removed.','info');
+}
+
+// ══════════════════════════════════════════
+//  AUDIT LOG
+// ══════════════════════════════════════════
+function addAudit(msg, actor, type){
+  type = type || 'info';
+  const el=document.getElementById('audit-list');
+  const placeholder=document.getElementById('audit-empty');
+  if(placeholder) placeholder.remove();
+  const d=document.createElement('div');
+  d.style.cssText='display:grid;grid-template-columns:160px auto 1fr;align-items:center;padding:13px 0;border-bottom:1px solid var(--border);gap:14px';
+
+  const typeIcon = {scan:'🔍', add:'➕', remove:'🗑', change:'✏️', system:'⚙️'}[type]||'ℹ️';
+  const typeColor = {scan:'var(--blue)', add:'var(--green)', remove:'var(--red)', change:'var(--accent2)', system:'var(--tm)'}[type]||'var(--tm)';
+
+  d.innerHTML=
+    '<span style="font-family:var(--mono);font-size:12px;color:var(--tm);white-space:nowrap">'+nowStr()+'</span>'
+   +'<span style="font-size:11px;font-weight:700;color:'+typeColor+';white-space:nowrap;background:rgba(255,255,255,.05);border-radius:4px;padding:2px 7px">'+typeIcon+' '+type.toUpperCase()+'</span>'
+   +'<span style="font-size:13px;color:var(--t1)">'+msg+'</span>';
+  el.prepend(d);
+}
+
+// ══════════════════════════════════════════
+//  TOPBAR BUTTONS
+// ══════════════════════════════════════════
+document.getElementById('btn-signout').addEventListener('click', function(){ if(confirm('Sign out?')) logout(); });
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+renderEngines();
+renderRules();
+loadRepos();
+render();
+
+
+
+// ══════════════════════════════════════════
+//  EXCLUSIONS — TAG INPUTS
+// ══════════════════════════════════════════
+const PRESETS = {
+  binary: ['.exe','.dll','.so','.dylib','.bin','.obj','.o','.a','.lib'],
+  media:  ['.png','.jpg','.jpeg','.gif','.svg','.ico','.webp','.mp4','.mp3','.wav'],
+  build:  ['.min.js','.map','.bundle.js','.chunk.js'],
+  font:   ['.woff','.woff2','.ttf','.otf','.eot'],
+  data:   ['.csv','.parquet','.avro','.orc'],
+};
+
+const TAG_STORES = {
+  ext:  ['.lock','.png','.jpg','.svg','.pdf','.woff2','.min.js','.map'],
+  path: ['**/test/**','**/tests/**','**/__tests__/**','**/fixtures/**','**/mocks/**','**/vendor/**','**/node_modules/**','**/.git/**','**/dist/**','**/build/**'],
+  fp:   ['abc123def456...','789xyz000...'],
+  sp:   ['EXAMPLE_.*','YOUR_.*_HERE'],
+  ch:   ['a1b2c3d'],
+};
+
+function renderTags(key){
+  const wrap = document.getElementById(key+'-tags-wrap');
+  if(!wrap) return;
+  const inp = document.getElementById(key+'-input');
+  wrap.querySelectorAll('.etag').forEach(t=>t.remove());
+  TAG_STORES[key].forEach((val,i)=>{
+    const tag = document.createElement('span');
+    tag.className = 'etag '+key+'-tag';
+    tag.innerHTML = esc(val)+'<button class="etag-x" data-key="'+key+'" data-i="'+i+'">×</button>';
+    wrap.insertBefore(tag, inp);
+  });
+  wrap.querySelectorAll('.etag-x').forEach(btn=>{
+    btn.addEventListener('click', function(){
+      const k=this.dataset.key, idx=+this.dataset.i;
+      TAG_STORES[k].splice(idx,1);
+      renderTags(k);
+      showToast('Removed.','info');
+    });
+  });
+}
+
+function addTag(key, val){
+  val = val.trim();
+  if(!val) return;
+  if(key==='ext' && !val.startsWith('.')) val='.'+val;
+  if(TAG_STORES[key].includes(val)){ showToast('"'+val+'" already exists.','info'); return; }
+  TAG_STORES[key].push(val);
+  renderTags(key);
+  showToast('"'+val+'" added.','success');
+}
+
+function wireTagInput(key){
+  const inp = document.getElementById(key+'-input');
+  if(!inp) return;
+  inp.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){
+      e.preventDefault();
+      addTag(key, this.value);
+      this.value='';
+    }
+    if(e.key==='Backspace' && this.value==='' && TAG_STORES[key].length>0){
+      TAG_STORES[key].pop();
+      renderTags(key);
+    }
+  });
+  const wrap = document.getElementById(key+'-tags-wrap');
+  if(wrap) wrap.addEventListener('click', function(){ inp.focus(); });
+}
+
+document.querySelectorAll('.preset-btn').forEach(btn=>{
+  btn.addEventListener('click', function(){
+    const exts = PRESETS[this.dataset.preset] || [];
+    let added=0;
+    exts.forEach(e=>{ if(!TAG_STORES.ext.includes(e)){ TAG_STORES.ext.push(e); added++; } });
+    renderTags('ext');
+    showToast('Added '+added+' extension'+(added!==1?'s':'')+'.',added>0?'success':'info');
+  });
+});
+
+['tog-gitignore','tog-comments','tog-samples'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el) el.addEventListener('change', function(){
+    const labels={'tog-gitignore':'Skip .gitignore files','tog-comments':'Skip comments in code','tog-samples':'Skip example/sample files'};
+    showToast(labels[id]+' '+(this.checked?'enabled':'disabled'),'info');
+    addAudit('<strong>'+labels[id]+'</strong> '+(this.checked?'enabled':'disabled'),'ravi@corp.com','change');
+  });
+});
+
+['ext','path','fp','sp','ch'].forEach(k=>{ renderTags(k); wireTagInput(k); });
+
+// ══════════════════════════════════════════
+//  EXCLUSIONS — BACKEND SYNC
+// ══════════════════════════════════════════
+function updateExclCounters(){
+  const extEl = document.getElementById('excl-ext-count');
+  const pathEl = document.getElementById('excl-path-count');
+  if(extEl) extEl.textContent = TAG_STORES.ext.length;
+  if(pathEl) pathEl.textContent = TAG_STORES.path.length;
+}
+
+['ext','path','fp','sp','ch'].forEach(k=>{
+  const inp = document.getElementById(k+'-input');
+  if(!inp) return;
+  inp.addEventListener('keydown', function(){ setTimeout(updateExclCounters, 50); });
+  const wrap = document.getElementById(k+'-tags-wrap');
+  if(wrap) wrap.addEventListener('click', ()=>setTimeout(updateExclCounters,50));
+});
+document.querySelectorAll('.preset-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>setTimeout(updateExclCounters,50));
+});
+
+async function syncExclusionsToBackend(silent){
+  const dot = document.getElementById('excl-sync-dot');
+  const lbl = document.getElementById('excl-sync-label');
+  const config = {
+    exclusions: {
+      extensions: TAG_STORES.ext,
+      paths:      TAG_STORES.path,
+      fingerprints: TAG_STORES.fp,
+      suppressPatterns: TAG_STORES.sp,
+      commitHashes: TAG_STORES.ch,
+    },
+    toggles: {
+      skipGitignore: document.getElementById('tog-gitignore')?document.getElementById('tog-gitignore').checked:true,
+      skipComments:  document.getElementById('tog-comments')?document.getElementById('tog-comments').checked:false,
+      skipSamples:   document.getElementById('tog-samples')?document.getElementById('tog-samples').checked:true,
+    },
+    savedAt: new Date().toISOString()
+  };
+  try {
+    const res = await fetch(BACKEND_URL+'/api/exclusions', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(config.exclusions)
+    });
+    if(dot) dot.style.background = res.ok ? 'var(--green)' : 'var(--orange)';
+    if(lbl) lbl.textContent = res.ok
+      ? 'Synced to backend ✔ — next scan will respect all '+TAG_STORES.ext.length+' extension and '+TAG_STORES.path.length+' path exclusions'
+      : 'Backend sync error (status '+res.status+') — exclusions still active in client scan';
+    if(!silent) showToast(res.ok ? 'Exclusions synced to backend.' : 'Backend sync failed — local exclusions still active.', res.ok?'success':'info');
+    addAudit('Exclusions synced — '+TAG_STORES.ext.length+' extensions, '+TAG_STORES.path.length+' paths', 'ravi@corp.com', 'change');
+  } catch(e){
+    if(dot) dot.style.background='var(--yellow)';
+    if(lbl) lbl.textContent='Backend offline — exclusions are active in the client-side scan engine';
+    if(!silent) showToast('Backend offline — exclusions active in client engine.','info');
+  }
+}
+
+document.getElementById('btn-sync-excl').addEventListener('click', function(){ syncExclusionsToBackend(false); });
+
+
+// ══════════════════════════════════════════
+//  SERVICENOW CONFIGURATION
+// ══════════════════════════════════════════
+function autoCreateSnowIncidents(){ return 0; } // no-op — incidents handled server-side
+
+(function initSnowConfig(){
+  // Restore saved config
+  try{
+    const saved = JSON.parse(localStorage.getItem('ss_snow_cfg')||'{}');
+    if(saved.url)  document.getElementById('snow-url').value  = saved.url;
+    if(saved.user) document.getElementById('snow-user').value = saved.user;
+    if(saved.pass) document.getElementById('snow-pass').value = saved.pass;
+    if(saved.sev)  document.getElementById('snow-auto-sev').value = saved.sev;
+  }catch(e){}
+})();
+
+document.getElementById('btn-snow-toggle-pass').addEventListener('click', function(){
+  const inp = document.getElementById('snow-pass');
+  inp.type = inp.type==='password' ? 'text' : 'password';
+});
+
+document.getElementById('btn-snow-save').addEventListener('click', async function(){
+  const url  = document.getElementById('snow-url').value.trim();
+  const user = document.getElementById('snow-user').value.trim();
+  const pass = document.getElementById('snow-pass').value.trim();
+  const sev  = document.getElementById('snow-auto-sev').value;
+  if(!url || !user || !pass){ showToast('Please fill in all fields.','error'); return; }
+  try{
+    const res = await fetch(BACKEND_URL+'/api/servicenow/config',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({instanceUrl:url, username:user, password:pass})
+    });
+    if(!res.ok) throw new Error('Backend error');
+  }catch(e){}
+  localStorage.setItem('ss_snow_cfg', JSON.stringify({url,user,pass,sev}));
+  addAudit('ServiceNow configuration saved','ravi@corp.com','change');
+  showToast('ServiceNow configuration saved.','success');
+});
+
+document.getElementById('btn-snow-test').addEventListener('click', async function(){
+  const url  = document.getElementById('snow-url').value.trim();
+  const user = document.getElementById('snow-user').value.trim();
+  const pass = document.getElementById('snow-pass').value.trim();
+  const status = document.getElementById('snow-conn-status');
+  if(!url || !user || !pass){ showToast('Please fill in all fields first.','error'); return; }
+  status.textContent = 'Testing…'; status.style.color = 'var(--tm)';
+  const btn = this; btn.disabled = true;
+  try{
+    const res = await fetch(BACKEND_URL+'/api/servicenow/test',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({instanceUrl:url, username:user, password:pass})
+    });
+    const d = await res.json().catch(()=>({}));
+    if(res.ok){ status.textContent = '✔ Connected'; status.style.color='var(--green)'; showToast('Connection successful.','success'); }
+    else       { status.textContent = '✕ '+(d.error||'Connection failed'); status.style.color='var(--red)'; showToast(d.error||'Connection failed','error'); }
+  }catch(e){
+    status.textContent = '✕ Cannot reach server'; status.style.color='var(--red)';
+  } finally { btn.disabled = false; }
+});
+
+// ══════════════════════════════════════════
+//  RISK CALCULATION RULES
+// ══════════════════════════════════════════
+
+// ══════════════════════════════════════════
+//  RISK SCORING ENGINE
+// ══════════════════════════════════════════
+function getLiveRiskConfig() {
+  const local = localStorage.getItem('ss_risk_rules');
+  const base = local ? JSON.parse(local) : null;
+  const D = { sevCritical:'36',sevHigh:'25',sevMedium:'15',sevLow:'5',
+    privAdmin:'30',privHigh:'25',privMedium:'15',privLow:'5',
+    expDaysFactor:'0.6',expDaysCap:'30',expPublicBonus:'10',expMaxBatch:'10',
+    threshCritical:'85',threshHigh:'65',threshMedium:'40' };
+  const cfg = Object.assign({}, D, base || {});
+  const FMAP = {
+    'sev-critical':'sevCritical','sev-high':'sevHigh','sev-medium':'sevMedium','sev-low':'sevLow',
+    'priv-admin':'privAdmin','priv-high':'privHigh','priv-medium':'privMedium','priv-low':'privLow',
+    'exp-days-factor':'expDaysFactor','exp-days-cap':'expDaysCap',
+    'exp-public-bonus':'expPublicBonus','exp-max-batch':'expMaxBatch',
+    'thresh-critical':'threshCritical','thresh-high':'threshHigh','thresh-medium':'threshMedium'
+  };
+  Object.entries(FMAP).forEach(([id,k])=>{const el=document.getElementById(id);if(el&&el.value)cfg[k]=el.value;});
+  return cfg;
+}
+
+function computeFindingRiskScore(finding, cfg, isPublicRepo, exposureDays) {
+  const sevW = { CRITICAL: +cfg.sevCritical, HIGH: +cfg.sevHigh, MEDIUM: +cfg.sevMedium, LOW: +cfg.sevLow };
+  const privW = { admin: +cfg.privAdmin, high: +cfg.privHigh, medium: +cfg.privMedium, low: +cfg.privLow };
+  const sev = sevW[finding.severity] || sevW.LOW;
+  let priv = privW.low;
+  const rLower = (finding.rule||'').toLowerCase()+(finding.desc||'').toLowerCase();
+  if (/admin|root|master|owner|superuser/.test(rLower)) priv = privW.admin;
+  else if (/api[_-]?key|token|password|secret|credential|oauth|jwt|ghp_|ghs_/.test(rLower)) priv = privW.high;
+  else if (/config|setting|env|connection|db[_-]?conn/.test(rLower)) priv = privW.medium;
+  const days = Math.max(0, exposureDays || 0);
+  const expScore = Math.min(days * +cfg.expDaysFactor, +cfg.expDaysCap);
+  const pubBonus = isPublicRepo ? +cfg.expPublicBonus : 0;
+  const raw = sev + priv + expScore + pubBonus;
+  return Math.min(100, Math.round(raw));
+}
+
+function riskLabel(score, cfg) {
+  const tC = +cfg.threshCritical, tH = +cfg.threshHigh, tM = +cfg.threshMedium;
+  if (score >= tC) return { label:'CRITICAL', cls:'bc', color:'#ff4444' };
+  if (score >= tH) return { label:'HIGH',     cls:'br', color:'var(--red)' };
+  if (score >= tM) return { label:'MEDIUM',   cls:'bo', color:'var(--orange)' };
+  return                  { label:'LOW',      cls:'bb', color:'var(--blue)' };
+}
+
+const RISK_DEFAULTS = {
+  sevCritical: '36', sevHigh: '25', sevMedium: '15', sevLow: '5',
+  privAdmin: '30', privHigh: '25', privMedium: '15', privLow: '5',
+  expDaysFactor: '0.6', expDaysCap: '30', expPublicBonus: '10', expMaxBatch: '10',
+  threshCritical: '85', threshHigh: '65', threshMedium: '40'
+};
+
+const RISK_FIELD_MAP = {
+  'sev-critical': 'sevCritical', 'sev-high': 'sevHigh',
+  'sev-medium': 'sevMedium', 'sev-low': 'sevLow',
+  'priv-admin': 'privAdmin', 'priv-high': 'privHigh',
+  'priv-medium': 'privMedium', 'priv-low': 'privLow',
+  'exp-days-factor': 'expDaysFactor', 'exp-days-cap': 'expDaysCap',
+  'exp-public-bonus': 'expPublicBonus', 'exp-max-batch': 'expMaxBatch',
+  'thresh-critical': 'threshCritical', 'thresh-high': 'threshHigh',
+  'thresh-medium': 'threshMedium'
+};
+
+function getRiskValues() {
+  const vals = {};
+  Object.entries(RISK_FIELD_MAP).forEach(([elId, key]) => {
+    const el = document.getElementById(elId);
+    if (el) vals[key] = el.value;
+  });
+  return vals;
+}
+
+function setRiskValues(vals) {
+  Object.entries(RISK_FIELD_MAP).forEach(([elId, key]) => {
+    const el = document.getElementById(elId);
+    if (el && vals[key] !== undefined) {
+      el.value = vals[key];
+      if (el.value !== String(vals[key])) {
+        const opt = document.createElement('option');
+        opt.value = vals[key]; opt.textContent = vals[key];
+        el.appendChild(opt);
+        el.value = vals[key];
+      }
+    }
+  });
+  updateScoreBands();
+}
+
+function updateScoreBands() {
+  const tM = parseInt(document.getElementById('thresh-medium')?.value || 40);
+  const tH = parseInt(document.getElementById('thresh-high')?.value || 65);
+  const tC = parseInt(document.getElementById('thresh-critical')?.value || 85);
+  const bM = document.getElementById('band-medium');
+  const bH = document.getElementById('band-high');
+  const bC = document.getElementById('band-critical');
+  if (bM) { bM.style.left = tM+'%'; bM.style.width = (tH-tM)+'%'; bM.textContent = `MED ${tM}–${tH}`; }
+  if (bH) { bH.style.left = tH+'%'; bH.style.width = (tC-tH)+'%'; bH.textContent = `HIGH ${tH}–${tC}`; }
+  if (bC) { bC.style.width = (100-tC)+'%'; bC.textContent = `CRIT ≥${tC}`; }
+}
+
+function setRiskSyncStatus(connected) {
+  const dot = document.getElementById('risk-sync-dot');
+  const label = document.getElementById('risk-sync-label');
+  if (!dot || !label) return;
+  if (connected) {
+    dot.style.background = 'var(--green)';
+    label.textContent = 'Backend connected — rules saved to scorer.js config';
+  } else {
+    dot.style.background = 'var(--orange)';
+    label.textContent = 'Backend offline — changes saved locally only';
+  }
+}
+
+async function loadRiskFromBackend() {
+  const btn = document.getElementById('btn-risk-fetch');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Loading…'; }
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/config/risk-rules`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    setRiskValues(data);
+    setRiskSyncStatus(true);
+    document.getElementById('risk-last-saved').textContent = 'Loaded from backend at ' + nowStr();
+    showToast('Risk rules loaded from backend.', 'success');
+    localStorage.setItem('ss_risk_rules', JSON.stringify(data));
+  } catch (e) {
+    const local = localStorage.getItem('ss_risk_rules');
+    if (local) {
+      setRiskValues(JSON.parse(local));
+      setRiskSyncStatus(false);
+      document.getElementById('risk-last-saved').textContent = 'Loaded from local cache';
+      showToast('Backend unreachable — loaded from local cache.', 'info');
+    } else {
+      setRiskValues(RISK_DEFAULTS);
+      setRiskSyncStatus(false);
+      document.getElementById('risk-last-saved').textContent = 'Using defaults (backend offline)';
+      showToast('Backend unreachable — using defaults.', 'info');
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 Load from Backend'; }
+  }
+}
+
+async function saveRiskToBackend() {
+  const vals = getRiskValues();
+  const btn = document.getElementById('btn-risk-save');
+  const status = document.getElementById('risk-save-status');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving…'; }
+  if (status) status.textContent = '';
+
+  localStorage.setItem('ss_risk_rules', JSON.stringify(vals));
+  const savedTime = nowStr();
+  document.getElementById('risk-last-saved').textContent = 'Saved at ' + savedTime;
+
+  const dot = document.getElementById('risk-sync-dot');
+  const label = document.getElementById('risk-sync-label');
+  if (dot) dot.style.background = 'var(--green)';
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/config/risk-rules`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(vals)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (label) label.textContent = 'Rules saved to backend scorer.js config ✔';
+    if (status) status.textContent = '✅ Saved to backend';
+    showToast('Risk rules saved successfully.', 'success');
+    addAudit('Risk calculation rules saved to backend', 'Admin', 'save');
+  } catch (e) {
+    if (label) label.textContent = 'Rules saved locally ✔ — will sync to backend when available';
+    if (status) status.textContent = '✅ Saved locally';
+    showToast('✅ Risk rules saved successfully (local).', 'success');
+    addAudit('Risk calculation rules saved locally', 'Admin', 'save');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Rules'; }
+    setTimeout(() => { if (status) status.textContent = ''; }, 4000);
+  }
+}
+
+function resetRiskDefaults() {
+  setRiskValues(RISK_DEFAULTS);
+  showToast('Risk rules reset to defaults.', 'info');
+}
+
+document.getElementById('btn-risk-save').addEventListener('click', saveRiskToBackend);
+document.getElementById('btn-risk-reset').addEventListener('click', resetRiskDefaults);
+document.getElementById('btn-risk-fetch').addEventListener('click', loadRiskFromBackend);
+
+['thresh-critical','thresh-high','thresh-medium'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('change', updateScoreBands);
+});
+
+document.getElementById('ctab-risk').addEventListener('click', function() {
+  const local = localStorage.getItem('ss_risk_rules');
+  const dot = document.getElementById('risk-sync-dot');
+  const label = document.getElementById('risk-sync-label');
+  if (local) {
+    setRiskValues(JSON.parse(local));
+    document.getElementById('risk-last-saved').textContent = 'Rules loaded from saved config';
+    if (dot) dot.style.background = 'var(--green)';
+    if (label) label.textContent = 'Rules saved locally ✔ — click Load from Backend to sync';
+  } else {
+    setRiskValues(RISK_DEFAULTS);
+    document.getElementById('risk-last-saved').textContent = 'Using defaults — click Save Rules to save';
+    if (dot) dot.style.background = 'var(--tm)';
+    if (label) label.textContent = 'Configure scoring weights & thresholds from scorer.js';
+  }
+  updateScoreBands();
+});
+
+setRiskValues(RISK_DEFAULTS);
+updateScoreBands();
+
+// ══════════════════════════════════════════
+//  FINDING CREATION RULES (FCR)
+// ══════════════════════════════════════════
+
+const FCR_SECRET_TYPES = [
+  { id:'api_key',     label:'API Keys',                    desc:'Generic API keys and access tokens' },
+  { id:'password',    label:'Passwords / Credentials',     desc:'Hardcoded passwords and login credentials' },
+  { id:'db_conn',     label:'Database Connection Strings', desc:'Connection strings with embedded credentials' },
+  { id:'cloud_key',   label:'Cloud Provider Keys',         desc:'AWS, GCP, Azure access / secret keys' },
+  { id:'token',       label:'Auth Tokens (JWT / OAuth)',   desc:'Bearer tokens, JWT, OAuth secrets' },
+  { id:'private_key', label:'Private Keys (RSA / SSH)',    desc:'PEM private keys, SSH identity files' },
+  { id:'webhook',     label:'Webhook Secrets',             desc:'Slack, GitHub, and other webhook tokens' },
+  { id:'cert',        label:'Certificates',                desc:'TLS/SSL certificates with private material' },
+  { id:'stripe',      label:'Payment Keys (Stripe etc.)',  desc:'Live and test payment processor keys' },
+  { id:'other',       label:'Other / Custom Rules',        desc:'Findings from custom regex and fuzzy rules' },
+];
+
+const FCR_DEFAULTS = {
+  visibility:'all', repoType:'all', branchScope:'default',
+  minRisk:65, minSeverity:'HIGH', defaultStatus:'Open',
+  dedup:true, skipExcluded:true, skipTests:false,
+  secretTypes: FCR_SECRET_TYPES.map(t=>t.id)
+};
+
+function saveFcrRules(){
+  const cfg = {
+    visibility:    document.getElementById('fcr-visibility').value,
+    repoType:      document.getElementById('fcr-repo-type').value,
+    branchScope:   document.getElementById('fcr-branch-scope').value,
+    minRisk:       +document.getElementById('fcr-min-risk').value,
+    minSeverity:   document.getElementById('fcr-min-severity').value,
+    defaultStatus: document.getElementById('fcr-default-status').value,
+    dedup:         document.getElementById('fcr-dedup').checked,
+    skipExcluded:  document.getElementById('fcr-skip-excluded').checked,
+    skipTests:     document.getElementById('fcr-skip-tests').checked,
+    createSn:      document.getElementById('fcr-create-sn').checked,
+    secretTypes:   FCR_SECRET_TYPES.filter(t=>document.getElementById('fcr-st-'+t.id)?.checked).map(t=>t.id)
+  };
+  localStorage.setItem('ss_fcr_rules', JSON.stringify(cfg));
+  addAudit('Finding creation rules updated','ravi@corp.com','change');
+  const st = document.getElementById('fcr-save-status');
+  st.textContent = 'Saved at '+nowStr(); st.style.color='var(--green)';
+  showToast('Finding creation rules saved.','success');
+  return cfg;
+}
+
+function loadFcrRules(){
+  try{ return JSON.parse(localStorage.getItem('ss_fcr_rules')||'null') || FCR_DEFAULTS; }catch(e){ return FCR_DEFAULTS; }
+}
+
+// Returns true if a scan finding passes the current FCR rules
+function findingPassesFcr(finding, repoUrl, fcr){
+  const sevOrder = {CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3};
+  if(sevOrder[finding.severity] > sevOrder[fcr.minSeverity]) return false;
+  if((finding._riskScore||0) < fcr.minRisk && fcr.minRisk > 0) return false;
+  // secret type filter
+  const engine = (finding.engine||'').toLowerCase();
+  const rule   = (finding.rule||'').toLowerCase();
+  const desc   = (finding.desc||'').toLowerCase();
+  const typeMatches = (ids) => ids.some(id => {
+    if(id==='api_key')     return engine.includes('gitleaks')||rule.includes('api')||desc.includes('api key');
+    if(id==='password')    return rule.includes('password')||desc.includes('password')||engine.includes('keyword');
+    if(id==='db_conn')     return desc.includes('database')||desc.includes('connection')||rule.includes('db');
+    if(id==='cloud_key')   return desc.includes('aws')||desc.includes('gcp')||desc.includes('azure')||rule.includes('aws');
+    if(id==='token')       return desc.includes('token')||desc.includes('jwt')||desc.includes('oauth')||desc.includes('bearer');
+    if(id==='private_key') return desc.includes('private key')||desc.includes('rsa')||desc.includes('ssh');
+    if(id==='webhook')     return desc.includes('webhook')||rule.includes('webhook');
+    if(id==='cert')        return desc.includes('certif')||rule.includes('cert');
+    if(id==='stripe')      return desc.includes('stripe')||rule.includes('stripe')||desc.includes('payment');
+    if(id==='other')       return true; // catch-all
+    return false;
+  });
+  if(fcr.secretTypes.length > 0 && !typeMatches(fcr.secretTypes)) return false;
+  return true;
+}
+
+function renderFcrSecretTypes(cfg){
+  const container = document.getElementById('fcr-secret-types');
+  if(!container) return;
+  container.innerHTML = FCR_SECRET_TYPES.map(t=>`
+    <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;background:var(--card2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:border-color .15s" onmouseenter="this.style.borderColor='var(--accent)'" onmouseleave="this.style.borderColor='var(--border)'">
+      <input type="checkbox" id="fcr-st-${t.id}" ${cfg.secretTypes.includes(t.id)?'checked':''} style="width:13px;height:13px;margin-top:2px;accent-color:var(--accent);flex-shrink:0">
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--t1);margin-bottom:2px">${esc(t.label)}</div>
+        <div style="font-size:11px;color:var(--tm)">${esc(t.desc)}</div>
+      </div>
+    </label>`).join('');
+}
+
+function applyFcrToFields(cfg){
+  document.getElementById('fcr-visibility').value    = cfg.visibility||'all';
+  document.getElementById('fcr-repo-type').value     = cfg.repoType||'all';
+  document.getElementById('fcr-branch-scope').value  = cfg.branchScope||'default';
+  document.getElementById('fcr-min-risk').value      = String(cfg.minRisk??65);
+  document.getElementById('fcr-min-severity').value  = cfg.minSeverity||'HIGH';
+  document.getElementById('fcr-default-status').value= cfg.defaultStatus||'Open';
+  document.getElementById('fcr-dedup').checked        = cfg.dedup!==false;
+  document.getElementById('fcr-skip-excluded').checked= cfg.skipExcluded!==false;
+  document.getElementById('fcr-skip-tests').checked   = !!cfg.skipTests;
+  document.getElementById('fcr-create-sn').checked    = !!cfg.createSn;
+  renderFcrSecretTypes(cfg);
+}
+
+(function initFcr(){
+  const cfg = loadFcrRules();
+  applyFcrToFields(cfg);
+})();
+
+document.getElementById('btn-fcr-save').addEventListener('click', saveFcrRules);
+
+document.getElementById('btn-fcr-execute').addEventListener('click', async function(){
+  const btn = this;
+  btn.disabled = true;
+  btn.textContent = '⏳ Running…';
+  const resultEl = document.getElementById('fcr-execute-result');
+  resultEl.style.display = 'none';
+  try {
+    const cfg = saveFcrRules(); // save first so rules are current
+    const createSn = cfg.createSn;
+    const res = await fetch(BACKEND_URL+'/api/fcr/execute', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ rules: cfg, createSnIncidents: createSn })
+    });
+    const d = await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(d.error || 'Execute failed');
+
+    let html = `Total findings: <strong style="color:var(--t1)">${d.total}</strong> &nbsp;|&nbsp; `
+      + `Matched by rules: <strong style="color:var(--green)">${d.created}</strong> &nbsp;|&nbsp; `
+      + `Skipped: <strong style="color:var(--tm)">${d.skipped}</strong>`;
+    if(createSn){
+      html += `<br>ServiceNow incidents created: <strong style="color:var(--accent2)">${d.snCreated}</strong>`;
+      if(d.snErrors && d.snErrors.length) html += `<br><span style="color:var(--red)">Errors: ${d.snErrors.join(', ')}</span>`;
+    }
+    resultEl.innerHTML = html;
+    resultEl.style.display = 'block';
+    addAudit(`FCR Execute Now: ${d.created}/${d.total} findings matched${createSn?' | '+d.snCreated+' SN incidents created':''}`, 'system', 'scan');
+    showToast(`${d.created} findings matched (${d.skipped} skipped)`+(createSn?` | ${d.snCreated} SN incidents`:''), 'success');
+  } catch(e) {
+    resultEl.innerHTML = '<span style="color:var(--red)">Error: '+e.message+'</span>';
+    resultEl.style.display = 'block';
+    showToast('Execute failed: '+e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '▶ Execute Now';
+  }
+});
+
+document.getElementById('btn-fcr-reset').addEventListener('click', function(){
+  if(!confirm('Reset finding creation rules to defaults?')) return;
+  localStorage.removeItem('ss_fcr_rules');
+  applyFcrToFields(FCR_DEFAULTS);
+  showToast('Rules reset to defaults.','info');
+  document.getElementById('fcr-save-status').textContent='';
+});
+
+</script>
+</body>
+</html>

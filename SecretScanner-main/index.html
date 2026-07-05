@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SecretSentinel — Sign In</title>
+<style>
+:root{
+  --bg:#07080c;--sf:#0f1117;--sf2:#161b24;--sf3:#1c2333;
+  --bd:rgba(255,255,255,0.06);--bd2:rgba(255,255,255,0.12);
+  --tx:#e2e8f0;--mu:#64748b;--ft:#1e2535;
+  --ac:#6366f1;--ac2:#818cf8;--acd:rgba(99,102,241,0.1);
+  --cr:#ef4444;--crs:rgba(239,68,68,0.1);
+  --lo:#22c55e;--los:rgba(34,197,94,0.1);
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --r:6px;--rl:10px;--rxl:14px;
+}
+[data-theme=light]{
+  --bg:#f0f2f7;--sf:#fff;--sf2:#f8fafc;--sf3:#f1f5f9;
+  --bd:rgba(0,0,0,0.07);--bd2:rgba(0,0,0,0.13);--tx:#0f172a;--mu:#64748b;--ft:#e2e8f0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center}
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* card */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:36px 32px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:28px;justify-content:center}
+.logo-icon{width:36px;height:36px;background:var(--ac);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-weight:700;font-size:18px;letter-spacing:-.02em}
+.logo-text span{color:var(--ac2)}
+h2{font-size:14px;font-weight:600;margin-bottom:4px}
+p.sub{font-size:11px;color:var(--mu);font-family:var(--mono);margin-bottom:22px}
+
+/* form */
+.form-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.form-row label{font-size:11px;color:var(--mu);font-family:var(--mono)}
+.form-row input{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:9px 12px;color:var(--tx);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .2s;width:100%}
+.form-row input:focus{border-color:var(--ac)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--sans);font-size:13px;font-weight:600;padding:10px 15px;border-radius:var(--r);border:none;cursor:pointer;transition:all .12s;width:100%;margin-top:8px}
+.btn-ac{background:var(--ac);color:#fff}.btn-ac:hover{background:var(--ac2)}
+.err-msg{font-size:11px;font-family:var(--mono);color:#fca5a5;background:var(--crs);border:1px solid rgba(239,68,68,.2);border-radius:var(--r);padding:8px 12px;margin-top:10px;display:none}
+.err-msg.show{display:block}
+
+/* demo hint */
+.hint{margin-top:20px;border-top:1px solid var(--bd);padding-top:16px}
+.hint p{font-size:10px;font-family:var(--mono);color:var(--mu);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em}
+.hint-row{display:flex;gap:8px;margin-bottom:6px}
+.hint-pill{flex:1;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:6px 10px;font-size:10px;font-family:var(--mono);cursor:pointer;transition:all .12s;text-align:left}
+.hint-pill:hover{border-color:var(--bd2)}
+.hint-pill strong{display:block;color:var(--tx);font-size:11px;margin-bottom:2px}
+.hint-pill span{color:var(--mu)}
+
+/* theme toggle */
+.theme-btn{position:fixed;top:14px;right:14px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);color:var(--mu);font-size:11px;padding:6px 10px;cursor:pointer;font-family:var(--sans);transition:all .15s}
+.theme-btn:hover{color:var(--tx)}
+
+/* badge */
+.role-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-family:var(--mono);font-weight:600;padding:2px 7px;border-radius:3px;vertical-align:middle;margin-left:4px}
+.badge-admin{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}
+.badge-user{background:rgba(99,102,241,.1);color:#a5b4fc;border:1px solid rgba(99,102,241,.2)}
+</style>
+</head>
+<body>
+
+<button class="theme-btn" onclick="toggleTheme()">☀️ Light mode</button>
+
+<div class="card">
+  <div class="logo-row">
+    <div class="logo-icon">🔐</div>
+    <div class="logo-text">Secret<span>Sentinel</span></div>
+  </div>
+
+  <h2>Sign in to your account</h2>
+  <p class="sub">Enter your credentials to continue</p>
+
+  <div class="form-row">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="username" autocomplete="username" onkeydown="if(event.key==='Enter')login()">
+  </div>
+  <div class="form-row">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  </div>
+
+  <button class="btn btn-ac" onclick="login()">Sign in →</button>
+  <div class="err-msg" id="errMsg">Invalid username or password.</div>
+
+  <div class="hint">
+    <p>Demo accounts</p>
+    <div class="hint-row">
+      <div class="hint-pill" onclick="fillDemo('admin','admin123')">
+        <strong>admin <span class="role-badge badge-admin">Admin</span></strong>
+        <span>Configurations + all tabs</span>
+      </div>
+      <div class="hint-pill" onclick="fillDemo('user','user123')">
+        <strong>user <span class="role-badge badge-user">User</span></strong>
+        <span>Findings only</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Auth against server ───────────────────────────────────
+const API = window.location.origin;
+
+async function login() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  if (!username || !password) { showErr('Please enter username and password.'); return; }
+
+  try {
+    const res = await fetch(`${API}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.token) { showErr(data.error || 'Invalid credentials.'); return; }
+
+    // Store token + role in sessionStorage for the dashboard
+    sessionStorage.setItem('ss_token', data.token);
+    sessionStorage.setItem('ss_role',  data.role);
+    sessionStorage.setItem('ss_user',  data.username);
+
+    // Redirect to role-specific dashboard
+    window.location.href = data.role === 'admin' ? 'dashboard-admin.html' : 'dashboard-user.html';
+  } catch (err) {
+    showErr('Cannot reach server — run: node server.js');
+  }
+}
+
+function showErr(msg) {
+  const el = document.getElementById('errMsg');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function fillDemo(u, p) {
+  document.getElementById('username').value = u;
+  document.getElementById('password').value = p;
+}
+
+function toggleTheme() {
+  const h = document.documentElement;
+  const dark = h.getAttribute('data-theme') === 'dark';
+  h.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.querySelector('.theme-btn').textContent = dark ? '🌙 Dark mode' : '☀️ Light mode';
+}
+</script>
+</body>
+</html>

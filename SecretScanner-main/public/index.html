@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SecretSentinel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080c;--sf:#0f1117;--sf2:#161b24;--sf3:#1c2333;
+  --bd:rgba(255,255,255,0.06);--bd2:rgba(255,255,255,0.12);
+  --tx:#e2e8f0;--mu:#64748b;--ft:#1e2535;
+  --ac:#6366f1;--ac2:#818cf8;--acd:rgba(99,102,241,0.1);
+  --cr:#ef4444;--crs:rgba(239,68,68,0.1);
+  --hi:#f97316;--his:rgba(249,115,22,0.1);
+  --me:#06b6d4;--mes:rgba(6,182,212,0.1);
+  --lo:#22c55e;--los:rgba(34,197,94,0.1);
+  --bl:#3b82f6;--bls:rgba(59,130,246,0.1);
+  --pu:#8b5cf6;--pus:rgba(139,92,246,0.1);
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --sb:240px;--r:6px;--rl:10px;--rxl:14px;
+}
+[data-theme=light]{
+  --bg:#f0f2f7;--sf:#fff;--sf2:#f8fafc;--sf3:#f1f5f9;
+  --bd:rgba(0,0,0,0.07);--bd2:rgba(0,0,0,0.13);--tx:#0f172a;--mu:#64748b;--ft:#e2e8f0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px;display:flex}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:rgba(128,128,128,.2);border-radius:3px}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sb);background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;height:100vh;overflow:hidden;transition:width .2s}
+.sb.col{width:52px}
+.sb-top{padding:14px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px;min-height:56px;flex-shrink:0}
+.sb-logo{width:26px;height:26px;background:var(--ac);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.sb-title{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;opacity:1;transition:opacity .15s}
+.sb.col .sb-title,.sb.col .lbl,.sb.col .rc,.sb.col .sb-sec{opacity:0;pointer-events:none}
+.sb-tog{margin-left:auto;background:none;border:none;color:var(--mu);cursor:pointer;font-size:14px;flex-shrink:0}
+.sb-sec{padding:10px 12px 4px;font-size:10px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;overflow:hidden;flex-shrink:0}
+.si{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);cursor:pointer;transition:all .12s;min-width:0;margin:1px 4px;flex-shrink:0}
+.si:hover{background:var(--ft)}
+.si.act{background:var(--ac);color:#fff}
+.si .ico{font-size:15px;flex-shrink:0;width:22px;text-align:center}
+.si .lbl{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repo-list{padding:0 4px;flex:1;overflow-y:auto;overflow-x:hidden}
+.ri{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:var(--r);cursor:pointer;transition:all .12s;margin:1px 0;min-width:0}
+.ri:hover{background:var(--ft)}
+.ri.act{background:var(--pus);border-left:2px solid var(--pu)}
+.rd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.rn{font-size:11px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc{margin-left:auto;font-size:10px;font-family:var(--mono);color:var(--mu);flex-shrink:0}
+.sb-bot{padding:10px 8px;border-top:1px solid var(--bd);flex-shrink:0}
+.theme-btn{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);color:var(--mu);font-size:12px;padding:6px 10px;cursor:pointer;width:100%;text-align:left;transition:all .15s;white-space:nowrap;overflow:hidden}
+.theme-btn:hover{color:var(--tx)}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;height:100vh}
+.topbar{height:52px;border-bottom:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0}
+.tb-title{font-weight:600;font-size:13px;min-width:80px}
+.tb-tabs{display:flex;gap:2px;margin-left:auto}
+.tbt{font-size:11px;padding:5px 13px;border-radius:var(--r);cursor:pointer;border:none;background:transparent;color:var(--mu);font-family:var(--sans);font-weight:500;transition:all .12s}
+.tbt:hover{color:var(--tx);background:var(--ft)}
+.tbt.act{background:var(--ac);color:#fff}
+.scan-st{font-family:var(--mono);font-size:10px;color:var(--mu);display:flex;align-items:center;gap:5px;margin-left:8px}
+.st-dot{width:6px;height:6px;border-radius:50%;background:var(--ft);transition:background .3s}
+.st-dot.live{background:var(--lo);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+
+.content{flex:1;overflow-y:auto;padding:18px}
+.view{display:none}.view.act{display:block}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;font-weight:600;padding:7px 15px;border-radius:var(--r);border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn-ac{background:var(--ac);color:#fff}.btn-ac:hover{background:var(--ac2)}
+.btn-ac:disabled,.btn-bl:disabled,.btn-gr:disabled,.btn-red:disabled{opacity:.4;cursor:not-allowed}
+.btn-gr{background:transparent;border:1px solid var(--bd);color:var(--mu)}.btn-gr:hover{border-color:var(--bd2);color:var(--tx)}
+.btn-bl{background:var(--bls);border:1px solid rgba(59,130,246,.2);color:#93c5fd}.btn-bl:hover{background:rgba(59,130,246,.18)}
+.btn-pu{background:var(--pus);border:1px solid rgba(139,92,246,.2);color:#c4b5fd}.btn-pu:hover{background:rgba(139,92,246,.18)}
+.btn-red{background:var(--crs);border:1px solid rgba(239,68,68,.2);color:#fca5a5}.btn-red:hover{background:rgba(239,68,68,.15)}
+.spin{width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;display:none}
+.btn.ld .spin{display:block}.btn.ld .bico{display:none}
+
+/* ── CARDS & PANELS ── */
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:18px 20px;margin-bottom:18px}
+.panel-hdr{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.panel-hdr h2{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.panel-hdr p{font-size:11px;color:var(--mu);font-family:var(--mono)}
+
+/* SCAN */
+.url-area{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:10px 12px;color:var(--tx);font-family:var(--mono);font-size:11px;line-height:1.8;resize:vertical;min-height:80px;outline:none;transition:border-color .2s;caret-color:var(--ac);margin-bottom:10px}
+.url-area:focus{border-color:var(--ac)}
+.url-area::placeholder{color:var(--mu)}
+.scan-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tok-box{display:flex;align-items:center;gap:6px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:0 10px;flex:1;min-width:140px;max-width:280px;transition:border-color .2s}
+.tok-box:focus-within{border-color:var(--ac)}
+.tok-box input{background:transparent;border:none;outline:none;color:var(--tx);font-family:var(--mono);font-size:11px;padding:7px 0;width:100%}
+.tok-box input::placeholder{color:var(--mu)}
+.tok-eye{background:none;border:none;color:var(--mu);cursor:pointer;font-size:11px}
+.plog-wrap{margin-top:10px;display:none}.plog-wrap.show{display:block}
+.plog{background:#090b10;border:1px solid var(--bd);border-radius:var(--r);padding:10px 12px;height:110px;overflow-y:auto;font-family:var(--mono);font-size:10px;line-height:1.75;color:#9ca3af}
+.plog .lok{color:#4ade80}.plog .lerr{color:#f87171}.plog .lhd{color:var(--ac);font-weight:500}
+.pbar-track{height:2px;background:var(--ft);border-radius:2px;margin-top:6px;overflow:hidden}
+.pbar-fill{height:100%;background:var(--ac);width:0%;transition:width .4s;border-radius:2px}
+
+/* SN CONFIG */
+.sn-config-form{display:flex;flex-direction:column;gap:10px}
+.form-row{display:flex;flex-direction:column;gap:4px}
+.form-row label{font-size:11px;color:var(--mu);font-family:var(--mono)}
+.form-row input{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:8px 11px;color:var(--tx);font-family:var(--mono);font-size:11px;outline:none;transition:border-color .2s;width:100%}
+.form-row input:focus{border-color:var(--ac)}
+.cfg-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:var(--mono)}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.kpi-row.cols-3{grid-template-columns:repeat(3,1fr)}
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:14px 16px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.kpi:hover{border-color:var(--bd2)}
+.kpi.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.kpi-ico{font-size:18px;margin-bottom:7px}
+.kpi-n{font-size:28px;font-weight:700;letter-spacing:-.04em;font-family:var(--mono);line-height:1}
+.kpi-l{font-size:11px;color:var(--mu);margin-top:3px;font-weight:500}
+.kpi-bar{height:3px;border-radius:2px;margin-top:9px;background:var(--ft);overflow:hidden}
+.kpi-bf{height:100%;border-radius:2px}
+
+/* KPI DETAIL */
+.kd{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:13px 15px;margin-bottom:16px;display:none}
+.kd.show{display:block}
+.kd-t{font-size:12px;font-weight:600;margin-bottom:9px}
+.kd-list{display:flex;flex-direction:column;gap:5px}
+.kd-row{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11px;padding:5px 8px;background:var(--sf);border-radius:var(--r);border:1px solid var(--bd)}
+.kd-k{color:var(--mu)}.kd-v{color:var(--tx);font-weight:500}
+
+/* FILTERS */
+.fbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.srch{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:0 10px;flex:1;min-width:150px;max-width:230px;transition:border-color .2s}
+.srch:focus-within{border-color:var(--ac)}
+.srch svg{opacity:.3;flex-shrink:0}
+.srch input{background:transparent;border:none;outline:none;color:var(--tx);font-family:var(--mono);font-size:11px;padding:7px 0;width:100%}
+.srch input::placeholder{color:var(--mu)}
+select{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);font-family:var(--mono);font-size:11px;padding:7px 22px 7px 9px;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;transition:border-color .2s}
+select:focus{border-color:var(--ac)}
+select option{background:#1a1e28}
+.fl{font-size:10px;font-family:var(--mono);color:var(--mu);margin-left:auto}
+.btn-rsm{background:transparent;border:1px solid var(--bd);border-radius:var(--r);color:var(--mu);font-family:var(--mono);font-size:10px;padding:6px 10px;cursor:pointer;transition:all .12s}
+.btn-rsm:hover{border-color:var(--bd2);color:var(--tx)}
+
+/* TABLE */
+.tcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead tr{border-bottom:1px solid var(--bd2)}
+th{font-family:var(--mono);font-size:9px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:9px 10px;background:var(--sf2);cursor:pointer;user-select:none;white-space:nowrap;transition:color .12s}
+th:hover{color:var(--tx)}th.srt{color:var(--ac)}
+.thi{display:flex;align-items:center;gap:3px}
+.sa{font-size:8px;opacity:.3}th.srt .sa{opacity:1}
+td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:middle;transition:background .1s}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+.exp-row td{background:rgba(99,102,241,.04)!important}
+.exp-body td{background:rgba(99,102,241,.03)!important;border-bottom:1px solid var(--bd2)}
+.exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.exp-item label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:2px;color:var(--mu);font-family:var(--mono)}
+.exp-item span{color:var(--tx);font-size:12px;font-family:var(--mono)}
+.just-box{background:var(--sf3);border-radius:var(--r);padding:9px 12px;border-left:3px solid var(--ac);line-height:1.65;color:var(--tx);font-size:11px;font-family:var(--mono)}
+.chev{background:none;border:none;color:var(--mu);cursor:pointer;font-size:10px;transition:transform .15s;padding:2px;line-height:1}
+.chev.op{transform:rotate(90deg)}
+.id-c{font-family:var(--mono);font-size:10px;color:var(--mu)}
+.fc{font-family:var(--mono);font-size:10px}
+.fl2{color:var(--mu)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:9px;font-weight:500;padding:2px 6px;border-radius:3px;letter-spacing:.03em;white-space:nowrap}
+.bdo{width:4px;height:4px;border-radius:50%;flex-shrink:0}
+.bsc{background:var(--crs);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}.bsc .bdo{background:var(--cr)}
+.bsh{background:var(--his);color:#fdba74;border:1px solid rgba(249,115,22,.2)}.bsh .bdo{background:var(--hi)}
+.bpa{background:rgba(239,68,68,.07);color:#fca5a5;border:1px solid rgba(239,68,68,.14)}
+.bph{background:rgba(249,115,22,.07);color:#fdba74;border:1px solid rgba(249,115,22,.14)}
+.bpm{background:var(--bls);color:#93c5fd;border:1px solid rgba(59,130,246,.14)}
+.bpl{background:var(--los);color:#86efac;border:1px solid rgba(34,197,94,.14)}
+.brc{background:var(--crs);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}
+.brh{background:var(--his);color:#fdba74;border:1px solid rgba(249,115,22,.2)}
+.brm{background:var(--mes);color:#67e8f9;border:1px solid rgba(6,182,212,.2)}
+.brl{background:var(--los);color:#86efac;border:1px solid rgba(34,197,94,.2)}
+.bsn{background:var(--pus);color:#c4b5fd;border:1px solid rgba(139,92,246,.2)}
+
+/* MINI BAR */
+.mb{display:flex;align-items:center;gap:5px}
+.mb-t{flex:1;height:3px;background:var(--ft);border-radius:2px;overflow:hidden}
+.mb-f{height:100%;border-radius:2px}
+.mb-n{font-family:var(--mono);font-size:10px;min-width:22px;text-align:right}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.chart-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:14px 16px}
+.chart-t{font-size:12px;font-weight:600;margin-bottom:12px}
+.chart-wrap{position:relative;height:190px}
+
+/* PRIORITY BADGE */
+.pb{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:9px;font-weight:600;padding:2px 7px;border-radius:3px;border:1px solid}
+.p1{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.2)}
+.p2{background:rgba(249,115,22,.1);color:#fdba74;border-color:rgba(249,115,22,.2)}
+.p3{background:rgba(6,182,212,.1);color:#67e8f9;border-color:rgba(6,182,212,.2)}
+.p4{background:var(--los);color:#86efac;border-color:rgba(34,197,94,.2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--sf2);border:1px solid var(--bd2);border-radius:var(--rl);padding:10px 14px;font-family:var(--mono);font-size:11px;color:var(--tx);z-index:999;transform:translateY(10px);opacity:0;transition:all .2s;pointer-events:none;max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.err{border-color:rgba(239,68,68,.3);color:#fca5a5}
+.toast.ok{border-color:rgba(34,197,94,.3);color:#86efac}
+.empty-s{text-align:center;padding:40px;color:var(--mu);font-family:var(--mono);font-size:12px}
+.empty-ico{font-size:26px;margin-bottom:8px;opacity:.2}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb" id="sb">
+  <div class="sb-top">
+    <div class="sb-logo">🔐</div>
+    <span class="sb-title">SecretSentinel</span>
+    <button class="sb-tog" onclick="toggleSB()">◀</button>
+  </div>
+
+  <div class="sb-sec">Navigation</div>
+  <div class="si act" onclick="nav(this,0)"><span class="ico">🔍</span><span class="lbl">Findings</span></div>
+  <div class="si" onclick="nav(this,1)"><span class="ico">⚡</span><span class="lbl">AI Scoring</span></div>
+  <div class="si" onclick="nav(this,2)"><span class="ico">🎫</span><span class="lbl">ServiceNow</span></div>
+  <div class="si" onclick="nav(this,3)"><span class="ico">📡</span><span class="lbl">Scan</span></div>
+
+  <div class="sb-sec" style="margin-top:6px">Scanned Repos</div>
+  <div class="repo-list" id="repoList">
+    <div class="ri act" onclick="filterRepo(this,'all')">
+      <div class="rd" style="background:var(--ac)"></div>
+      <span class="rn">All repos</span><span class="rc" id="rc-all">—</span>
+    </div>
+  </div>
+  <div class="sb-bot">
+    <button class="theme-btn" onclick="toggleTheme()">☀️ Light mode</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <span class="tb-title" id="vtitle">Findings</span>
+    <div class="tb-tabs">
+      <button class="tbt act" id="tb0" onclick="switchTab(0)">Findings</button>
+      <button class="tbt" id="tb1" onclick="switchTab(1)">AI Scoring</button>
+      <button class="tbt" id="tb2" onclick="switchTab(2)">ServiceNow</button>
+      <button class="tbt" id="tb3" onclick="switchTab(3)">Scan</button>
+    </div>
+    <div class="scan-st"><div class="st-dot" id="stDot"></div><span id="stTxt">Ready</span></div>
+  </header>
+
+  <div class="content">
+
+    <!-- ── FINDINGS ── -->
+    <div class="view act" id="v0">
+      <div class="kpi-row" id="fKpis">
+        <div class="kpi" id="fk0" onclick="toggleKpi(0)"><div class="kpi-ico">🔑</div><div class="kpi-n" id="fkN0">—</div><div class="kpi-l">Total Secrets</div><div class="kpi-bar"><div class="kpi-bf" id="fkB0" style="background:var(--ac)"></div></div></div>
+        <div class="kpi" id="fk1" onclick="toggleKpi(1)"><div class="kpi-ico">🔴</div><div class="kpi-n" id="fkN1" style="color:var(--cr)">—</div><div class="kpi-l">Critical</div><div class="kpi-bar"><div class="kpi-bf" id="fkB1" style="background:var(--cr)"></div></div></div>
+        <div class="kpi" id="fk2" onclick="toggleKpi(2)"><div class="kpi-ico">👑</div><div class="kpi-n" id="fkN2" style="color:var(--pu)">—</div><div class="kpi-l">Admin Secrets</div><div class="kpi-bar"><div class="kpi-bf" id="fkB2" style="background:var(--pu)"></div></div></div>
+        <div class="kpi" id="fk3" onclick="toggleKpi(3)"><div class="kpi-ico">⚡</div><div class="kpi-n" id="fkN3" style="color:var(--lo)">—</div><div class="kpi-l">Active Secrets</div><div class="kpi-bar"><div class="kpi-bf" id="fkB3" style="background:var(--lo)"></div></div></div>
+      </div>
+      <div class="kd" id="fkd"><div class="kd-t" id="fkdT"></div><div class="kd-list" id="fkdL"></div></div>
+
+      <div class="fbar">
+        <div class="srch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="fs" placeholder="Search ID, file, type…" oninput="applyF()"></div>
+        <select id="fSv" onchange="applyF()"><option value="">Severity</option><option>CRITICAL</option><option>HIGH</option></select>
+        <select id="fTy" onchange="applyF()"><option value="">Secret type</option><option>AWS Access Key</option><option>AWS Secret Key</option><option>Stripe Secret Key</option><option>Private Key</option><option>Database Connection String</option><option>Hardcoded Password</option><option>Unknown Secret</option></select>
+        <select id="fRp" onchange="applyF()"><option value="">Repo</option></select>
+        <select id="fFi" onchange="applyF()"><option value="">File</option><option>.env</option><option>config.js</option><option>terraform.tfvars</option><option>docker-compose.yml</option><option>app.js</option></select>
+        <select id="fPr" onchange="applyF()"><option value="">Privilege</option><option>Admin</option><option>High</option><option>Medium</option><option>Low</option></select>
+        <select id="fRL" onchange="applyF()"><option value="">Risk level</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select>
+        <button class="btn-rsm" onclick="resetF()">↺ Reset</button>
+        <span class="fl" id="ffl">—</span>
+      </div>
+
+      <div class="tcard">
+        <div class="tscroll"><table>
+          <thead><tr>
+            <th></th>
+            <th onclick="srt('id')"><div class="thi">ID<span class="sa" id="a-id">↕</span></div></th>
+            <th onclick="srt('repo')"><div class="thi">Repo<span class="sa" id="a-repo">↕</span></div></th>
+            <th onclick="srt('secretType')"><div class="thi">Type<span class="sa" id="a-secretType">↕</span></div></th>
+            <th onclick="srt('file')"><div class="thi">File:Line<span class="sa" id="a-file">↕</span></div></th>
+            <th onclick="srt('sev')"><div class="thi">Severity<span class="sa" id="a-sev">↕</span></div></th>
+            <th onclick="srt('priv')"><div class="thi">Privilege<span class="sa" id="a-priv">↕</span></div></th>
+            <th onclick="srt('conf')"><div class="thi">Confidence<span class="sa" id="a-conf">↕</span></div></th>
+            <th onclick="srt('riskScore')" class="srt"><div class="thi">Risk score<span class="sa" id="a-riskScore">↓</span></div></th>
+            <th></th>
+          </tr></thead>
+          <tbody id="ftb"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── AI SCORING ── -->
+    <div class="view" id="v1">
+      <div class="kpi-row" id="akpis">
+        <div class="kpi" id="ak0" onclick="toggleAK(0)"><div class="kpi-ico">📊</div><div class="kpi-n" id="akN0">—</div><div class="kpi-l">Total Findings</div><div class="kpi-bar"><div class="kpi-bf" id="akB0" style="background:var(--ac)"></div></div></div>
+        <div class="kpi" id="ak1" onclick="toggleAK(1)"><div class="kpi-ico">🎯</div><div class="kpi-n" id="akN1" style="color:var(--hi)">—</div><div class="kpi-l">Avg Risk Score</div><div class="kpi-bar"><div class="kpi-bf" id="akB1" style="background:var(--hi)"></div></div></div>
+        <div class="kpi" id="ak2" onclick="toggleAK(2)"><div class="kpi-ico">🤖</div><div class="kpi-n" id="akN2" style="color:var(--bl)">—</div><div class="kpi-l">Avg AI Score</div><div class="kpi-bar"><div class="kpi-bf" id="akB2" style="background:var(--bl)"></div></div></div>
+        <div class="kpi" id="ak3" onclick="toggleAK(3)"><div class="kpi-ico">📁</div><div class="kpi-n" id="akN3" style="color:var(--pu)">—</div><div class="kpi-l">Affected Files</div><div class="kpi-bar"><div class="kpi-bf" id="akB3" style="background:var(--pu)"></div></div></div>
+      </div>
+      <div class="kd" id="akd"><div class="kd-t" id="akdT"></div><div id="akdB"></div></div>
+
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-t">Risk Level Distribution</div><div class="chart-wrap"><canvas id="chDist"></canvas></div></div>
+        <div class="chart-card"><div class="chart-t">Avg Risk by Secret Type</div><div class="chart-wrap"><canvas id="chType"></canvas></div></div>
+        <div class="chart-card"><div class="chart-t">Findings by Repo</div><div class="chart-wrap"><canvas id="chRepo"></canvas></div></div>
+        <div class="chart-card"><div class="chart-t">Avg Risk by Privilege</div><div class="chart-wrap"><canvas id="chPriv"></canvas></div></div>
+      </div>
+
+      <div class="tcard">
+        <div class="tscroll"><table>
+          <thead><tr>
+            <th></th>
+            <th onclick="srtA('id')"><div class="thi">ID<span class="sa" id="aa-id">↕</span></div></th>
+            <th onclick="srtA('file')"><div class="thi">File<span class="sa" id="aa-file">↕</span></div></th>
+            <th onclick="srtA('secretType')"><div class="thi">Secret type<span class="sa" id="aa-secretType">↕</span></div></th>
+            <th onclick="srtA('rule_score')"><div class="thi">Rule<span class="sa" id="aa-rule_score">↕</span></div></th>
+            <th onclick="srtA('ai_score')"><div class="thi">AI<span class="sa" id="aa-ai_score">↕</span></div></th>
+            <th onclick="srtA('riskScore')" class="srt"><div class="thi">Risk<span class="sa" id="aa-riskScore">↓</span></div></th>
+            <th onclick="srtA('sev')"><div class="thi">Severity<span class="sa" id="aa-sev">↕</span></div></th>
+          </tr></thead>
+          <tbody id="atb"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── SERVICENOW ── -->
+    <div class="view" id="v2">
+      <!-- Config Panel -->
+      <div class="panel" id="snCfgPanel">
+        <div class="panel-hdr"><h2>ServiceNow Configuration</h2><span id="snCfgStatus" class="cfg-status" style="font-size:11px;color:var(--mu)">Not configured</span></div>
+        <div class="sn-config-form">
+          <div class="form-row"><label>Instance URL</label><input id="snUrl" placeholder="https://your-instance.service-now.com" type="url"></div>
+          <div class="form-row"><label>Username</label><input id="snUser" placeholder="admin" type="text"></div>
+          <div class="form-row"><label>Password</label><input id="snPass" placeholder="••••••••" type="password"></div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn btn-ac" onclick="saveSnConfig()"><span class="bico">💾</span><div class="spin"></div>Save config</button>
+            <button class="btn btn-pu" id="btnCreateSN" onclick="createIncidents()" disabled><span class="bico">🎫</span><div class="spin"></div>Create incidents</button>
+            <button class="btn btn-gr" onclick="loadSNList()">Refresh list</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-row cols-3">
+        <div class="kpi"><div class="kpi-ico">🎫</div><div class="kpi-n" id="snN0" style="color:var(--pu)">—</div><div class="kpi-l">Total Incidents</div><div class="kpi-bar"><div class="kpi-bf" id="snB0" style="background:var(--pu)"></div></div></div>
+        <div class="kpi"><div class="kpi-ico">🔴</div><div class="kpi-n" id="snN1" style="color:var(--cr)">—</div><div class="kpi-l">Critical (P1)</div><div class="kpi-bar"><div class="kpi-bf" id="snB1" style="background:var(--cr)"></div></div></div>
+        <div class="kpi"><div class="kpi-ico">✅</div><div class="kpi-n" id="snN2" style="color:var(--lo)">—</div><div class="kpi-l">Incidents Created</div><div class="kpi-bar"><div class="kpi-bf" id="snB2" style="background:var(--lo)"></div></div></div>
+      </div>
+
+      <div class="fbar">
+        <div class="srch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="snSrch" placeholder="Search incident, description…" oninput="renderSN()"></div>
+        <select id="snPrio" onchange="renderSN()"><option value="">All priorities</option><option>P1 - Critical</option><option>P2 - High</option><option>P3 - Medium</option><option>P4 - Low</option></select>
+        <span class="fl" id="snfl">—</span>
+      </div>
+
+      <div class="tcard">
+        <div class="tscroll"><table>
+          <thead><tr>
+            <th>Incident #</th><th>Description</th><th>Repo</th>
+            <th>Priority</th><th>Assigned to</th><th>Created</th><th>Action</th><th>Link</th>
+          </tr></thead>
+          <tbody id="sntb"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── SCAN ── -->
+    <div class="view" id="v3">
+      <div class="panel">
+        <div class="panel-hdr"><h2>Scan Repositories</h2><p>One GitHub URL per line · Ctrl+Enter</p></div>
+        <textarea class="url-area" id="urlArea" rows="3" placeholder="https://github.com/owner/repo-one&#10;https://github.com/owner/repo-two"></textarea>
+        <div class="scan-row">
+          <div class="tok-box"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:.35;flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input type="password" id="tokInput" placeholder="GitHub token (private repos)"><button class="tok-eye" onclick="this.previousElementSibling.type=this.previousElementSibling.type==='password'?'text':'password'">👁</button></div>
+          <button class="btn btn-ac" id="btnScan" onclick="startScan()"><svg class="bico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><div class="spin"></div>Scan</button>
+          <button class="btn btn-gr" onclick="loadResults()">Load saved</button>
+          <button class="btn btn-bl" id="btnScore" onclick="runScore()" disabled><span class="bico">⚡</span><div class="spin"></div>Score findings</button>
+          <button class="btn btn-gr" onclick="runReport()" id="btnRep" disabled>📄 Report</button>
+        </div>
+        <div class="plog-wrap" id="plogWrap">
+          <div class="plog" id="plog"></div>
+          <div class="pbar-track"><div class="pbar-fill" id="pbar"></div></div>
+        </div>
+      </div>
+      <div class="panel" style="font-size:11px;color:var(--mu);font-family:var(--mono);line-height:2">
+        <div class="panel-hdr"><h2>How to run</h2></div>
+        <b style="color:var(--tx)">1. Setup</b><br>
+        &nbsp;&nbsp;npm install<br>
+        &nbsp;&nbsp;pip install requests<br><br>
+        <b style="color:var(--tx)">2. Start server</b><br>
+        &nbsp;&nbsp;node server.js<br><br>
+        <b style="color:var(--tx)">3. Scan</b> — paste GitHub URLs → click Scan<br>
+        <b style="color:var(--tx)">4. Score</b> — click "Score findings" → scorer.js runs<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;saves: scored-results.json + findings.json<br>
+        <b style="color:var(--tx)">5. ServiceNow</b> — save config → click "Create incidents"<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;runs: app.py → servicenow_incident.py<br>
+        <b style="color:var(--tx)">6. Report</b> — click "Report" → reporter.js output<br><br>
+        <b style="color:var(--tx)">Or run CLI directly:</b><br>
+        &nbsp;&nbsp;node index.js scan-results.json<br>
+        &nbsp;&nbsp;python3 app.py
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONFIG
+const API = 'http://localhost:3000';
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+let ALL=[], filtered=[], SCORED=[], SN_INC=[];
+let sortK='riskScore', sortD=-1, aiSortK='riskScore', aiSortD=-1;
+let curRepo='all', activeFK=null, activeAK=null;
+let charts={}, evtSrc=null;
+const SEV_O={CRITICAL:0,HIGH:1};const PRV_O={Admin:0,High:1,Medium:2,Low:3};const RL_O={CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3};
+
+// ═══════════════════════════════════════════════════════════
+// SIDEBAR / THEME
+function toggleSB(){const s=document.getElementById('sb');s.classList.toggle('col');document.querySelector('.sb-tog').textContent=s.classList.contains('col')?'▶':'◀';}
+function toggleTheme(){const h=document.documentElement;const d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.querySelector('.theme-btn').textContent=d?'🌙 Dark mode':'☀️ Light mode';setTimeout(rebuildCharts,50);}
+function nav(el,i){document.querySelectorAll('.si').forEach(x=>x.classList.remove('act'));el.classList.add('act');switchTab(i);}
+
+// ═══════════════════════════════════════════════════════════
+// TABS
+const TITLES=['Findings','AI Scoring','ServiceNow','Scan'];
+function switchTab(i){
+  [0,1,2,3].forEach(n=>{
+    document.getElementById('v'+n).classList.toggle('act',n===i);
+    document.getElementById('tb'+n).classList.toggle('act',n===i);
+  });
+  document.getElementById('vtitle').textContent=TITLES[i];
+  if(i===1){setTimeout(rebuildCharts,80);renderATable();}
+  if(i===2){loadSnConfig();loadSNList();}
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST / STATUS
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast show '+type;
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3200);
+}
+function setSt(cls,txt){
+  document.getElementById('stDot').className='st-dot '+(cls==='sc'?'live':'');
+  document.getElementById('stTxt').textContent=txt;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PROGRESS LOG
+function plog(line){
+  const log=document.getElementById('plog');
+  const d=document.createElement('div');
+  const lo=line.toLowerCase();
+  if(lo.includes('error')||lo.includes('failed'))d.className='lerr';
+  else if(lo.startsWith('===')||lo.includes('scanning:')||lo.includes('complete')||lo.startsWith('[servicenow]'))d.className='lhd';
+  else if(lo.includes('✅')||lo.includes('findings')||lo.includes('incident'))d.className='lok';
+  d.textContent=line;log.appendChild(d);log.scrollTop=log.scrollHeight;
+}
+function clearLog(){document.getElementById('plog').innerHTML='';document.getElementById('pbar').style.width='0%';}
+function connectSSE(){
+  if(evtSrc){evtSrc.close();evtSrc=null;}
+  evtSrc=new EventSource(`${API}/api/scan/progress`);
+  evtSrc.onmessage=e=>{
+    const d=JSON.parse(e.data);
+    if(d.log)plog(d.log);
+    if(d.done){document.getElementById('pbar').style.width='100%';evtSrc.close();evtSrc=null;}
+  };
+  evtSrc.onerror=()=>{evtSrc.close();evtSrc=null;};
+}
+
+// ═══════════════════════════════════════════════════════════
+// SCAN — POST /api/scan
+async function startScan(){
+  const raw=document.getElementById('urlArea').value.trim();
+  const tok=document.getElementById('tokInput').value.trim();
+  if(!raw){toast('Paste at least one GitHub URL','err');return;}
+  const urls=raw.split('\n').map(u=>u.trim()).filter(u=>u.startsWith('http'));
+  if(!urls.length){toast('No valid URLs','err');return;}
+  const btn=document.getElementById('btnScan');
+  btn.disabled=true;btn.classList.add('ld');
+  setSt('sc',`Scanning ${urls.length} repo(s)…`);
+  document.getElementById('plogWrap').classList.add('show');
+  clearLog();plog(`Starting scan of ${urls.length} repo(s)…`);
+  let pct=5;const tick=setInterval(()=>{pct=Math.min(pct+1.5,88);document.getElementById('pbar').style.width=pct+'%';},800);
+  connectSSE();
+  try{
+    const r=await fetch(`${API}/api/scan`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({urls,token:tok})});
+    clearInterval(tick);
+    if(!r.ok){const e=await r.json();throw new Error(e.error||'Server error');}
+    const res=await r.json();
+    ingest(res.findings);
+    document.getElementById('btnScore').disabled=false;
+    setSt('',`${res.total} findings found`);
+    toast(`✓ Scan complete — ${res.total} findings`,'ok');
+    if(res.errors&&res.errors.length)res.errors.forEach(e=>plog(`[Error] ${e.url}: ${e.error}`));
+  }catch(err){
+    clearInterval(tick);plog(`[Error] ${err.message}`);
+    toast('Scan failed: '+err.message,'err');setSt('','Error');
+  }finally{btn.disabled=false;btn.classList.remove('ld');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOAD SAVED — GET /api/results
+async function loadResults(){
+  try{
+    const r=await fetch(`${API}/api/results`);const d=await r.json();
+    if(d.findings&&d.findings.length){
+      ingest(d.findings);setSt('',`${d.findings.length} loaded`);
+      toast(`Loaded ${d.findings.length} findings`);
+      document.getElementById('btnScore').disabled=false;
+      // Also try loading scored results
+      fetch(`${API}/api/scored`).then(r=>r.json()).then(d=>{
+        if(d.scored&&d.scored.length){SCORED=d.scored;updateAIStats();document.getElementById('btnRep').disabled=false;}
+      }).catch(()=>{});
+    }else toast('No saved results','err');
+  }catch{toast('Cannot reach server — run: node server.js','err');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// SCORE — POST /api/score  →  scorer.js
+async function runScore(){
+  if(!ALL.length){toast('Load findings first','err');return;}
+  const btn=document.getElementById('btnScore');
+  btn.disabled=true;btn.classList.add('ld');
+  setSt('sc','Scoring via scorer.js…');
+  try{
+    const r=await fetch(`${API}/api/score`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({findings:ALL})});
+    if(!r.ok){const e=await r.json();throw new Error(e.error||'Scoring failed');}
+    const res=await r.json();
+    SCORED=res.scored;
+    // Merge scores back into ALL for table display
+    const sm=new Map(SCORED.map((s,i)=>[i,s]));
+    ALL=ALL.map((f,i)=>({...f,...(sm.get(i)||{})}));
+    filtered=[...ALL];
+    updateAIStats();renderFTable();
+    document.getElementById('btnRep').disabled=false;
+    document.getElementById('btnCreateSN').disabled=false;
+    setSt('',`Scored ${SCORED.length} findings`);
+    toast(`✓ Scored ${SCORED.length} findings — findings.json saved`,'ok');
+    switchTab(1);
+  }catch(err){toast('Score failed: '+err.message,'err');setSt('','Error');}
+  finally{btn.disabled=false;btn.classList.remove('ld');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// REPORT — POST /api/report  →  reporter.js
+async function runReport(){
+  if(!SCORED.length){toast('Run scoring first','err');return;}
+  setSt('sc','Generating report via reporter.js…');
+  try{
+    const r=await fetch(`${API}/api/report`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scored:SCORED})});
+    if(!r.ok){const e=await r.json();throw new Error(e.error||'Report failed');}
+    const res=await r.json();
+    const win=window.open('','_blank');
+    win.document.write(`<html><head><title>SecretSentinel Report</title><style>body{background:#0a0c10;color:#d1d5db;font-family:'Courier New',monospace;font-size:12px;padding:20px;line-height:1.7}pre{white-space:pre-wrap}</style></head><body><pre>${res.report}</pre></body></html>`);
+    win.document.close();
+    setSt('','Report ready');toast(`✓ Report opened (${res.lines} lines)`,'ok');
+  }catch(err){toast('Report failed: '+err.message,'err');setSt('','Error');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// SERVICENOW CONFIG — POST/GET /api/servicenow/config
+async function loadSnConfig(){
+  try{
+    const r=await fetch(`${API}/api/servicenow/config`);const d=await r.json();
+    if(d.configured){
+      document.getElementById('snCfgStatus').textContent=`✅ Configured: ${d.instanceUrl}`;
+      document.getElementById('snCfgStatus').style.color='var(--lo)';
+      document.getElementById('snUrl').value=d.instanceUrl||'';
+      document.getElementById('snUser').value=d.username||'';
+      document.getElementById('btnCreateSN').disabled=false;
+    }
+  }catch{}
+}
+async function saveSnConfig(){
+  const url=document.getElementById('snUrl').value.trim();
+  const user=document.getElementById('snUser').value.trim();
+  const pass=document.getElementById('snPass').value.trim();
+  if(!url||!user||!pass){toast('All three fields are required','err');return;}
+  try{
+    const r=await fetch(`${API}/api/servicenow/config`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instanceUrl:url,username:user,password:pass})});
+    if(!r.ok)throw new Error('Save failed');
+    document.getElementById('snCfgStatus').textContent=`✅ Configured: ${url}`;
+    document.getElementById('snCfgStatus').style.color='var(--lo)';
+    document.getElementById('btnCreateSN').disabled=false;
+    toast('✓ config.json saved','ok');
+  }catch(err){toast('Config save failed: '+err.message,'err');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// CREATE INCIDENTS — POST /api/servicenow/create  →  app.py → servicenow_incident.py
+async function createIncidents(){
+  const btn=document.getElementById('btnCreateSN');
+  btn.disabled=true;btn.classList.add('ld');
+  setSt('sc','Creating incidents via app.py…');
+  document.getElementById('plogWrap').classList.add('show');
+  connectSSE();
+  plog('[ServiceNow] Calling app.py → servicenow_incident.py…');
+  try{
+    const r=await fetch(`${API}/api/servicenow/create`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(120000)});
+    if(!r.ok){const e=await r.json();throw new Error(e.error||'Failed');}
+    const res=await r.json();
+    plog(`[ServiceNow] ✅ Created ${res.total} incident(s): ${res.incidentNums.join(', ')}`);
+    setSt('',`${res.total} incidents created`);
+    toast(`✓ Created ${res.total} ServiceNow incidents`,'ok');
+    loadSNList();
+    switchTab(2);
+  }catch(err){
+    plog(`[ServiceNow Error] ${err.message}`);
+    toast('Incident creation failed: '+err.message,'err');setSt('','Error');
+  }finally{btn.disabled=false;btn.classList.remove('ld');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOAD SN LIST — GET /api/servicenow/list
+async function loadSNList(){
+  try{
+    const r=await fetch(`${API}/api/servicenow/list`);const d=await r.json();
+    if(d.findings&&d.findings.length){
+      SN_INC=d.findings;renderSN();
+      const total=SN_INC.length;
+      const crit=SN_INC.filter(f=>f.risk_level==='CRITICAL').length;
+      const created=SN_INC.filter(f=>f.incidentNum).length;
+      document.getElementById('snN0').textContent=total;
+      document.getElementById('snN1').textContent=crit;
+      document.getElementById('snN2').textContent=created;
+      document.getElementById('snB0').style.width='100%';
+      document.getElementById('snB1').style.width=(total?crit/total*100:0)+'%';
+      document.getElementById('snB2').style.width=(total?created/total*100:0)+'%';
+    }
+  }catch{}
+}
+
+// ═══════════════════════════════════════════════════════════
+// INGEST FINDINGS
+const REPO_COLORS=['#ef4444','#f97316','#06b6d4','#22c55e','#8b5cf6','#3b82f6'];
+function ingest(raw){
+  ALL=raw.map((f,i)=>({
+    id:f.id||(i+1),idx:i+1,
+    ruleId:f.RuleID||f.ruleId||'',
+    secretType:f.secret_type||f.secretType||'',
+    file:(f.File||f.file||'').replace(/\\/g,'/'),
+    line:f.StartLine||f.line||0,
+    sev:f.severity||'HIGH',priv:f.privilege||'Low',
+    conf:f.confidence||0,exp:f.exposure_days??f.exposureDays??0,
+    detector:f.detector||'',status:f.status||'Active',
+    repo:f.repo||exRepo(f.Link||f.link||''),
+    repoVis:f.repo_visibility||'Unknown',
+    inComment:f.inComment||false,
+    entropy:f.Entropy||f.entropy||0,
+    match:(f.Match||f.match||'').substring(0,50),
+    link:f.Link||f.link||'',author:f.Author||f.author||'',
+    date:(f.Date||f.date||'').slice(0,10),
+    sources:f.sources||[f.detector||''],
+    // score fields — populated after /api/score
+    rule_score:f.rule_score??null,ai_score:f.ai_score??null,
+    riskScore:f.risk_score??null,riskLevel:f.risk_level??null,
+    ai_justification:f.ai_justification||null,
+    _raw:f,
+  }));
+  filtered=[...ALL];
+
+  // Rebuild repo sidebar
+  const repos=[...new Set(ALL.map(f=>f.repo).filter(Boolean))].sort();
+  const rl=document.getElementById('repoList');
+  const all_count=document.getElementById('rc-all');
+  if(all_count)all_count.textContent=ALL.length;
+  // Remove old repo items (keep "All")
+  [...rl.querySelectorAll('.ri:not(:first-child)')].forEach(e=>e.remove());
+  // Rebuild fRepo select
+  const fRp=document.getElementById('fRp');
+  fRp.innerHTML='<option value="">Repo</option>'+repos.map(r=>`<option>${r}</option>`).join('');
+  repos.forEach((r,i)=>{
+    const c=REPO_COLORS[i%REPO_COLORS.length];
+    const div=document.createElement('div');
+    div.className='ri';div.onclick=()=>filterRepo(div,r);
+    div.innerHTML=`<div class="rd" style="background:${c}"></div><span class="rn">${r}</span><span class="rc">${ALL.filter(f=>f.repo===r).length}</span>`;
+    rl.appendChild(div);
+  });
+
+  updateFKpis();renderFTable();
+}
+function exRepo(link){try{return link.split('/')[4]||'';}catch{return '';}}
+
+// ═══════════════════════════════════════════════════════════
+// KPI — FINDINGS
+function updateFKpis(){
+  const n=filtered.length,cr=filtered.filter(f=>f.sev==='CRITICAL').length;
+  const ad=filtered.filter(f=>f.priv==='Admin').length,ac=filtered.filter(f=>f.status==='Active').length;
+  document.getElementById('fkN0').textContent=n;
+  document.getElementById('fkN1').textContent=cr;
+  document.getElementById('fkN2').textContent=ad;
+  document.getElementById('fkN3').textContent=ac;
+  document.getElementById('fkB0').style.width='100%';
+  document.getElementById('fkB1').style.width=(n?cr/n*100:0)+'%';
+  document.getElementById('fkB2').style.width=(n?ad/n*100:0)+'%';
+  document.getElementById('fkB3').style.width=(n?ac/n*100:0)+'%';
+  document.getElementById('ffl').textContent=`${filtered.length} of ${ALL.length}`;
+}
+const KPI_CFG=[
+  {t:'All Secrets',fn:f=>true},
+  {t:'Critical Secrets',fn:f=>f.sev==='CRITICAL'},
+  {t:'Admin Secrets',fn:f=>f.priv==='Admin'},
+  {t:'Active Secrets',fn:f=>f.status==='Active'},
+];
+function toggleKpi(i){
+  document.querySelectorAll('#fKpis .kpi').forEach((k,j)=>k.classList.toggle('sel',j===i&&activeFK!==i));
+  const kd=document.getElementById('fkd');
+  if(activeFK===i){activeFK=null;kd.classList.remove('show');return;}
+  activeFK=i;
+  const cfg=KPI_CFG[i];const sub=filtered.filter(cfg.fn);
+  const byRepo={};sub.forEach(f=>byRepo[f.repo]=(byRepo[f.repo]||0)+1);
+  document.getElementById('fkdT').textContent=`${cfg.t} — ${sub.length} findings`;
+  document.getElementById('fkdL').innerHTML=
+    Object.entries(byRepo).sort((a,b)=>b[1]-a[1]).map(([r,c])=>`<div class="kd-row"><span class="kd-k">${r}</span><span class="kd-v">${c}</span></div>`).join('')+
+    sub.slice(0,5).map(f=>`<div class="kd-row"><span class="kd-k" style="font-family:var(--mono);font-size:10px">${f.file}:${f.line}</span><span class="kd-v" style="color:${f.sev==='CRITICAL'?'var(--cr)':'var(--hi)'}">${f.sev} · ${f.secretType}</span></div>`).join('');
+  kd.classList.add('show');
+}
+
+// ═══════════════════════════════════════════════════════════
+// FILTERS
+function applyF(){
+  const q=document.getElementById('fs').value.toLowerCase();
+  const sv=document.getElementById('fSv').value;
+  const ty=document.getElementById('fTy').value;
+  const rp=document.getElementById('fRp').value||(curRepo==='all'?'':curRepo);
+  const fi=document.getElementById('fFi').value;
+  const pr=document.getElementById('fPr').value;
+  const rl=document.getElementById('fRL').value;
+  filtered=ALL.filter(f=>{
+    if(sv&&f.sev!==sv)return false;
+    if(ty&&f.secretType!==ty)return false;
+    if(rp&&f.repo!==rp)return false;
+    if(fi&&!f.file.includes(fi))return false;
+    if(pr&&f.priv!==pr)return false;
+    if(rl&&f.riskLevel!==rl)return false;
+    if(q&&!(String(f.id).includes(q)||f.file.toLowerCase().includes(q)||f.secretType.toLowerCase().includes(q)||f.ruleId.toLowerCase().includes(q)||f.match.toLowerCase().includes(q)))return false;
+    return true;
+  });
+  updateFKpis();renderFTable();
+}
+function resetF(){['fs','fSv','fTy','fRp','fFi','fPr','fRL'].forEach(id=>document.getElementById(id).value='');curRepo='all';document.querySelectorAll('.ri').forEach((e,i)=>e.classList.toggle('act',i===0));filtered=[...ALL];updateFKpis();renderFTable();}
+function filterRepo(el,r){document.querySelectorAll('.ri').forEach(e=>e.classList.remove('act'));el.classList.add('act');curRepo=r;document.getElementById('fRp').value=r==='all'?'':r;applyF();}
+
+// ═══════════════════════════════════════════════════════════
+// SORT
+const SKEYS=['id','repo','secretType','file','sev','priv','conf','riskScore'];
+function srt(k){
+  if(sortK===k)sortD*=-1;else{sortK=k;sortD=1;}
+  document.querySelectorAll('#v0 .sa').forEach(e=>e.textContent='↕');
+  document.querySelectorAll('#v0 th').forEach(t=>t.classList.remove('srt'));
+  const el=document.getElementById('a-'+k);if(el){el.textContent=sortD===1?'↑':'↓';}
+  const idx=SKEYS.indexOf(k);if(idx>=0)document.querySelectorAll('#v0 thead th')[idx+1]?.classList.add('srt');
+  renderFTable();
+}
+function srtA(k){
+  if(aiSortK===k)aiSortD*=-1;else{aiSortK=k;aiSortD=1;}
+  document.querySelectorAll('#v1 .sa').forEach(e=>e.textContent='↕');
+  document.querySelectorAll('#v1 th').forEach(t=>t.classList.remove('srt'));
+  const el=document.getElementById('aa-'+k);if(el){el.textContent=aiSortD===1?'↑':'↓';}
+  renderATable();
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER HELPERS
+function sc(s){if(s===null||s===undefined)return'var(--mu)';if(s>=85)return'#ef4444';if(s>=65)return'#f97316';if(s>=45)return'#06b6d4';return'#22c55e';}
+function cc(c){return c>=90?'#ef4444':c>=75?'#f97316':'#3b82f6';}
+function ec(d){return d>=7?'var(--cr)':d>=4?'var(--hi)':'var(--lo)';}
+function pcls(p){return{Admin:'bpa',High:'bph',Medium:'bpm',Low:'bpl'}[p]||'bpl';}
+function rlcls(r){return{CRITICAL:'brc',HIGH:'brh',MEDIUM:'brm',LOW:'brl'}[r]||'brl';}
+function scls(s){return s==='CRITICAL'?'bsc':'bsh';}
+function mbar(val,color){
+  if(val===null||val===undefined)return`<span style="font-family:var(--mono);font-size:10px;color:var(--mu)">—</span>`;
+  return`<div class="mb"><div class="mb-t"><div class="mb-f" style="width:${val}%;background:${color}"></div></div><span class="mb-n" style="color:${color}">${val}</span></div>`;
+}
+function buildJust(f){
+  const cl=f.conf>=85?'high':f.conf>=70?'moderate':'low';
+  const src=f.sources||[f.detector||''];
+  return[`${f.secretType} detected in '${f.file}' at line ${f.line}.`,
+    `Severity is ${f.sev} with ${f.priv}-level privilege.`,
+    `Exposed for ${f.exp} day(s). Confidence: ${cl} (${f.conf}%).`,
+    src.length>1?`Corroborated by ${src.length} scanners (${src.join(', ')}).`:'',
+    `Risk score: ${f.riskScore||'—'}/100 → Level: ${f.riskLevel||'—'}. Rotate immediately.`
+  ].filter(Boolean).join(' ');}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER FINDINGS TABLE
+function sortData(data,k,d){
+  return[...data].sort((a,b)=>{
+    let av,bv;
+    if(k==='sev'){av=SEV_O[a.sev]??9;bv=SEV_O[b.sev]??9;}
+    else if(k==='priv'){av=PRV_O[a.priv]??9;bv=PRV_O[b.priv]??9;}
+    else if(k==='riskScore'){av=a.riskScore??-1;bv=b.riskScore??-1;}
+    else{av=a[k];bv=b[k];}
+    if(typeof av==='string'&&typeof bv==='string')return d*av.localeCompare(bv);
+    return d*((av??0)-(bv??0));
+  });
+}
+function renderFTable(){
+  const data=sortData(filtered,sortK,sortD);
+  const tb=document.getElementById('ftb');
+  if(!data.length){tb.innerHTML=`<tr><td colspan="10" class="empty-s"><div class="empty-ico">⊘</div>${ALL.length?'No findings match filters':'Paste GitHub URLs and click Scan'}</td></tr>`;return;}
+  tb.innerHTML=data.map(f=>`
+    <tr onclick="toggleExp('f${f.idx}',this)" class="${openExp==='f'+f.idx?'exp-row':''}" style="cursor:pointer">
+      <td><button class="chev ${openExp==='f'+f.idx?'op':''}" id="ch-f${f.idx}">▶</button></td>
+      <td class="id-c">${f.id}</td>
+      <td><span style="font-family:var(--mono);font-size:10px;color:var(--mu)">${f.repo||'—'}</span></td>
+      <td style="font-size:11px" title="${f.secretType}">${f.secretType.length>22?f.secretType.slice(0,20)+'…':f.secretType}</td>
+      <td class="fc" title="${f.file}:${f.line}">${f.file}<span class="fl2">:${f.line}</span></td>
+      <td><span class="badge ${scls(f.sev)}"><span class="bdo"></span>${f.sev[0]+f.sev.slice(1).toLowerCase()}</span></td>
+      <td><span class="badge ${pcls(f.priv)}">${f.priv}</span></td>
+      <td>${mbar(f.conf,cc(f.conf))}</td>
+      <td>${mbar(f.riskScore,sc(f.riskScore))}</td>
+      <td>${f.link?`<a href="${f.link}" target="_blank" rel="noopener" style="color:var(--mu);text-decoration:none;font-size:13px" onclick="e=>e.stopPropagation()" title="View in GitHub">↗</a>`:'—'}</td>
+    </tr>
+    <tr id="exp-f${f.idx}" style="display:${openExp==='f'+f.idx?'table-row':'none'}" class="exp-body">
+      <td colspan="10">
+        <div class="exp-grid">
+          <div class="exp-item"><label>Exposure</label><span style="color:${ec(f.exp)}">${f.exp} days</span></div>
+          <div class="exp-item"><label>Rule score</label><span style="color:${sc(f.rule_score)}">${f.rule_score??'—'}</span></div>
+          <div class="exp-item"><label>AI score</label><span style="color:${sc(f.ai_score)}">${f.ai_score??'—'}</span></div>
+          <div class="exp-item"><label>Detector</label><span>${f.detector}</span></div>
+          <div class="exp-item"><label>Author</label><span>${f.author||'—'}</span></div>
+          <div class="exp-item"><label>Commit date</label><span>${f.date||'—'}</span></div>
+        </div>
+        <div class="just-box">🤖 ${f.ai_justification||buildJust(f)}</div>
+      </td>
+    </tr>`).join('');
+}
+let openExp=null;
+function toggleExp(id,row){
+  const exp=document.getElementById('exp-'+id);const ch=document.getElementById('ch-'+id);
+  if(!exp)return;
+  const isOpen=openExp===id;
+  if(openExp){const pe=document.getElementById('exp-'+openExp);const pc=document.getElementById('ch-'+openExp);if(pe)pe.style.display='none';if(pc){pc.classList.remove('op');}document.querySelectorAll('#ftb tr.exp-row').forEach(r=>r.classList.remove('exp-row'));}
+  if(!isOpen){exp.style.display='table-row';ch.classList.add('op');row.classList.add('exp-row');openExp=id;}
+  else openExp=null;
+}
+
+// ═══════════════════════════════════════════════════════════
+// AI SCORING VIEW
+function updateAIStats(){
+  if(!SCORED.length)return;
+  const avgRisk=Math.round(SCORED.reduce((a,f)=>a+(f.risk_score||0),0)/SCORED.length);
+  const avgAI=Math.round(SCORED.reduce((a,f)=>a+(f.ai_score||0),0)/SCORED.length);
+  const files=new Set(SCORED.map(f=>f.file)).size;
+  document.getElementById('akN0').textContent=SCORED.length;
+  document.getElementById('akN1').textContent=avgRisk;
+  document.getElementById('akN2').textContent=avgAI;
+  document.getElementById('akN3').textContent=files;
+  document.getElementById('akB0').style.width='100%';
+  document.getElementById('akB1').style.width=avgRisk+'%';
+  document.getElementById('akB2').style.width=avgAI+'%';
+  document.getElementById('akB3').style.width=(files/20*100)+'%';
+}
+function toggleAK(i){
+  document.querySelectorAll('#akpis .kpi').forEach((k,j)=>k.classList.toggle('sel',j===i&&activeAK!==i));
+  const kd=document.getElementById('akd');
+  if(activeAK===i){activeAK=null;kd.classList.remove('show');return;}
+  activeAK=i;
+  const bd=document.getElementById('akdB');
+  if(i===0){
+    document.getElementById('akdT').textContent='Risk Level Distribution';
+    const lvls={CRITICAL:0,HIGH:0,MEDIUM:0,LOW:0};
+    SCORED.forEach(f=>lvls[f.risk_level]=(lvls[f.risk_level]||0)+1);
+    bd.innerHTML=Object.entries(lvls).map(([l,c])=>`<div class="kd-row"><span class="kd-k">${l}</span><div class="mb" style="flex:1;margin:0 10px"><div class="mb-t"><div class="mb-f" style="width:${SCORED.length?c/SCORED.length*100:0}%;background:${sc({CRITICAL:95,HIGH:75,MEDIUM:50,LOW:25}[l])}"></div></div></div><span class="kd-v">${c}</span></div>`).join('');
+  }else if(i===1){
+    document.getElementById('akdT').textContent='Top 5 Highest Risk Scores';
+    const t=[...SCORED].sort((a,b)=>b.risk_score-a.risk_score).slice(0,5);
+    bd.innerHTML=t.map(f=>`<div class="kd-row"><span class="kd-k" style="font-family:var(--mono);font-size:10px">${f.file}</span><span class="kd-v" style="color:${sc(f.risk_score)}">${f.risk_score}/100</span></div>`).join('');
+  }else if(i===2){
+    document.getElementById('akdT').textContent='Top 5 Highest AI Scores';
+    const t=[...SCORED].sort((a,b)=>b.ai_score-a.ai_score).slice(0,5);
+    bd.innerHTML=t.map(f=>`<div class="kd-row"><span class="kd-k" style="font-family:var(--mono);font-size:10px">${f.secretType}</span><span class="kd-v" style="color:var(--bl)">${f.ai_score}/100</span></div>`).join('');
+  }else{
+    document.getElementById('akdT').textContent='Files with Most Findings';
+    const fc={};SCORED.forEach(f=>fc[f.file]=(fc[f.file]||0)+1);
+    const t=Object.entries(fc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    bd.innerHTML=t.map(([file,cnt])=>`<div class="kd-row"><span class="kd-k" style="font-family:var(--mono);font-size:10px">${file}</span><span class="kd-v">${cnt}</span></div>`).join('');
+  }
+  kd.classList.add('show');
+}
+function renderATable(){
+  const src=SCORED.length?SCORED:ALL;
+  const data=[...src].sort((a,b)=>aiSortD*((b[aiSortK==='riskScore'?'risk_score':aiSortK]||0)-(a[aiSortK==='riskScore'?'risk_score':aiSortK]||0)));
+  const tb=document.getElementById('atb');
+  if(!data.length){tb.innerHTML=`<tr><td colspan="8" class="empty-s"><div class="empty-ico">⚡</div>Run scoring to see scores</td></tr>`;return;}
+  tb.innerHTML=data.map((f,i)=>`
+    <tr onclick="toggleExp('a${i}',this)" style="cursor:pointer" class="${openExp==='a'+i?'exp-row':''}">
+      <td><button class="chev ${openExp==='a'+i?'op':''}" id="ch-a${i}">▶</button></td>
+      <td class="id-c">${f.index||i+1}</td>
+      <td class="fc">${(f.file||'').replace(/\\/g,'/')}</td>
+      <td style="font-size:10px;color:var(--mu)">${(f.secretType||'').length>22?(f.secretType||'').slice(0,20)+'…':f.secretType||''}</td>
+      <td>${mbar(f.rule_score,sc(f.rule_score))}</td>
+      <td>${mbar(f.ai_score,sc(f.ai_score))}</td>
+      <td>${mbar(f.risk_score,sc(f.risk_score))}</td>
+      <td><span class="badge ${scls(f.severity||'HIGH')}"><span class="bdo"></span>${(f.severity||'HIGH')[0]+(f.severity||'HIGH').slice(1).toLowerCase()}</span></td>
+    </tr>
+    <tr id="exp-a${i}" style="display:${openExp==='a'+i?'table-row':'none'}" class="exp-body">
+      <td colspan="8"><div class="just-box">🤖 ${f.ai_justification||'No justification — run /api/score first'}</div></td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHARTS
+function rebuildCharts(){
+  const src=SCORED.length?SCORED:ALL;if(!src.length)return;
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const gc=isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)';
+  const tc=isDark?'#6b7280':'#64748b';
+  Chart.defaults.color=tc;
+  Object.values(charts).forEach(c=>{try{c.destroy();}catch{}});charts={};
+
+  const lvls={CRITICAL:0,HIGH:0,MEDIUM:0,LOW:0};
+  src.forEach(f=>lvls[f.risk_level||f.riskLevel]=(lvls[f.risk_level||f.riskLevel]||0)+1);
+  charts.d=new Chart(document.getElementById('chDist'),{type:'doughnut',
+    data:{labels:['Critical','High','Medium','Low'],datasets:[{data:[lvls.CRITICAL,lvls.HIGH,lvls.MEDIUM,lvls.LOW],backgroundColor:['#ef4444','#f97316','#06b6d4','#22c55e'],borderWidth:2,borderColor:isDark?'#0f1117':'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:10,padding:12,font:{size:10}}}},cutout:'60%'}});
+
+  const tr={};const tc2={};
+  src.forEach(f=>{const t=f.secretType||'?';tr[t]=(tr[t]||0)+(f.risk_score||0);tc2[t]=(tc2[t]||0)+1;});
+  const types=Object.keys(tr).sort((a,b)=>tr[b]/tc2[b]-tr[a]/tc2[a]);
+  const tavg=types.map(t=>Math.round(tr[t]/tc2[t]));
+  charts.t=new Chart(document.getElementById('chType'),{type:'bar',
+    data:{labels:types.map(t=>t.length>16?t.slice(0,14)+'…':t),datasets:[{data:tavg,backgroundColor:tavg.map(v=>sc(v)),borderRadius:3,barThickness:16}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},max:100,ticks:{font:{size:9}}},y:{grid:{display:false},ticks:{font:{size:9,family:'JetBrains Mono'}}}}}});
+
+  const rc={};src.forEach(f=>rc[f.repo||'unknown']=(rc[f.repo||'unknown']||0)+1);
+  charts.r=new Chart(document.getElementById('chRepo'),{type:'bar',
+    data:{labels:Object.keys(rc),datasets:[{data:Object.values(rc),backgroundColor:['#ef4444','#f97316','#06b6d4','#22c55e'],borderRadius:4,barThickness:24}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:9,family:'JetBrains Mono'}}},y:{grid:{color:gc},ticks:{font:{size:9}}}}}});
+
+  const pr={};const pc={};
+  src.forEach(f=>{const p=f.privilege||f.priv||'?';pr[p]=(pr[p]||0)+(f.risk_score||0);pc[p]=(pc[p]||0)+1;});
+  const privs=Object.keys(pr);
+  charts.p=new Chart(document.getElementById('chPriv'),{type:'bar',
+    data:{labels:privs,datasets:[{data:privs.map(p=>Math.round(pr[p]/pc[p])),backgroundColor:privs.map((_,i)=>['#ef4444','#f97316','#3b82f6','#22c55e'][i%4]),borderRadius:4,barThickness:24}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:9,family:'JetBrains Mono'}}},y:{grid:{color:gc},max:100,ticks:{font:{size:9}}}}}});
+}
+
+// ═══════════════════════════════════════════════════════════
+// SERVICENOW TABLE
+const ASSIGNED=['Alice Chen','Bob Singh','Carol Wu','David Kim','Emma Patel'];
+function getPrio(ai_score){return ai_score>=80?'P1 - Critical':ai_score>=60?'P2 - High':ai_score>=40?'P3 - Medium':'P4 - Low';}
+function prioCls(p){return p.startsWith('P1')?'p1':p.startsWith('P2')?'p2':p.startsWith('P3')?'p3':'p4';}
+
+function renderSN(){
+  const src=SN_INC.length?SN_INC:(SCORED.length?SCORED:ALL);
+  const q=document.getElementById('snSrch').value.toLowerCase();
+  const pr=document.getElementById('snPrio').value;
+  const data=src.filter(f=>{
+    const prio=getPrio(f.ai_score||f.aiScore||50);
+    if(pr&&prio!==pr)return false;
+    const desc=`${f.secretType||f.secret_type||''} in ${f.file||f.File||''} repo ${f.repo||''}`;
+    if(q&&!(desc.toLowerCase().includes(q)||(f.incidentNum||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+  document.getElementById('snfl').textContent=`${data.length} incidents`;
+  const tb=document.getElementById('sntb');
+  if(!data.length){tb.innerHTML=`<tr><td colspan="8" class="empty-s"><div class="empty-ico">🎫</div>${SN_INC.length?'No incidents match':'Run scoring then click Create incidents'}</td></tr>`;return;}
+  tb.innerHTML=data.map((f,i)=>{
+    const prio=getPrio(f.ai_score||50);
+    const inc=f.incidentNum||`INC${String(2001000+i).padStart(7,'0')}`;
+    const snLink=f.snLink||'#';
+    const stype=f.secretType||f.secret_type||'Secret';
+    const file=f.file||f.File||'?';
+    const repo=f.repo||'unknown';
+    const desc=`${stype} detected in ${repo}/${file}`;
+    const action=f.risk_score>=85||f.riskScore>=85?'Rotate immediately':'Investigate & rotate';
+    return`<tr>
+      <td><span class="badge bsn">${inc}</span></td>
+      <td style="font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${desc}">${desc}</td>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--mu)">${repo}</td>
+      <td><span class="pb ${prioCls(prio)}">${prio}</span></td>
+      <td style="font-size:11px">${ASSIGNED[i%ASSIGNED.length]}</td>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--mu)">${(f.date||new Date().toISOString().slice(0,10))}</td>
+      <td style="font-size:11px;color:${(f.risk_score||f.riskScore||0)>=85?'var(--cr)':'var(--hi)'}">${action}</td>
+      <td><a href="${snLink}" target="_blank" rel="noopener" style="color:var(--mu);font-size:13px;text-decoration:none" title="Open in ServiceNow">↗</a></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// EVENTS & INIT
+document.getElementById('urlArea').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')startScan();});
+window.addEventListener('load',loadResults);
+</script>
+</body>
+</html>

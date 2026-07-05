@@ -1,0 +1,13 @@
+{
+  "model": "claude-sonnet-4-20250514",
+  "maxTok": "1024",
+  "wRule": "40",
+  "wAI": "40",
+  "wExp": "20",
+  "thrCrit": "85",
+  "thrHigh": "65",
+  "thrMed": "40",
+  "batchSz": "10",
+  "pmAdmin": "1.25",
+  "pmHigh": "1.10"
+}

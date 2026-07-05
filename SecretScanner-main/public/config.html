@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SecretSentinel — Configuration</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080c;--sf:#0f1117;--sf2:#161b24;--sf3:#1c2333;
+  --bd:rgba(255,255,255,0.06);--bd2:rgba(255,255,255,0.12);
+  --tx:#e2e8f0;--mu:#64748b;--ft:#1e2535;
+  --ac:#6366f1;--ac2:#818cf8;--acd:rgba(99,102,241,0.1);
+  --cr:#ef4444;--crs:rgba(239,68,68,0.1);
+  --hi:#f97316;--his:rgba(249,115,22,0.1);
+  --me:#06b6d4;--mes:rgba(6,182,212,0.1);
+  --lo:#22c55e;--los:rgba(34,197,94,0.1);
+  --bl:#3b82f6;--bls:rgba(59,130,246,0.1);
+  --pu:#8b5cf6;--pus:rgba(139,92,246,0.1);
+  --ye:#eab308;--yes:rgba(234,179,8,0.1);
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --sb:240px;--r:6px;--rl:10px;--rxl:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px;display:flex}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:rgba(128,128,128,.2);border-radius:3px}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sb);background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;height:100vh;overflow:hidden}
+.sb-top{padding:14px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px;min-height:56px}
+.sb-logo{width:26px;height:26px;background:var(--ac);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.sb-title{font-weight:700;font-size:13px}
+.sb-sec{padding:10px 12px 4px;font-size:10px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.si{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);cursor:pointer;transition:all .12s;margin:1px 4px}
+.si:hover{background:var(--ft)}
+.si.act{background:var(--ac);color:#fff}
+.si .ico{font-size:15px;width:22px;text-align:center}
+.si .lbl{font-size:12px;font-weight:500}
+.repo-list{padding:0 4px;flex:1;overflow-y:auto}
+.ri{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:var(--r);cursor:pointer;transition:all .12s;margin:1px 0}
+.ri:hover{background:var(--ft)}
+.ri.act{background:var(--pus);border-left:2px solid var(--pu)}
+.rd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.rn{font-size:11px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc{margin-left:auto;font-size:10px;font-family:var(--mono);color:var(--mu)}
+.sb-bot{padding:10px 8px;border-top:1px solid var(--bd)}
+.theme-btn{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);color:var(--mu);font-size:12px;padding:6px 10px;cursor:pointer;width:100%;text-align:left}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;height:100vh}
+.topbar{height:52px;border-bottom:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0}
+.tb-title{font-weight:600;font-size:13px}
+.tb-badge{font-size:10px;padding:2px 8px;border-radius:20px;background:var(--acd);color:var(--ac2);font-family:var(--mono);font-weight:600;margin-left:4px}
+.tb-actions{margin-left:auto;display:flex;gap:8px}
+
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin-bottom:20px}
+.tab{font-size:12px;font-weight:500;padding:8px 16px;cursor:pointer;border:none;background:transparent;color:var(--mu);font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab:hover{color:var(--tx)}
+.tab.act{color:var(--ac2);border-bottom-color:var(--ac)}
+.pane{display:none}.pane.act{display:block}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans);font-size:12px;font-weight:600;padding:7px 14px;border-radius:var(--r);border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn-ac{background:var(--ac);color:#fff}.btn-ac:hover{background:var(--ac2)}
+.btn-gr{background:transparent;border:1px solid var(--bd);color:var(--mu)}.btn-gr:hover{border-color:var(--bd2);color:var(--tx)}
+.btn-bl{background:var(--bls);border:1px solid rgba(59,130,246,.2);color:#93c5fd}
+.btn-lo{background:var(--los);border:1px solid rgba(34,197,94,.2);color:#86efac}
+.btn-red{background:var(--crs);border:1px solid rgba(239,68,68,.2);color:#fca5a5}
+.btn-hi{background:var(--his);border:1px solid rgba(249,115,22,.2);color:#fdba74}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-xs{padding:3px 8px;font-size:10px}
+
+/* ── FORM ELEMENTS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.form-row{display:flex;flex-direction:column;gap:5px}
+.form-row.full{grid-column:1/-1}
+label{font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.label-hint{font-size:10px;color:var(--mu);font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;font-family:var(--mono)}
+input,select,textarea{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);font-family:var(--mono);font-size:12px;padding:8px 10px;outline:none;transition:border-color .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+select option{background:var(--sf2)}
+textarea{resize:vertical;line-height:1.7}
+input[type=checkbox]{width:auto;accent-color:var(--ac);cursor:pointer}
+input[type=range]{padding:0;cursor:pointer;accent-color:var(--ac)}
+.tok-wrap{position:relative}
+.tok-wrap input{padding-right:34px}
+.tok-eye{position:absolute;right:9px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--mu);cursor:pointer;font-size:13px;padding:0}
+
+/* ── PANELS ── */
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:18px 20px;margin-bottom:16px}
+.panel-hdr{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.panel-hdr h2{font-size:13px;font-weight:600}
+.panel-hdr p{font-size:11px;color:var(--mu);font-family:var(--mono);margin-left:auto}
+.panel-hdr .badge{font-size:10px;padding:2px 7px;border-radius:20px;font-family:var(--mono);font-weight:600}
+.badge-cr{background:var(--crs);color:#fca5a5}
+.badge-hi{background:var(--his);color:#fdba74}
+.badge-lo{background:var(--los);color:#86efac}
+.badge-me{background:var(--mes);color:#67e8f9}
+.badge-ac{background:var(--acd);color:var(--ac2)}
+.badge-ye{background:var(--yes);color:#fde047}
+.section-title{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+
+/* ── REPO TABLE ── */
+.repo-table{width:100%;border-collapse:collapse}
+.repo-table th{font-size:10px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd)}
+.repo-table td{padding:10px 10px;border-bottom:1px solid var(--bd);font-size:12px;vertical-align:middle}
+.repo-table tr:last-child td{border-bottom:none}
+.repo-table tr:hover td{background:var(--sf2)}
+.repo-url{font-family:var(--mono);font-size:11px;color:var(--ac2)}
+.repo-token{font-family:var(--mono);font-size:11px;color:var(--mu)}
+.status-dot{display:inline-flex;align-items:center;gap:5px;font-size:11px}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-lo{background:var(--lo)}
+.dot-hi{background:var(--hi)}
+.dot-cr{background:var(--cr)}
+.dot-mu{background:var(--mu)}
+.dot-ye{background:var(--ye)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.dot.live{animation:pulse 1.5s infinite}
+.action-row{display:flex;gap:6px;align-items:center}
+.schedule-chip{display:inline-flex;align-items:center;gap:5px;background:var(--sf3);border:1px solid var(--bd);border-radius:20px;padding:3px 9px;font-size:10px;font-family:var(--mono);color:var(--me)}
+
+/* ── TOGGLE ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-info{display:flex;flex-direction:column;gap:2px}
+.toggle-label{font-size:12px;font-weight:500}
+.toggle-desc{font-size:11px;color:var(--mu);font-family:var(--mono)}
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--ft);border-radius:20px;cursor:pointer;transition:.2s}
+.slider:before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked + .slider{background:var(--ac)}
+.toggle input:checked + .slider:before{transform:translateX(16px)}
+
+/* ── EXCLUSION TAGS ── */
+.tag-input-wrap{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:6px 8px;display:flex;flex-wrap:wrap;gap:5px;cursor:text;transition:border-color .2s}
+.tag-input-wrap:focus-within{border-color:var(--ac)}
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--sf3);border:1px solid var(--bd2);border-radius:4px;padding:3px 7px;font-size:11px;font-family:var(--mono)}
+.tag-ext{color:var(--hi)}
+.tag-path{color:var(--me)}
+.tag-rule{color:var(--pu2, #c4b5fd)}
+.tag-secret{color:var(--cr)}
+.tag .rm{background:none;border:none;color:var(--mu);cursor:pointer;font-size:11px;padding:0;line-height:1}
+.tag-input{background:none;border:none;outline:none;font-family:var(--mono);font-size:11px;color:var(--tx);min-width:80px;padding:2px 4px}
+
+/* ── SCHEDULE BUILDER ── */
+.sched-opt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sched-chip{padding:5px 12px;border-radius:20px;font-size:11px;font-family:var(--mono);cursor:pointer;border:1px solid var(--bd);background:var(--sf2);color:var(--mu);transition:all .15s}
+.sched-chip.sel{background:var(--acd);border-color:var(--ac);color:var(--ac2)}
+.cron-preview{background:var(--sf3);border-radius:var(--r);padding:8px 12px;font-family:var(--mono);font-size:11px;color:var(--me);margin-top:8px}
+.cron-human{font-size:11px;color:var(--mu);margin-top:4px}
+
+/* ── RISK THRESHOLD SLIDER ── */
+.risk-bar{display:flex;gap:0;border-radius:var(--r);overflow:hidden;height:6px;margin:8px 0}
+.risk-seg{flex:1;height:100%}
+.risk-lo{background:var(--lo)}.risk-me{background:var(--me)}.risk-hi{background:var(--hi)}.risk-cr{background:var(--cr)}
+.threshold-labels{display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono);color:var(--mu);margin-top:4px}
+
+/* ── EMPTY / ADD FORM ── */
+.add-repo-form{background:var(--sf2);border:1px dashed var(--bd2);border-radius:var(--rl);padding:18px;margin-top:14px}
+.add-repo-form.hidden{display:none}
+.divider{height:1px;background:var(--bd);margin:16px 0}
+
+/* ── NOTIFICATION CHANNEL ── */
+.channel-card{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+.channel-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.channel-info{flex:1}
+.channel-name{font-size:12px;font-weight:600}
+.channel-meta{font-size:11px;color:var(--mu);font-family:var(--mono)}
+
+/* ── STORAGE METER ── */
+.storage-bar{background:var(--sf3);border-radius:4px;height:8px;margin:8px 0;overflow:hidden}
+.storage-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--ac),var(--pu))}
+.storage-labels{display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono);color:var(--mu)}
+
+/* ── INFO BOX ── */
+.info-box{background:var(--acd);border:1px solid rgba(99,102,241,.2);border-radius:var(--r);padding:10px 12px;font-size:11px;color:var(--ac2);font-family:var(--mono);margin-bottom:14px}
+.warn-box{background:var(--his);border:1px solid rgba(249,115,22,.2);border-radius:var(--r);padding:10px 12px;font-size:11px;color:#fdba74;font-family:var(--mono);margin-bottom:14px}
+
+/* ── MODAL OVERLAY ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal-bg.hidden{display:none}
+.modal{background:var(--sf);border:1px solid var(--bd2);border-radius:var(--rxl);width:580px;max-height:85vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.modal-top{padding:18px 20px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.modal-top h3{font-size:14px;font-weight:600}
+.modal-close{background:none;border:none;color:var(--mu);cursor:pointer;font-size:18px;line-height:1;padding:0}
+.modal-body{padding:20px}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:8px}
+
+/* ── PROGRESS RING ── */
+.next-run{display:flex;flex-direction:column;gap:1px}
+.next-run .nr-time{font-size:11px;font-family:var(--mono);color:var(--tx)}
+.next-run .nr-rel{font-size:10px;color:var(--mu)}
+
+/* ── AUDIT LOG ── */
+.audit-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:11px}
+.audit-item:last-child{border-bottom:none}
+.audit-ts{font-family:var(--mono);color:var(--mu);width:130px;flex-shrink:0}
+.audit-msg{color:var(--tx)}
+.audit-who{color:var(--ac2);margin-left:auto;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ SIDEBAR -->
+<aside class="sb">
+  <div class="sb-top">
+    <div class="sb-logo">&#128274;</div>
+    <span class="sb-title">SecretSentinel</span>
+  </div>
+
+  <div class="sb-sec">Navigation</div>
+  <div class="si"><span class="ico">&#128200;</span><span class="lbl">Dashboard</span></div>
+  <div class="si"><span class="ico">&#128269;</span><span class="lbl">Scan</span></div>
+  <div class="si"><span class="ico">&#127919;</span><span class="lbl">Findings</span></div>
+  <div class="si act"><span class="ico">&#9881;</span><span class="lbl">Configuration</span></div>
+
+  <div class="sb-sec">Configured Repos</div>
+  <div class="repo-list">
+    <div class="ri act">
+      <div class="rd dot-lo live"></div>
+      <span class="rn">all-repos</span>
+      <span class="rc">4</span>
+    </div>
+    <div class="ri">
+      <div class="rd dot-lo"></div>
+      <span class="rn">knowledge-ai</span>
+      <span class="rc">12</span>
+    </div>
+    <div class="ri">
+      <div class="rd dot-hi"></div>
+      <span class="rn">legacy-php-crm</span>
+      <span class="rc">8</span>
+    </div>
+    <div class="ri">
+      <div class="rd dot-cr"></div>
+      <span class="rn">infra-scripts</span>
+      <span class="rc">3</span>
+    </div>
+    <div class="ri">
+      <div class="rd dot-mu"></div>
+      <span class="rn">ml-pipeline</span>
+      <span class="rc">0</span>
+    </div>
+  </div>
+
+  <div class="sb-bot">
+    <button class="theme-btn">&#9790; Toggle Theme</button>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════ MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <span class="tb-title">Configuration</span>
+    <span class="tb-badge">Enterprise</span>
+    <div class="tb-actions">
+      <button class="btn btn-gr btn-sm">&#128190; Export Config</button>
+      <button class="btn btn-gr btn-sm">&#128228; Import Config</button>
+      <button class="btn btn-ac btn-sm" onclick="showSaveToast()">&#10003; Save All Changes</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- TABS -->
+    <div class="tab-bar">
+      <button class="tab act" onclick="switchTab('repos',this)">Repositories &amp; Schedules</button>
+      <button class="tab" onclick="switchTab('scan',this)">Scan Settings</button>
+      <button class="tab" onclick="switchTab('exclusions',this)">Exclusions</button>
+      <button class="tab" onclick="switchTab('servicenow',this)">ServiceNow</button>
+      <button class="tab" onclick="switchTab('riskrules',this)">Risk Rules</button>
+      <button class="tab" onclick="switchTab('findingscreation',this)">Findings Creation</button>
+      <button class="tab" onclick="switchTab('notifications',this)">Notifications</button>
+      <button class="tab" onclick="switchTab('storage',this)">Storage &amp; Retention</button>
+      <button class="tab" onclick="switchTab('audit',this)">Audit Log</button>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+         TAB 1 — REPOSITORIES & SCHEDULES
+    ═══════════════════════════════════════════════════════ -->
+    <div id="pane-repos" class="pane act">
+
+      <div class="info-box">
+        &#8505; Each repository can have its own scan schedule and token. Scans run in isolation — a failure in one repo does not block others.
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr">
+          <h2>Configured Repositories</h2>
+          <span class="badge badge-lo">4 Active</span>
+          <p style="margin-left:auto"></p>
+          <button class="btn btn-ac btn-sm" onclick="toggleAddForm()">+ Add Repository</button>
+        </div>
+
+        <!-- ADD REPO FORM -->
+        <div class="add-repo-form hidden" id="addRepoForm">
+          <div class="section-title">New Repository</div>
+          <div class="form-grid" style="margin-bottom:12px">
+            <div class="form-row full">
+              <label>GitHub Repository URL</label>
+              <input type="text" placeholder="https://github.com/org/repo-name" value="">
+            </div>
+            <div class="form-row">
+              <label>GitHub Token <span class="label-hint">ghp_ or fine-grained</span></label>
+              <div class="tok-wrap">
+                <input type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+                <button class="tok-eye">&#128065;</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Token Scope</label>
+              <select>
+                <option>repo (classic — full access)</option>
+                <option>read:contents (fine-grained)</option>
+                <option>No token — public repo</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Scan Schedule</label>
+              <select id="schedSel" onchange="updateCron()">
+                <option value="@hourly">Every Hour</option>
+                <option value="0 */6 * * *">Every 6 Hours</option>
+                <option value="0 2 * * *" selected>Daily at 2 AM</option>
+                <option value="0 2 * * 1">Weekly (Monday 2 AM)</option>
+                <option value="0 2 1 * *">Monthly (1st at 2 AM)</option>
+                <option value="custom">Custom Cron</option>
+                <option value="manual">Manual Only</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Clone Depth <span class="label-hint">commits</span></label>
+              <select>
+                <option>50 (default)</option>
+                <option>100</option>
+                <option>200</option>
+                <option>Full history</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Branches to Scan</label>
+              <select>
+                <option>Default branch only</option>
+                <option>All branches</option>
+                <option>main, develop</option>
+                <option>Custom list...</option>
+              </select>
+            </div>
+            <div class="form-row full">
+              <label>Custom Cron Expression <span class="label-hint">optional — overrides schedule above</span></label>
+              <input type="text" id="cronInput" placeholder="0 2 * * *" style="font-family:var(--mono)">
+              <div class="cron-preview" id="cronPreview">&#128336; Runs at 02:00 AM, every day</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Repo-Level Overrides</div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label>Min Risk Level to Report</label>
+              <select>
+                <option>LOW (report everything)</option>
+                <option>MEDIUM</option>
+                <option selected>HIGH</option>
+                <option>CRITICAL only</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Auto-Score after Scan</label>
+              <select>
+                <option>Yes — immediately</option>
+                <option>Yes — after manual review</option>
+                <option>No</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Auto-Create ServiceNow Incident</label>
+              <select>
+                <option>No</option>
+                <option>Yes — CRITICAL only</option>
+                <option>Yes — HIGH and above</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Notify Team</label>
+              <select>
+                <option>Slack — #security-alerts</option>
+                <option>Email — security@corp.com</option>
+                <option>Both</option>
+                <option>None</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button class="btn btn-ac btn-sm">&#9654; Save &amp; Run Now</button>
+            <button class="btn btn-lo btn-sm">&#128190; Save Only</button>
+            <button class="btn btn-gr btn-sm" onclick="toggleAddForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- REPO TABLE -->
+        <table class="repo-table">
+          <thead>
+            <tr>
+              <th>Repository</th>
+              <th>Token</th>
+              <th>Schedule</th>
+              <th>Last Run</th>
+              <th>Next Run</th>
+              <th>Status</th>
+              <th>Findings</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr>
+              <td>
+                <div class="repo-url">ravikanukollu/knowledge-ai</div>
+                <div style="font-size:10px;color:var(--mu);margin-top:2px">main branch · depth 50</div>
+              </td>
+              <td><span class="repo-token">ghp_••••••••Xk3R</span></td>
+              <td><span class="schedule-chip">&#128336; Daily 2 AM</span></td>
+              <td>
+                <div class="next-run">
+                  <span class="nr-time">2026-06-13 02:00</span>
+                  <span class="nr-rel">13 hours ago</span>
+                </div>
+              </td>
+              <td>
+                <div class="next-run">
+                  <span class="nr-time">2026-06-14 02:00</span>
+                  <span class="nr-rel">in 11 hours</span>
+                </div>
+              </td>
+              <td><span class="status-dot"><span class="dot dot-lo"></span> Passed</span></td>
+              <td><span class="badge badge-hi">12 HIGH</span></td>
+              <td>
+                <div class="action-row">
+                  <button class="btn btn-lo btn-xs">&#9654; Run Now</button>
+                  <button class="btn btn-gr btn-xs">&#9998;</button>
+                  <button class="btn btn-red btn-xs">&#128465;</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="repo-url">corp/legacy-php-crm</div>
+                <div style="font-size:10px;color:var(--mu);margin-top:2px">all branches · depth 100</div>
+              </td>
+              <td><span class="repo-token">ghp_••••••••mZ9Q</span></td>
+              <td><span class="schedule-chip">&#128336; Every 6h</span></td>
+              <td>
+                <div class="next-run">
+                  <span class="nr-time">2026-06-13 14:00</span>
+                  <span class="nr-rel">3 hours ago</span>
+                </div>
+              </td>
+              <td>
+                <div class="next-run">
+                  <span class="nr-time">2026-06-13 20:00</span>
+                  <span class="nr-rel">in 3 hours</span>
+                </div>
+              </td>
+              <td><span class="status-dot"><span class="dot dot-cr live"></span> Scanning...</span></td>
+              <td><span class="badge badge-cr">8 CRITICAL</span></td>
+              <td>
+                <div class="action-row">
+                  <button class="btn btn-hi btn-xs">&#9646;&#9646; Pause</button>
+                  <button class="btn btn-gr btn-xs">&#9998;</button>
+                  <button class="btn btn-red btn-xs">&#128465;</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="repo-url">corp/infra-scripts</div>
+                <div style="font-size:10px;color:var(--mu);margin-top:2px">main · depth full history</div>
+              </td>
+              <td><span class="repo-token">ghp_••••••••pL1T</span></td>
+              <td><span class="schedule-chip">&#128336; Weekly Mon</span></td>
+              <td>
+                <div class="next-run">
+                  <span class="nr-time">2026-06-08 02:00</span>
+                  <span class="nr-rel">5 days ago</span>
+                </div>
+              </td>
+              <td>
+                <div class="next-run">
+                  <span class="nr-time">2026-06-15 02:00</span>
+                  <span class="nr-rel">in 2 days</span>
+                </div>
+              </td>
+              <td><span class="status-dot"><span class="dot dot-cr"></span> 3 Critical</span></td>
+              <td><span class="badge badge-cr">3 CRITICAL</span></td>
+              <td>
+                <div class="action-row">
+                  <button class="btn btn-lo btn-xs">&#9654; Run Now</button>
+                  <button class="btn btn-gr btn-xs">&#9998;</button>
+                  <button class="btn btn-red btn-xs">&#128465;</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="repo-url">corp/ml-pipeline</div>
+                <div style="font-size:10px;color:var(--mu);margin-top:2px">main · depth 50</div>
+              </td>
+              <td><span class="repo-token">No token — public</span></td>
+              <td><span class="schedule-chip" style="color:var(--mu)">&#9208; Manual only</span></td>
+              <td>
+                <div class="next-run">
+                  <span class="nr-time">2026-06-01 10:30</span>
+                  <span class="nr-rel">12 days ago</span>
+                </div>
+              </td>
+              <td>
+                <div class="next-run">
+                  <span class="nr-time">—</span>
+                  <span class="nr-rel">not scheduled</span>
+                </div>
+              </td>
+              <td><span class="status-dot"><span class="dot dot-lo"></span> Clean</span></td>
+              <td><span class="badge badge-lo">0</span></td>
+              <td>
+                <div class="action-row">
+                  <button class="btn btn-lo btn-xs">&#9654; Run Now</button>
+                  <button class="btn btn-gr btn-xs">&#9998;</button>
+                  <button class="btn btn-red btn-xs">&#128465;</button>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- GLOBAL SCHEDULE DEFAULTS -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>Global Schedule Defaults</h2><p>Applied to new repos unless overridden</p></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Default Scan Schedule</label>
+            <select>
+              <option>Every Hour</option>
+              <option selected>Daily at 2 AM</option>
+              <option>Weekly</option>
+              <option>Manual Only</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Scan Timeout <span class="label-hint">per repo</span></label>
+            <select>
+              <option>5 minutes</option>
+              <option selected>15 minutes</option>
+              <option>30 minutes</option>
+              <option>60 minutes</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Max Concurrent Scans</label>
+            <select>
+              <option>1 (sequential)</option>
+              <option selected>3</option>
+              <option>5</option>
+              <option>10</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Retry on Failure</label>
+            <select>
+              <option>No retry</option>
+              <option selected>Retry once after 5 min</option>
+              <option>Retry 3x with backoff</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pane-repos -->
+
+
+    <!-- ══════════════════════════════════════════════════════
+         TAB 2 — SCAN SETTINGS
+    ═══════════════════════════════════════════════════════ -->
+    <div id="pane-scan" class="pane">
+
+      <!-- SCAN ENGINES -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>Scan Engines</h2></div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Gitleaks <span class="badge badge-ac" style="font-size:9px;margin-left:6px">Recommended</span></span>
+            <span class="toggle-desc">Industry-standard secret detection with 150+ built-in rules</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Entropy Analyzer</span>
+            <span class="toggle-desc">Shannon entropy to detect high-randomness strings (API keys, tokens)</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Keyword Scanner</span>
+            <span class="toggle-desc">Pattern match on variable names: password=, api_key=, secret=, etc.</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Custom Regex Patterns</span>
+            <span class="toggle-desc">User-defined regex rules (configure below)</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Base64 Decoder</span>
+            <span class="toggle-desc">Decode base64-encoded strings and scan the decoded content</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Fuzzy Matcher</span>
+            <span class="toggle-desc">Catch obfuscated secrets: p@ssw0rd, s3cr3t, p4ssw_rd</span>
+          </div>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Contextual Confidence Scoring</span>
+            <span class="toggle-desc">Reduce false positives using surrounding code context</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <!-- THRESHOLDS -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>Detection Thresholds</h2></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Minimum Entropy Score <span class="label-hint">0 – 8</span></label>
+            <input type="range" min="0" max="8" step="0.1" value="3.5">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mu);font-family:var(--mono);margin-top:3px"><span>0 (all)</span><span style="color:var(--ac2)">3.5 (current)</span><span>8 (strict)</span></div>
+          </div>
+          <div class="form-row">
+            <label>Minimum Confidence</label>
+            <select>
+              <option>LOW — report everything</option>
+              <option selected>MEDIUM — some filtering</option>
+              <option>HIGH — strict</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Minimum Risk Level to Report</label>
+            <div class="risk-bar"><div class="risk-seg risk-lo"></div><div class="risk-seg risk-me"></div><div class="risk-seg risk-hi"></div><div class="risk-seg risk-cr"></div></div>
+            <select>
+              <option>LOW (all findings)</option>
+              <option selected>MEDIUM and above</option>
+              <option>HIGH and above</option>
+              <option>CRITICAL only</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>False Positive Suppression</label>
+            <select>
+              <option>Disabled</option>
+              <option selected>Heuristic (skip test files)</option>
+              <option>Aggressive</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- GIT HISTORY -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>Git History &amp; Scope</h2></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Clone Depth <span class="label-hint">commits</span></label>
+            <select>
+              <option>25</option>
+              <option selected>50 (default)</option>
+              <option>100</option>
+              <option>200</option>
+              <option>Full history (slow)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Branches</label>
+            <select>
+              <option selected>Default branch only</option>
+              <option>All branches</option>
+              <option>Custom list</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Scan Commits Since</label>
+            <input type="date" value="2024-01-01">
+          </div>
+          <div class="form-row">
+            <label>Include Git History Scan</label>
+            <select>
+              <option selected>Yes — scan commit history</option>
+              <option>No — working tree only</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggle-row" style="margin-top:10px">
+          <div class="toggle-info">
+            <span class="toggle-label">Scan Deleted Files in History</span>
+            <span class="toggle-desc">Detect secrets in files that were once committed but later removed</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Scan Only Changed Files (Diff Mode)</span>
+            <span class="toggle-desc">On subsequent scans, only inspect files changed since last scan</span>
+          </div>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <!-- CUSTOM REGEX -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>Custom Regex Rules</h2><button class="btn btn-gr btn-sm" style="margin-left:auto">+ Add Rule</button></div>
+        <div style="background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden">
+          <table class="repo-table">
+            <thead><tr><th>Rule ID</th><th>Pattern</th><th>Description</th><th>Severity</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--ac2)">corp-internal-key</span></td>
+                <td><span style="font-family:var(--mono);font-size:10px;color:var(--hi)">CORP-[A-Z0-9]{32}</span></td>
+                <td style="font-size:11px;color:var(--mu)">Internal API Key format</td>
+                <td><span class="badge badge-cr">CRITICAL</span></td>
+                <td><button class="btn btn-red btn-xs">&#128465;</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--ac2)">db-conn-string</span></td>
+                <td><span style="font-family:var(--mono);font-size:10px;color:var(--hi)">postgresql://[^"'\s]+</span></td>
+                <td style="font-size:11px;color:var(--mu)">PostgreSQL connection strings</td>
+                <td><span class="badge badge-cr">CRITICAL</span></td>
+                <td><button class="btn btn-red btn-xs">&#128465;</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--ac2)">jwt-token</span></td>
+                <td><span style="font-family:var(--mono);font-size:10px;color:var(--hi)">eyJ[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+</span></td>
+                <td style="font-size:11px;color:var(--mu)">Raw JWT tokens in source</td>
+                <td><span class="badge badge-hi">HIGH</span></td>
+                <td><button class="btn btn-red btn-xs">&#128465;</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /pane-scan -->
+
+
+    <!-- ══════════════════════════════════════════════════════
+         TAB 3 — EXCLUSIONS
+    ═══════════════════════════════════════════════════════ -->
+    <div id="pane-exclusions" class="pane">
+
+      <div class="warn-box">
+        &#9888; Exclusions apply globally to all repositories. Use repo-level overrides in the Repositories tab for repo-specific exclusions.
+      </div>
+
+      <!-- FILE EXTENSIONS -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>Excluded File Extensions</h2><p>Files with these extensions are skipped entirely</p></div>
+        <div class="tag-input-wrap">
+          <span class="tag"><span class="tag-ext">.lock</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-ext">.png</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-ext">.jpg</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-ext">.svg</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-ext">.pdf</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-ext">.woff2</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-ext">.min.js</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-ext">.map</span><button class="rm">&#215;</button></span>
+          <input class="tag-input" placeholder="Type extension + Enter...">
+        </div>
+        <div style="margin-top:10px">
+          <div class="section-title">Quick Add Presets</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn btn-gr btn-xs">+ Binary files</button>
+            <button class="btn btn-gr btn-xs">+ Media files</button>
+            <button class="btn btn-gr btn-xs">+ Build artifacts</button>
+            <button class="btn btn-gr btn-xs">+ Font files</button>
+            <button class="btn btn-gr btn-xs">+ Data files (.csv .parquet)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILE PATHS / GLOBS -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>Excluded Paths &amp; Patterns</h2><p>Glob patterns — supports ** wildcards</p></div>
+        <div class="tag-input-wrap">
+          <span class="tag"><span class="tag-path">**/test/**</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-path">**/tests/**</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-path">**/__tests__/**</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-path">**/fixtures/**</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-path">**/mocks/**</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-path">**/vendor/**</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-path">**/node_modules/**</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-path">**/.git/**</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-path">**/dist/**</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-path">**/build/**</span><button class="rm">&#215;</button></span>
+          <input class="tag-input" placeholder="e.g. **/docs/** + Enter">
+        </div>
+        <div style="margin-top:10px">
+          <div class="toggle-row" style="padding:8px 0">
+            <div class="toggle-info">
+              <span class="toggle-label" style="font-size:12px">Skip files in .gitignore</span>
+              <span class="toggle-desc">Automatically exclude all files listed in .gitignore</span>
+            </div>
+            <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row" style="padding:8px 0">
+            <div class="toggle-info">
+              <span class="toggle-label" style="font-size:12px">Skip comments in code</span>
+              <span class="toggle-desc">Do not flag secrets found inside code comments</span>
+            </div>
+            <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row" style="padding:8px 0;border-bottom:none">
+            <div class="toggle-info">
+              <span class="toggle-label" style="font-size:12px">Skip example / sample files</span>
+              <span class="toggle-desc">Auto-detect and skip *.example, *.sample, *.template files</span>
+            </div>
+            <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- RULE EXCLUSIONS -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>Excluded Gitleaks Rules</h2><p>Disable specific rule IDs globally</p></div>
+        <div class="tag-input-wrap">
+          <span class="tag"><span class="tag-rule">generic-api-key</span><button class="rm">&#215;</button></span>
+          <span class="tag"><span class="tag-rule">hashicorp-tf-password</span><button class="rm">&#215;</button></span>
+          <input class="tag-input" placeholder="Rule ID + Enter...">
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--mu);font-family:var(--mono)">
+          Find rule IDs at: gitleaks.io/rules
+        </div>
+      </div>
+
+      <!-- ALLOW LIST (KNOWN FALSE POSITIVES) -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>Allowlist — Known False Positives</h2><p>Suppress findings by fingerprint or match pattern</p></div>
+        <div class="form-grid">
+          <div class="form-row full">
+            <label>Suppressed Fingerprints <span class="label-hint">from existing findings</span></label>
+            <div class="tag-input-wrap">
+              <span class="tag"><span class="tag-rule">abc123def456...</span><button class="rm">&#215;</button></span>
+              <span class="tag"><span class="tag-rule">789xyz000...</span><button class="rm">&#215;</button></span>
+              <input class="tag-input" placeholder="Paste fingerprint + Enter">
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Suppressed Secret Patterns <span class="label-hint">regex</span></label>
+            <div class="tag-input-wrap">
+              <span class="tag"><span class="tag-secret">EXAMPLE_.*</span><button class="rm">&#215;</button></span>
+              <span class="tag"><span class="tag-secret">YOUR_.*_HERE</span><button class="rm">&#215;</button></span>
+              <input class="tag-input" placeholder="Pattern + Enter">
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Suppressed Commit Hashes</label>
+            <div class="tag-input-wrap">
+              <span class="tag"><span class="tag-rule">a1b2c3d</span><button class="rm">&#215;</button></span>
+              <input class="tag-input" placeholder="Commit SHA + Enter">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILE SIZE -->
+      <div class="panel">
+        <div class="panel-hdr"><h2>File Size &amp; Line Limits</h2></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Max File Size to Scan</label>
+            <select>
+              <option>256 KB</option>
+              <option selected>1 MB</option>
+              <option>5 MB</option>
+              <option>No limit</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Max Line Length to Scan</label>
+            <select>
+              <option>500 chars</option>
+              <option selected>2000 chars</option>
+              <option>5000 chars</option>
+              <option>No limit</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pane-exclusions -->
+
+
+    <!-- ══════════════════════════════════════════════════════
+         TAB: SERVICENOW
+    ═══════════════════════════════════════════════════════ -->
+    <div id="pane-servicenow" class="pane">
+      <div class="panel">
+        <div class="panel-hdr"><h2>ServiceNow Connection</h2><span class="badge badge-lo" style="margin-left:8px">Connected</span></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Instance URL</label>
+            <input type="text" value="https://corp.service-now.com">
+          </div>
+          <div class="form-row">
+            <label>Username</label>
+            <input type="text" value="svc_secretscan">
+          </div>
+          <div class="form-row">
+            <label>Password</label>
+            <div class="tok-wrap"><input type="password" value="••••••••••••"><button class="tok-eye">&#128065;</button></div>
+          </div>
+          <div class="form-row">
+            <label>Authentication Method</label>
+            <select><option selected>Basic Auth</option><option>OAuth 2.0</option><option>API Key</option></select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-lo btn-sm" onclick="showSaveToast()">&#10003; Test Connection</button>
+          <button class="btn btn-ac btn-sm" onclick="showSaveToast()">&#128190; Save Credentials</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Auto-Create Incidents</h2></div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Auto-create incident on CRITICAL finding</span>
+            <span class="toggle-desc">Immediately open a P1 incident when a CRITICAL secret is detected</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Auto-create incident on HIGH finding</span>
+            <span class="toggle-desc">Open a P2 incident for HIGH risk findings</span>
+          </div>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Auto-resolve incident when finding resolved</span>
+            <span class="toggle-desc">Close the SN incident automatically when secret is marked resolved</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="form-grid" style="margin-top:12px">
+          <div class="form-row">
+            <label>Minimum Risk Level to Create Incident</label>
+            <select><option>LOW</option><option>MEDIUM</option><option selected>HIGH</option><option>CRITICAL only</option></select>
+          </div>
+          <div class="form-row">
+            <label>Default Priority</label>
+            <select><option>P1 - Critical</option><option selected>P2 - High</option><option>P3 - Moderate</option></select>
+          </div>
+          <div class="form-row">
+            <label>Assignment Group</label>
+            <input type="text" value="Security Operations">
+          </div>
+          <div class="form-row">
+            <label>Category</label>
+            <input type="text" value="Security">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Field Mapping</h2><p>Map finding fields to ServiceNow incident fields</p></div>
+        <div style="background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden">
+          <table style="width:100%;border-collapse:collapse;font-size:11px">
+            <thead><tr>
+              <th style="padding:9px 12px;background:var(--sf3);font-family:var(--mono);font-size:9px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--bd2)">Finding Field</th>
+              <th style="padding:9px 12px;background:var(--sf3);font-family:var(--mono);font-size:9px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--bd2)">SN Incident Field</th>
+              <th style="padding:9px 12px;background:var(--sf3);font-family:var(--mono);font-size:9px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--bd2)">Transform</th>
+            </tr></thead>
+            <tbody>
+              <tr><td style="padding:8px 12px;font-family:var(--mono);font-size:11px;border-bottom:1px solid var(--bd)">secret_type + repo</td><td style="padding:8px 12px;font-family:var(--mono);font-size:11px;border-bottom:1px solid var(--bd)">short_description</td><td style="padding:8px 12px;font-size:11px;color:var(--mu);border-bottom:1px solid var(--bd)">Concatenate</td></tr>
+              <tr><td style="padding:8px 12px;font-family:var(--mono);font-size:11px;border-bottom:1px solid var(--bd)">risk_score</td><td style="padding:8px 12px;font-family:var(--mono);font-size:11px;border-bottom:1px solid var(--bd)">priority</td><td style="padding:8px 12px;font-size:11px;color:var(--mu);border-bottom:1px solid var(--bd)">Map: ≥80→P1, ≥60→P2</td></tr>
+              <tr><td style="padding:8px 12px;font-family:var(--mono);font-size:11px;border-bottom:1px solid var(--bd)">ai_justification</td><td style="padding:8px 12px;font-family:var(--mono);font-size:11px;border-bottom:1px solid var(--bd)">description</td><td style="padding:8px 12px;font-size:11px;color:var(--mu);border-bottom:1px solid var(--bd)">Direct</td></tr>
+              <tr><td style="padding:8px 12px;font-family:var(--mono);font-size:11px">repo + file + line</td><td style="padding:8px 12px;font-family:var(--mono);font-size:11px">work_notes</td><td style="padding:8px 12px;font-size:11px;color:var(--mu)">Template</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /pane-servicenow -->
+
+    <!-- ══════════════════════════════════════════════════════
+         TAB: RISK RULES
+    ═══════════════════════════════════════════════════════ -->
+    <div id="pane-riskrules" class="pane">
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Scoring Weights</h2><p>How rule_score, ai_score combine into risk_score</p></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Rule Score Weight <span class="label-hint">%</span></label>
+            <input type="range" min="0" max="100" value="60">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mu);font-family:var(--mono);margin-top:3px"><span>0%</span><span style="color:var(--ac2)">60% (current)</span><span>100%</span></div>
+          </div>
+          <div class="form-row">
+            <label>AI Score Weight <span class="label-hint">%</span></label>
+            <input type="range" min="0" max="100" value="40">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mu);font-family:var(--mono);margin-top:3px"><span>0%</span><span style="color:var(--ac2)">40% (current)</span><span>100%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Risk Level Thresholds</h2><p>Score ranges that map to CRITICAL / HIGH / MEDIUM / LOW</p></div>
+        <div class="form-grid-3">
+          <div class="form-row">
+            <label>CRITICAL threshold <span class="label-hint">risk_score ≥</span></label>
+            <input type="number" value="80" min="0" max="100" style="font-family:var(--mono)">
+          </div>
+          <div class="form-row">
+            <label>HIGH threshold <span class="label-hint">risk_score ≥</span></label>
+            <input type="number" value="60" min="0" max="100" style="font-family:var(--mono)">
+          </div>
+          <div class="form-row">
+            <label>MEDIUM threshold <span class="label-hint">risk_score ≥</span></label>
+            <input type="number" value="40" min="0" max="100" style="font-family:var(--mono)">
+          </div>
+        </div>
+        <div style="display:flex;gap:0;border-radius:var(--r);overflow:hidden;height:8px;margin-top:12px">
+          <div style="flex:2;background:var(--lo)"></div>
+          <div style="flex:2;background:var(--me)"></div>
+          <div style="flex:2;background:var(--hi)"></div>
+          <div style="flex:2;background:var(--cr)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono);color:var(--mu);margin-top:4px">
+          <span>0 — LOW</span><span>40 — MEDIUM</span><span>60 — HIGH</span><span>80 — CRITICAL</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Privilege Scoring</h2><p>Bonus added to rule_score based on secret privilege level</p></div>
+        <div class="form-grid">
+          <div class="form-row"><label>Admin privilege bonus</label><input type="number" value="20" style="font-family:var(--mono)"></div>
+          <div class="form-row"><label>High privilege bonus</label><input type="number" value="12" style="font-family:var(--mono)"></div>
+          <div class="form-row"><label>Medium privilege bonus</label><input type="number" value="6" style="font-family:var(--mono)"></div>
+          <div class="form-row"><label>Low privilege bonus</label><input type="number" value="0" style="font-family:var(--mono)"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Exposure Multiplier</h2><p>Multiply risk_score based on days the secret has been exposed</p></div>
+        <div class="form-grid">
+          <div class="form-row"><label>0–7 days</label><input type="number" value="1.0" step="0.1" style="font-family:var(--mono)"></div>
+          <div class="form-row"><label>8–30 days</label><input type="number" value="1.2" step="0.1" style="font-family:var(--mono)"></div>
+          <div class="form-row"><label>31–90 days</label><input type="number" value="1.5" step="0.1" style="font-family:var(--mono)"></div>
+          <div class="form-row"><label>90+ days</label><input type="number" value="2.0" step="0.1" style="font-family:var(--mono)"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Visibility Multiplier</h2></div>
+        <div class="form-grid">
+          <div class="form-row"><label>Public repository</label><input type="number" value="1.4" step="0.1" style="font-family:var(--mono)"></div>
+          <div class="form-row"><label>Private repository</label><input type="number" value="1.0" step="0.1" style="font-family:var(--mono)"></div>
+          <div class="form-row"><label>Unknown visibility</label><input type="number" value="1.1" step="0.1" style="font-family:var(--mono)"></div>
+        </div>
+      </div>
+
+    </div><!-- /pane-riskrules -->
+
+    <!-- ══════════════════════════════════════════════════════
+         TAB: FINDINGS CREATION
+    ═══════════════════════════════════════════════════════ -->
+    <div id="pane-findingscreation" class="pane">
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>What Triggers a Finding</h2></div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-label">Gitleaks rule match</span><span class="toggle-desc">Create a finding for every gitleaks rule hit</span></div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-label">Entropy threshold exceeded</span><span class="toggle-desc">Create a finding when entropy exceeds the configured minimum</span></div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-label">Keyword match only (no entropy check)</span><span class="toggle-desc">Create findings for keyword hits even if entropy is low</span></div>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-label">Custom regex match</span><span class="toggle-desc">Create a finding for every custom regex pattern match</span></div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-label">Multi-detector confirmation required</span><span class="toggle-desc">Only create a finding if 2+ detectors agree (reduces false positives)</span></div>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Deduplication</h2></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Deduplicate by</label>
+            <select>
+              <option selected>Fingerprint (gitleaks hash)</option>
+              <option>Fingerprint + File path</option>
+              <option>Secret value hash</option>
+              <option>None</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>On duplicate found</label>
+            <select>
+              <option selected>Skip — keep existing finding</option>
+              <option>Update timestamps only</option>
+              <option>Create new finding</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggle-row" style="margin-top:10px">
+          <div class="toggle-info"><span class="toggle-label">Cross-repo deduplication</span><span class="toggle-desc">Suppress findings with identical fingerprints found in other repos</span></div>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Auto-Status Assignment</h2><p>Initial status assigned when a new finding is created</p></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Default status for new findings</label>
+            <select><option selected>Open</option><option>Pending Review</option><option>In Progress</option></select>
+          </div>
+          <div class="form-row">
+            <label>Auto-close if not seen in next scan</label>
+            <select><option>Never</option><option selected>Mark as Resolved</option><option>Delete finding</option></select>
+          </div>
+          <div class="form-row">
+            <label>Auto-assign to</label>
+            <input type="text" placeholder="security@corp.com or team name">
+          </div>
+          <div class="form-row">
+            <label>Minimum confidence to create finding</label>
+            <select><option>LOW (all)</option><option selected>MEDIUM</option><option>HIGH only</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Required Fields</h2><p>Fields that must be populated — findings missing required fields are queued</p></div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-label">Secret type</span><span class="toggle-desc">Require secret_type to be classified before saving</span></div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-label">AI justification</span><span class="toggle-desc">Require AI scoring to complete before finding is visible</span></div>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-label">Repo visibility resolved</span><span class="toggle-desc">Require public/private to be determined via GitHub API</span></div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-label">Fingerprint</span><span class="toggle-desc">Only save findings that have a unique gitleaks fingerprint</span></div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+      </div>
+
+    </div><!-- /pane-findingscreation -->
+
+    <!-- ══════════════════════════════════════════════════════
+         TAB 4 — NOTIFICATIONS
+    ═══════════════════════════════════════════════════════ -->
+    <div id="pane-notifications" class="pane">
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Notification Triggers</h2></div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">CRITICAL finding detected</span>
+            <span class="toggle-desc">Notify immediately on any CRITICAL risk-level finding</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">HIGH finding detected</span>
+            <span class="toggle-desc">Notify on HIGH risk-level findings</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Scan failed</span>
+            <span class="toggle-desc">Notify when a scheduled scan fails or times out</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">New repo added to org (auto-discover)</span>
+            <span class="toggle-desc">Alert when a new GitHub org repo is detected</span>
+          </div>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Weekly summary digest</span>
+            <span class="toggle-desc">Send a weekly roll-up of all findings and trends</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Channels</h2><button class="btn btn-gr btn-sm" style="margin-left:auto">+ Add Channel</button></div>
+
+        <div class="channel-card">
+          <div class="channel-icon" style="background:var(--pus)">&#128172;</div>
+          <div class="channel-info">
+            <div class="channel-name">Slack</div>
+            <div class="channel-meta">#security-alerts · webhook configured</div>
+          </div>
+          <span class="badge badge-lo">Active</span>
+          <button class="btn btn-gr btn-sm">Configure</button>
+        </div>
+
+        <div class="channel-card">
+          <div class="channel-icon" style="background:var(--bls)">&#128231;</div>
+          <div class="channel-info">
+            <div class="channel-name">Email</div>
+            <div class="channel-meta">security@corp.com, ciso@corp.com</div>
+          </div>
+          <span class="badge badge-lo">Active</span>
+          <button class="btn btn-gr btn-sm">Configure</button>
+        </div>
+
+        <div class="channel-card">
+          <div class="channel-icon" style="background:var(--his)">&#128276;</div>
+          <div class="channel-info">
+            <div class="channel-name">PagerDuty</div>
+            <div class="channel-meta">CRITICAL findings only — integration key not set</div>
+          </div>
+          <span class="badge badge-ye">Not Configured</span>
+          <button class="btn btn-ac btn-sm">Setup</button>
+        </div>
+
+        <div class="channel-card">
+          <div class="channel-icon" style="background:var(--mes)">&#128101;</div>
+          <div class="channel-info">
+            <div class="channel-name">Microsoft Teams</div>
+            <div class="channel-meta">Not configured</div>
+          </div>
+          <span class="badge badge-ye">Not Configured</span>
+          <button class="btn btn-ac btn-sm">Setup</button>
+        </div>
+      </div>
+
+    </div><!-- /pane-notifications -->
+
+
+    <!-- ══════════════════════════════════════════════════════
+         TAB 5 — STORAGE & RETENTION
+    ═══════════════════════════════════════════════════════ -->
+    <div id="pane-storage" class="pane">
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Storage Backend</h2></div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Supabase <span class="badge badge-ac" style="font-size:9px;margin-left:6px">Recommended</span></span>
+            <span class="toggle-desc">Cloud PostgreSQL — persistent, queryable, team-accessible</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div style="background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:14px;margin:10px 0">
+          <div class="form-grid">
+            <div class="form-row">
+              <label>Supabase Project URL</label>
+              <input type="text" value="https://xxxx.supabase.co" style="font-family:var(--mono)">
+            </div>
+            <div class="form-row">
+              <label>Anon / Service Key</label>
+              <div class="tok-wrap">
+                <input type="password" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+                <button class="tok-eye">&#128065;</button>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn btn-lo btn-sm">&#10003; Test Connection</button>
+            <button class="btn btn-gr btn-sm">&#128203; View Dashboard</button>
+          </div>
+          <div style="margin-top:12px">
+            <div class="section-title">Storage Usage</div>
+            <div class="storage-bar"><div class="storage-fill" style="width:18%"></div></div>
+            <div class="storage-labels"><span>89 MB used</span><span>500 MB free tier limit</span></div>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Local JSON Files</span>
+            <span class="toggle-desc">Also write scan-results.json, findings.json locally (for offline use)</span>
+          </div>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-label">Export to S3 / GCS</span>
+            <span class="toggle-desc">Archive findings to object storage (enterprise)</span>
+          </div>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr"><h2>Retention &amp; Deduplication</h2></div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Finding Retention Period</label>
+            <select>
+              <option>30 days</option>
+              <option>90 days</option>
+              <option selected>1 year</option>
+              <option>Forever</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Deduplicate by</label>
+            <select>
+              <option selected>Fingerprint (exact match)</option>
+              <option>Fingerprint + File</option>
+              <option>Secret value hash</option>
+              <option>No deduplication</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Auto-archive Resolved Findings</label>
+            <select>
+              <option>Never</option>
+              <option selected>After 30 days</option>
+              <option>After 90 days</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Scan History Retention</label>
+            <select>
+              <option>Last 10 scans</option>
+              <option selected>Last 50 scans</option>
+              <option>All scans</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pane-storage -->
+
+
+    <!-- ══════════════════════════════════════════════════════
+         TAB 6 — AUDIT LOG
+    ═══════════════════════════════════════════════════════ -->
+    <div id="pane-audit" class="pane">
+      <div class="panel">
+        <div class="panel-hdr"><h2>Audit Log</h2><p>Last 30 days of configuration changes</p></div>
+        <div class="audit-item"><span class="audit-ts">2026-06-13 16:42</span><span class="audit-msg">Scan started for <strong>corp/legacy-php-crm</strong> (scheduled)</span><span class="audit-who">system</span></div>
+        <div class="audit-item"><span class="audit-ts">2026-06-13 14:01</span><span class="audit-msg">Added exclusion path <strong>**/vendor/**</strong></span><span class="audit-who">ravi@corp.com</span></div>
+        <div class="audit-item"><span class="audit-ts">2026-06-13 09:15</span><span class="audit-msg">Schedule changed for <strong>knowledge-ai</strong>: Every 6h → Daily 2 AM</span><span class="audit-who">ravi@corp.com</span></div>
+        <div class="audit-item"><span class="audit-ts">2026-06-12 22:00</span><span class="audit-msg">Scan started for <strong>corp/infra-scripts</strong> (scheduled)</span><span class="audit-who">system</span></div>
+        <div class="audit-item"><span class="audit-ts">2026-06-12 18:30</span><span class="audit-msg">ServiceNow incident created: <strong>INC0041928</strong> for finding #7</span><span class="audit-who">system</span></div>
+        <div class="audit-item"><span class="audit-ts">2026-06-12 11:00</span><span class="audit-msg">New repository added: <strong>corp/ml-pipeline</strong></span><span class="audit-who">ravi@corp.com</span></div>
+        <div class="audit-item"><span class="audit-ts">2026-06-11 10:45</span><span class="audit-msg">Config exported to JSON</span><span class="audit-who">ravi@corp.com</span></div>
+        <div class="audit-item"><span class="audit-ts">2026-06-10 08:00</span><span class="audit-msg">Entropy threshold changed: 3.0 → 3.5</span><span class="audit-who">admin@corp.com</span></div>
+      </div>
+    </div><!-- /pane-audit -->
+
+  </div><!-- /content -->
+</main>
+
+<!-- ═══════════════════════════════════════════ TOAST -->
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:var(--lo);color:#052e16;font-size:12px;font-weight:600;padding:10px 18px;border-radius:var(--r);display:none;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,.3)">
+  &#10003; Configuration saved successfully
+</div>
+
+<script>
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('act'));
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('act'));
+  el.classList.add('act');
+  document.getElementById('pane-' + name).classList.add('act');
+}
+
+function toggleAddForm() {
+  const f = document.getElementById('addRepoForm');
+  f.classList.toggle('hidden');
+}
+
+function updateCron() {
+  const val = document.getElementById('schedSel').value;
+  const map = {
+    '@hourly': 'Runs every hour',
+    '0 */6 * * *': 'Runs every 6 hours',
+    '0 2 * * *': 'Runs at 02:00 AM, every day',
+    '0 2 * * 1': 'Runs at 02:00 AM, every Monday',
+    '0 2 1 * *': 'Runs at 02:00 AM, on the 1st of every month',
+    'custom': 'Enter a custom cron expression above',
+    'manual': 'No scheduled run — manual trigger only',
+  };
+  const inp = document.getElementById('cronInput');
+  const pre = document.getElementById('cronPreview');
+  if (val !== 'custom') inp.value = val === 'manual' ? '' : val;
+  pre.textContent = '🕐 ' + (map[val] || '');
+}
+
+function showSaveToast() {
+  const t = document.getElementById('toast');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+</script>
+</body>
+</html>

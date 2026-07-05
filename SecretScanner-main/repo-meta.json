@@ -1,0 +1,106 @@
+{
+  "repos": {
+    "r-demo": {
+      "name": "r-demo",
+      "org": "Varshinikvss",
+      "url": "https://github.com/Varshinikvss/r-demo",
+      "visibility": "Private",
+      "scannedAt": "2026-06-17T16:10:57.919Z",
+      "durationMs": 370,
+      "scannedFiles": 2,
+      "defaultBranch": "main",
+      "depth": 50,
+      "schedule": "Manual",
+      "scanHistory": [
+        {
+          "date": "2026-06-17T16:10:57.919Z",
+          "durationMs": 370,
+          "findings": 2,
+          "status": "HIGH",
+          "files": 2
+        }
+      ]
+    },
+    "payment-api": {
+      "url": "https://github.com/SecretScanningLab/payment-api",
+      "org": "SecretScanningLab",
+      "visibility": "Public",
+      "scannedAt": "2026-06-20T05:56:36.439Z",
+      "scannedFiles": 8,
+      "findings": 9,
+      "engines": [
+        "gitleaks",
+        "entropy",
+        "keyword",
+        "regex",
+        "base64",
+        "ctx"
+      ],
+      "durationMs": 118,
+      "schedule": "Manual",
+      "scanHistory": [
+        {
+          "date": "2026-06-20T05:56:36.439Z",
+          "durationMs": 118,
+          "findings": 18,
+          "status": "CRITICAL",
+          "files": 8
+        }
+      ],
+      "name": "payment-api",
+      "defaultBranch": "main",
+      "depth": 50
+    },
+    "legacy-php-crm": {
+      "url": "https://github.com/SecretScanningLab/legacy-php-crm",
+      "org": "SecretScanningLab",
+      "visibility": "Public",
+      "scannedAt": "2026-06-20T04:51:29.903Z",
+      "scannedFiles": 8,
+      "findings": 6,
+      "engines": [
+        "gitleaks",
+        "entropy",
+        "keyword",
+        "regex",
+        "base64",
+        "ctx"
+      ],
+      "durationMs": 117,
+      "schedule": "Manual",
+      "scanHistory": [
+        {
+          "date": "2026-06-20T04:51:29.903Z",
+          "durationMs": 117,
+          "findings": 10,
+          "status": "CRITICAL",
+          "files": 8
+        }
+      ],
+      "name": "legacy-php-crm",
+      "defaultBranch": "main",
+      "depth": 50
+    },
+    "cloud-backend": {
+      "name": "cloud-backend",
+      "org": "SecretScanningLab",
+      "url": "https://github.com/SecretScanningLab/cloud-backend",
+      "visibility": "Public",
+      "scannedAt": "2026-06-20T06:19:08.696Z",
+      "durationMs": 100,
+      "scannedFiles": 6,
+      "defaultBranch": "main",
+      "depth": 50,
+      "schedule": "Manual",
+      "scanHistory": [
+        {
+          "date": "2026-06-20T06:19:08.696Z",
+          "durationMs": 100,
+          "findings": 12,
+          "status": "CRITICAL",
+          "files": 6
+        }
+      ]
+    }
+  }
+}

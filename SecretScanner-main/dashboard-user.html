@@ -1,0 +1,2693 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://localhost:3000/ -->
+<html lang="en" data-theme="dark"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SecretSentinel — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080c;--sf:#0f1117;--sf2:#161b24;--sf3:#1c2333;
+  --bd:rgba(255,255,255,0.06);--bd2:rgba(255,255,255,0.12);
+  --tx:#e2e8f0;--mu:#64748b;--ft:#1e2535;
+  --ac:#6366f1;--ac2:#818cf8;--acd:rgba(99,102,241,0.1);
+  --cr:#ef4444;--crs:rgba(239,68,68,0.1);
+  --hi:#f97316;--his:rgba(249,115,22,0.1);
+  --me:#06b6d4;--mes:rgba(6,182,212,0.1);
+  --lo:#22c55e;--los:rgba(34,197,94,0.1);
+  --bl:#3b82f6;--bls:rgba(59,130,246,0.1);
+  --pu:#8b5cf6;--pus:rgba(139,92,246,0.1);
+  --ye:#eab308;--yes:rgba(234,179,8,0.1);
+  --mono:'JetBrains Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  --sb:240px;--r:6px;--rl:10px;--rxl:14px;
+}
+[data-theme=light]{
+  --bg:#f0f2f7;--sf:#fff;--sf2:#f8fafc;--sf3:#f1f5f9;
+  --bd:rgba(0,0,0,0.07);--bd2:rgba(0,0,0,0.13);--tx:#0f172a;--mu:#64748b;--ft:#e2e8f0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:17px;display:flex}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:rgba(128,128,128,.2);border-radius:3px}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sb);background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;height:100vh;overflow:hidden;transition:width .2s}
+.sb.col{width:52px}
+.sb-top{padding:14px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px;min-height:56px;flex-shrink:0}
+.sb-logo{width:26px;height:26px;background:var(--ac);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sb-title{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;opacity:1;transition:opacity .15s}
+.sb.col .sb-title,.sb.col .lbl,.sb.col .rc,.sb.col .sb-sec{opacity:0;pointer-events:none}
+.sb-tog{margin-left:auto;background:none;border:none;color:var(--mu);cursor:pointer;font-size:17px;flex-shrink:0}
+.sb-sec{padding:10px 12px 4px;font-size:12px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;overflow:hidden;flex-shrink:0}
+.si{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);cursor:pointer;transition:all .12s;min-width:0;margin:1px 4px;flex-shrink:0}
+.si:hover{background:var(--ft)}
+.si.act{background:var(--ac);color:#fff}
+.si .ico{font-size:18px;flex-shrink:0;width:22px;text-align:center}
+.si .lbl{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repo-list{padding:0 4px;flex:1;overflow-y:auto;overflow-x:hidden}
+.ri{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:var(--r);cursor:pointer;transition:all .12s;margin:1px 0;min-width:0}
+.ri:hover{background:var(--ft)}
+.ri.act{background:var(--pus);border-left:2px solid var(--pu)}
+.rd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.rn{font-size:13px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc{margin-left:auto;font-size:12px;font-family:var(--mono);color:var(--mu);flex-shrink:0}
+.sb-bot{padding:10px 8px;border-top:1px solid var(--bd);flex-shrink:0}
+.theme-btn{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);color:var(--mu);font-size:14px;padding:6px 10px;cursor:pointer;width:100%;text-align:left;transition:all .15s;white-space:nowrap;overflow:hidden}
+.theme-btn:hover{color:var(--tx)}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;height:100vh}
+.topbar{height:52px;border-bottom:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0}
+.tb-title{font-weight:600;font-size:16px;min-width:80px}
+.tb-tabs{display:flex;gap:2px;margin-left:auto}
+.tbt{font-size:13px;padding:5px 13px;border-radius:var(--r);cursor:pointer;border:none;background:transparent;color:var(--mu);font-family:var(--sans);font-weight:500;transition:all .12s}
+.tbt:hover{color:var(--tx);background:var(--ft)}
+.tbt.act{background:var(--ac);color:#fff}
+.scan-st{font-family:var(--mono);font-size:12px;color:var(--mu);display:flex;align-items:center;gap:5px;margin-left:8px}
+.st-dot{width:6px;height:6px;border-radius:50%;background:var(--ft);transition:background .3s}
+.st-dot.live{background:var(--lo);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+
+.content{flex:1;overflow-y:auto;padding:18px}
+.view{display:none}.view.act{display:block}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans);font-size:14px;font-weight:600;padding:7px 15px;border-radius:var(--r);border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn-ac{background:var(--ac);color:#fff}.btn-ac:hover{background:var(--ac2)}
+.btn-ac:disabled,.btn-bl:disabled,.btn-gr:disabled,.btn-red:disabled{opacity:.4;cursor:not-allowed}
+.btn-gr{background:transparent;border:1px solid var(--bd);color:var(--mu)}.btn-gr:hover{border-color:var(--bd2);color:var(--tx)}
+.btn-bl{background:var(--bls);border:1px solid rgba(59,130,246,.2);color:#93c5fd}.btn-bl:hover{background:rgba(59,130,246,.18)}
+.btn-pu{background:var(--pus);border:1px solid rgba(139,92,246,.2);color:#c4b5fd}.btn-pu:hover{background:rgba(139,92,246,.18)}
+.btn-red{background:var(--crs);border:1px solid rgba(239,68,68,.2);color:#fca5a5}.btn-red:hover{background:rgba(239,68,68,.15)}
+.btn-lo{background:var(--los);border:1px solid rgba(34,197,94,.25);color:#86efac}
+.btn-hi{background:var(--his);border:1px solid rgba(249,115,22,.25);color:#fdba74}
+.btn-sm{padding:5px 11px;font-size:13px}
+.btn-xs{padding:3px 8px;font-size:12px}
+.spin{width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;display:none}
+.btn.ld .spin{display:block}.btn.ld .bico{display:none}
+
+/* ── CARDS & PANELS ── */
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:18px 20px;margin-bottom:18px}
+.panel-hdr{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.panel-hdr h2{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.panel-hdr p{font-size:13px;color:var(--mu);font-family:var(--mono)}
+
+/* SCAN */
+.url-area{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:10px 12px;color:var(--tx);font-family:var(--mono);font-size:13px;line-height:1.8;resize:vertical;min-height:80px;outline:none;transition:border-color .2s;caret-color:var(--ac);margin-bottom:10px}
+.url-area:focus{border-color:var(--ac)}
+.url-area::placeholder{color:var(--mu)}
+.scan-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tok-box{display:flex;align-items:center;gap:6px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:0 10px;flex:1;min-width:140px;max-width:280px;transition:border-color .2s}
+.tok-box:focus-within{border-color:var(--ac)}
+.tok-box input{background:transparent;border:none;outline:none;color:var(--tx);font-family:var(--mono);font-size:13px;padding:7px 0;width:100%}
+.tok-box input::placeholder{color:var(--mu)}
+.tok-eye{background:none;border:none;color:var(--mu);cursor:pointer;font-size:13px}
+.plog-wrap{margin-top:10px;display:none}.plog-wrap.show{display:block}
+.plog{background:#090b10;border:1px solid var(--bd);border-radius:var(--r);padding:10px 12px;height:110px;overflow-y:auto;font-family:var(--mono);font-size:12px;line-height:1.75;color:#9ca3af}
+.plog .lok{color:#4ade80}.plog .lerr{color:#f87171}.plog .lhd{color:var(--ac);font-weight:500}
+.pbar-track{height:2px;background:var(--ft);border-radius:2px;margin-top:6px;overflow:hidden}
+.pbar-fill{height:100%;background:var(--ac);width:0%;transition:width .4s;border-radius:2px}
+
+/* SN CONFIG */
+.sn-config-form{display:flex;flex-direction:column;gap:10px}
+.form-row{display:flex;flex-direction:column;gap:4px}
+.form-row label{font-size:13px;color:var(--mu);font-family:var(--mono)}
+.form-row input{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:8px 11px;color:var(--tx);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .2s;width:100%}
+.form-row input:focus{border-color:var(--ac)}
+.cfg-status{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-family:var(--mono)}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.kpi-row.cols-3{grid-template-columns:repeat(3,1fr)}
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:14px 16px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.kpi:hover{border-color:var(--bd2)}
+.kpi.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.kpi-ico{font-size:22px;margin-bottom:7px}
+.kpi-n{font-size:34px;font-weight:700;letter-spacing:-.04em;font-family:var(--mono);line-height:1}
+.kpi-l{font-size:13px;color:var(--mu);margin-top:3px;font-weight:500}
+.kpi-bar{height:3px;border-radius:2px;margin-top:9px;background:var(--ft);overflow:hidden}
+.kpi-bf{height:100%;border-radius:2px}
+
+/* KPI DETAIL */
+.kd{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:13px 15px;margin-bottom:16px;display:none}
+.kd.show{display:block}
+.kd-t{font-size:14px;font-weight:600;margin-bottom:9px}
+.kd-list{display:flex;flex-direction:column;gap:5px}
+.kd-row{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:13px;padding:5px 8px;background:var(--sf);border-radius:var(--r);border:1px solid var(--bd)}
+.kd-k{color:var(--mu)}.kd-v{color:var(--tx);font-weight:500}
+
+/* FILTERS */
+.fbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.srch{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:0 10px;flex:1;min-width:150px;max-width:230px;transition:border-color .2s}
+.srch:focus-within{border-color:var(--ac)}
+.srch svg{opacity:.3;flex-shrink:0}
+.srch input{background:transparent;border:none;outline:none;color:var(--tx);font-family:var(--mono);font-size:13px;padding:7px 0;width:100%}
+.srch input::placeholder{color:var(--mu)}
+select{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);font-family:var(--mono);font-size:13px;padding:6px 22px 6px 8px;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center}
+select:focus{border-color:var(--ac)}
+select option{background:#1a1e28}
+.fl{font-size:12px;font-family:var(--mono);color:var(--mu);margin-left:auto}
+.btn-rsm{background:transparent;border:1px solid var(--bd);border-radius:var(--r);color:var(--mu);font-family:var(--mono);font-size:12px;padding:6px 10px;cursor:pointer;transition:all .12s}
+.btn-rsm:hover{border-color:var(--bd2);color:var(--tx)}
+
+/* TABLE */
+.tcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{border-bottom:1px solid var(--bd2)}
+th{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:9px 10px;background:var(--sf2);cursor:pointer;user-select:none;white-space:nowrap;transition:color .12s}
+th:hover{color:var(--tx)}th.srt{color:var(--ac)}
+.thi{display:flex;align-items:center;gap:3px}
+.sa{font-size:10px;opacity:.3}th.srt .sa{opacity:1}
+td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:middle;transition:background .1s}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+.exp-row td{background:rgba(99,102,241,.04)!important}
+.exp-body td{background:rgba(99,102,241,.03)!important;border-bottom:1px solid var(--bd2)}
+.exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.exp-item label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:2px;color:var(--mu);font-family:var(--mono)}
+.exp-item span{color:var(--tx);font-size:14px;font-family:var(--mono)}
+.just-box{background:var(--sf3);border-radius:var(--r);padding:9px 12px;border-left:3px solid var(--ac);line-height:1.65;color:var(--tx);font-size:13px;font-family:var(--mono)}
+.chev{background:none;border:none;color:var(--mu);cursor:pointer;font-size:12px;transition:transform .15s;padding:2px;line-height:1}
+.chev.op{transform:rotate(90deg)}
+.id-c{font-family:var(--mono);font-size:12px;color:var(--mu)}
+.fc{font-family:var(--mono);font-size:12px}
+.fl2{color:var(--mu)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:11px;font-weight:500;padding:2px 6px;border-radius:3px;letter-spacing:.03em;white-space:nowrap}
+.bdo{width:4px;height:4px;border-radius:50%;flex-shrink:0}
+.bsc{background:var(--crs);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}.bsc .bdo{background:var(--cr)}
+.bsh{background:var(--his);color:#fdba74;border:1px solid rgba(249,115,22,.2)}.bsh .bdo{background:var(--hi)}
+.bpa{background:rgba(239,68,68,.07);color:#fca5a5;border:1px solid rgba(239,68,68,.14)}
+.bph{background:rgba(249,115,22,.07);color:#fdba74;border:1px solid rgba(249,115,22,.14)}
+.bpm{background:var(--bls);color:#93c5fd;border:1px solid rgba(59,130,246,.14)}
+.bpl{background:var(--los);color:#86efac;border:1px solid rgba(34,197,94,.14)}
+.brc{background:var(--crs);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}
+.brh{background:var(--his);color:#fdba74;border:1px solid rgba(249,115,22,.2)}
+.brm{background:var(--mes);color:#67e8f9;border:1px solid rgba(6,182,212,.2)}
+.brl{background:var(--los);color:#86efac;border:1px solid rgba(34,197,94,.2)}
+.bsn{background:var(--pus);color:#c4b5fd;border:1px solid rgba(139,92,246,.2)}
+.bac{background:var(--acd);color:var(--ac2);border:1px solid rgba(99,102,241,.2)}
+.b-pub{background:var(--crs);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}
+.b-prv{background:var(--sf3);color:var(--mu);border:1px solid var(--bd2)}
+
+/* MINI BAR */
+.mb{display:flex;align-items:center;gap:5px}
+.mb-t{flex:1;height:3px;background:var(--ft);border-radius:2px;overflow:hidden}
+.mb-f{height:100%;border-radius:2px}
+.mb-n{font-family:var(--mono);font-size:12px;min-width:22px;text-align:right}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.chart-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:14px 16px}
+.chart-t{font-size:14px;font-weight:600;margin-bottom:12px}
+.chart-wrap{position:relative;height:190px}
+
+/* PRIORITY BADGE */
+.pb{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:3px;border:1px solid}
+.p1{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.2)}
+.p2{background:rgba(249,115,22,.1);color:#fdba74;border-color:rgba(249,115,22,.2)}
+.p3{background:rgba(6,182,212,.1);color:#67e8f9;border-color:rgba(6,182,212,.2)}
+.p4{background:var(--los);color:#86efac;border-color:rgba(34,197,94,.2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--sf2);border:1px solid var(--bd2);border-radius:var(--rl);padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--tx);z-index:999;transform:translateY(10px);opacity:0;transition:all .2s;pointer-events:none;max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.err{border-color:rgba(239,68,68,.3);color:#fca5a5}
+.toast.ok{border-color:rgba(34,197,94,.3);color:#86efac}
+.empty-s{text-align:center;padding:40px;color:var(--mu);font-family:var(--mono);font-size:14px}
+.empty-ico{font-size:31px;margin-bottom:8px;opacity:.2}
+
+/* ── AUTH GUARD ── */
+.role-bar{position:fixed;top:0;right:0;background:var(--acd);border-bottom-left-radius:8px;border:1px solid rgba(99,102,241,.2);padding:4px 12px;font-size:12px;font-family:var(--mono);color:var(--ac2);z-index:999;display:flex;align-items:center;gap:8px}
+.logout-btn{background:none;border:none;color:var(--ac2);cursor:pointer;font-size:12px;font-family:var(--mono);text-decoration:underline}
+
+/* ── DASHBOARD SPECIFIC ── */
+.kpi-row-dash{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.charts-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.charts-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.charts-row3{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:14px}
+.chart-card-dash{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:14px 16px;transition:border-color .15s}
+.chart-card-dash.clickable{cursor:pointer}
+.chart-card-dash.clickable:hover{border-color:var(--ac);box-shadow:0 0 0 1px var(--acd)}
+.chart-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chart-t{font-size:14px;font-weight:600}
+.chart-sub{font-size:12px;color:var(--mu);font-family:var(--mono)}
+.chart-wrap-dash{position:relative}
+.chart-wrap-dash.h180{height:180px}
+.chart-wrap-dash.h200{height:200px}
+.chart-wrap-dash.h220{height:220px}
+.chart-wrap-dash.h160{height:160px}
+.health-wrap{display:flex;align-items:center;justify-content:center;gap:20px;padding:10px 0}
+.health-ring{position:relative;width:90px;height:90px}
+.health-ring svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--ft);stroke-width:8}
+.ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s}
+.health-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.health-pct{font-size:22px;font-weight:700;font-family:var(--mono);line-height:1}
+.health-txt{font-size:11px;color:var(--mu);margin-top:1px}
+.stat-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.stat-pill{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:8px 12px;text-align:center;flex:1;min-width:70px}
+.sp-n{font-size:22px;font-weight:700;font-family:var(--mono)}
+.sp-l{font-size:11px;color:var(--mu);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-hdr h3{font-size:14px;font-weight:600}
+.rs-wrap{display:flex;align-items:center;gap:6px}
+.rs-bar{width:60px;height:4px;background:var(--ft);border-radius:2px;overflow:hidden;flex-shrink:0}
+.rs-fill{height:100%;border-radius:2px}
+.rs-n{font-family:var(--mono);font-size:12px;min-width:24px}
+.live{animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.feed-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);align-items:flex-start;cursor:pointer;transition:background .12s;border-radius:4px;padding-left:4px}
+.feed-item:last-child{border-bottom:none}
+.feed-item:hover{background:var(--ft)}
+.feed-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.feed-body{flex:1;min-width:0}
+.feed-msg{font-size:14px;line-height:1.4}
+.feed-meta{font-size:12px;color:var(--mu);font-family:var(--mono);margin-top:2px}
+.feed-badge{flex-shrink:0}
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}
+.hc{height:14px;border-radius:2px;cursor:pointer;transition:transform .1s}
+.hc:hover{transform:scale(1.3)}
+.hc-0{background:var(--ft)}
+.hc-1{background:rgba(34,197,94,.3)}
+.hc-2{background:rgba(234,179,8,.4)}
+.hc-3{background:rgba(249,115,22,.5)}
+.hc-4{background:rgba(239,68,68,.7)}
+.hm-labels{display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);color:var(--mu);margin-bottom:4px}
+.mb-label{font-size:13px;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-row{cursor:pointer;padding:3px 0;border-radius:4px;transition:background .12s}
+.mb-row:hover{background:var(--ft)}
+.kpi-trend{position:absolute;top:12px;right:12px;font-size:12px;font-family:var(--mono);display:flex;align-items:center;gap:2px}
+.trend-up{color:var(--cr)}.trend-dn{color:var(--lo)}.trend-neu{color:var(--mu)}
+.clickable-hint{position:absolute;bottom:8px;right:10px;font-size:11px;font-family:var(--mono);color:var(--mu);opacity:0;transition:opacity .2s}
+.kpi:hover .clickable-hint{opacity:1}
+.modal-tabs{display:flex;gap:2px;background:var(--sf2);padding:4px;border-radius:var(--r);margin-bottom:16px}
+.mtab{flex:1;text-align:center;padding:5px 10px;border-radius:4px;font-size:13px;font-weight:500;cursor:pointer;color:var(--mu);border:none;background:none;font-family:var(--sans);transition:all .12s}
+.mtab.act{background:var(--sf);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.mtab-panel{display:none}
+.mtab-panel.act{display:block}
+.day-finding-item{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:10px 12px}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.detail-tile{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:12px;text-align:center}
+.detail-n{font-size:26px;font-weight:700;font-family:var(--mono)}
+.detail-l{font-size:12px;color:var(--mu);margin-top:3px}
+.finding-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.finding-row:last-child{border-bottom:none}
+.finding-file{font-family:var(--mono);font-size:12px;color:var(--ac2);flex:1}
+.finding-line{font-family:var(--mono);font-size:12px;color:var(--mu);min-width:60px}
+.insight-box{background:var(--sf2);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:var(--r);padding:12px;font-size:13px;line-height:1.6;color:var(--mu);margin-top:8px}
+.insight-box strong{color:var(--tx)}
+.expand-icon{font-size:14px;color:var(--mu);transition:color .12s}
+.chart-card-dash.clickable:hover .expand-icon{color:var(--ac2)}
+
+/* ═══ REPOS SPECIFIC ═══ */
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mu)}
+.breadcrumb span{color:var(--tx);font-weight:500}
+.breadcrumb .sep{opacity:.4}
+.breadcrumb a{color:var(--ac2);cursor:pointer}
+.breadcrumb a:hover{text-decoration:underline}
+.action-bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:var(--sf);border-bottom:1px solid var(--bd);flex-shrink:0}
+.action-bar .sep{width:1px;height:20px;background:var(--bd2);margin:0 2px}
+.rs{display:flex;align-items:center;gap:5px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:24px}
+.spark-b{border-radius:2px 2px 0 0;min-width:4px;opacity:.8}
+.detail-page{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* ═══ FINDING DETAIL VIEW ═══ */
+.fd-hdr{margin-bottom:14px}
+.fd-hdr h1{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+.fd-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fd-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.fd-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.fd-score-tile{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rxl);padding:16px;text-align:center}
+.fd-score-n{font-size:36px;font-weight:700;font-family:var(--mono);line-height:1}
+.fd-score-l{font-size:13px;color:var(--mu);margin-top:5px}
+.fd-score-bar{height:4px;border-radius:2px;margin-top:10px;background:var(--ft);overflow:hidden}
+.fd-score-bar-f{height:100%;border-radius:2px}
+.fd-grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:900px){.fd-grid2{grid-template-columns:1fr}.fd-scores{grid-template-columns:1fr}}
+.fd-secret-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:9px 12px;font-family:var(--mono);font-size:14px;margin-bottom:14px}
+.fd-secret-val{color:var(--cr);letter-spacing:1px}
+.fd-reveal-btn{background:transparent;border:1px solid var(--bd2);border-radius:var(--r);color:var(--mu);font-family:var(--sans);font-size:12px;padding:4px 9px;cursor:pointer;white-space:nowrap;transition:all .12s}
+.fd-reveal-btn:hover{color:var(--tx);border-color:var(--ac)}
+.fd-just-box{background:var(--sf2);border:1px solid var(--bd);border-left:3px solid var(--pu);border-radius:var(--r);padding:13px 14px;font-size:14px;line-height:1.65;color:var(--tx)}
+.fd-chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.fd-chip{background:var(--sf3);border:1px solid var(--bd2);border-radius:12px;padding:3px 10px;font-size:12px;font-family:var(--mono);color:var(--mu)}
+.fd-select{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);font-family:var(--mono);font-size:14px;padding:8px 10px;width:100%;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7280'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;margin-top:6px}
+.fd-input{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx);font-family:var(--mono);font-size:14px;padding:8px 10px;width:100%;outline:none;margin-top:6px}
+.fd-input:focus,.fd-select:focus{border-color:var(--ac)}
+.fd-label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono);margin-top:14px;display:block}
+.fd-label:first-child{margin-top:0}
+.repo-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:16px}
+.repo-header-left h1{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.repo-meta-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.repo-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.tab-bar{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin-bottom:16px}
+.tab{font-size:14px;font-weight:500;padding:8px 16px;cursor:pointer;border:none;background:transparent;color:var(--mu);font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab:hover{color:var(--tx)} .tab.act{color:var(--ac2);border-bottom-color:var(--ac)}
+.tab-pane{display:none} .tab-pane.act{display:block}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:16px}
+.card-title{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.dc-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px;gap:12px}
+.dc-row:last-child{border-bottom:none}
+.dc-k{color:var(--mu);font-family:var(--mono)} .dc-v{color:var(--tx);font-family:var(--mono);text-align:right}
+.dc-v.link{color:var(--ac2);cursor:pointer} .dc-v.link:hover{text-decoration:underline}
+.hist-table{width:100%;border-collapse:collapse;font-size:13px}
+.hist-table th{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px;text-align:left;background:var(--sf2);border-bottom:1px solid var(--bd2)}
+.hist-table td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.hist-table tr:last-child td{border-bottom:none}
+.hist-table tr:hover td{background:rgba(255,255,255,.01)}
+.findings-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden}
+.findings-table th{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px;text-align:left;background:var(--sf2);border-bottom:1px solid var(--bd2)}
+.findings-table td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.findings-table tr:last-child td{border-bottom:none}
+.findings-table tr:hover td{background:rgba(255,255,255,.015);cursor:pointer}
+.filter-bar{padding:8px 14px;border-bottom:1px solid var(--bd);background:var(--sf2);flex-shrink:0;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.table-area{flex:1;overflow-y:auto}
+.repo-detail-bar{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--sf);border-bottom:1px solid var(--bd);flex-shrink:0}
+.repo-detail-bar .repo-detail-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.repo-kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+.repo-desc{font-size:14px;color:var(--mu);margin-top:8px;line-height:1.5}
+.token-warn{font-size:12px;color:var(--ye);font-family:var(--mono);margin-top:6px;background:var(--yes);border:1px solid rgba(234,179,8,.2);padding:4px 8px;border-radius:var(--r)}
+.b-open{background:var(--yes);color:#fde047;border:1px solid rgba(234,179,8,.2)}
+.b-res{background:var(--los);color:#86efac;border:1px solid rgba(34,197,94,.2)}
+.b-fp{background:var(--sf3);color:var(--mu);border:1px solid var(--bd2)}
+.b-acc{background:var(--acd);color:var(--ac2);border:1px solid rgba(99,102,241,.2)}
+.repo-overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.repo-key-metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+.repo-key-metric{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:10px 12px}
+.repo-key-metric .km-l{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono);margin-bottom:4px}
+.repo-key-metric .km-v{font-size:16px;font-weight:600;font-family:var(--mono)}
+#v5.view.act{display:flex;flex-direction:column;overflow:hidden;padding:0;margin:-18px;height:calc(100% + 36px)}
+#v5 .table-area table thead{position:sticky;top:0;z-index:5}
+#v5 .table-area thead th{background:var(--sf2)}
+@media(max-width:900px){.repo-overview-grid{grid-template-columns:1fr}.repo-key-metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.repo-kpi-row{grid-template-columns:repeat(2,1fr)}}
+
+/* ═══ FINDINGS V2 — KPI STRIP / ACTION BAR / PAGINATION ═══ */
+.kpi-strip{display:flex;border-bottom:1px solid var(--bd);background:var(--sf);flex-shrink:0;overflow-x:auto}
+.ks{flex:1;min-width:68px;padding:9px 10px;border-right:1px solid var(--bd);cursor:pointer;transition:all .12s;user-select:none}
+.ks:last-child{border-right:none}
+.ks:hover{background:var(--sf2)}
+.ks.sel{background:var(--acd);border-bottom:2px solid var(--ac)}
+.ks-n{font-size:18px;font-weight:700;font-family:var(--mono);line-height:1}
+.ks-l{font-size:11px;color:var(--mu);margin-top:2px;white-space:nowrap}
+.sel-info{font-size:13px;font-family:var(--mono);color:var(--ac2);background:var(--acd);border:1px solid rgba(99,102,241,.2);padding:4px 10px;border-radius:var(--r)}
+.sel-info.hidden{display:none}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--bd);background:var(--sf);flex-shrink:0;gap:8px;flex-wrap:wrap}
+.pg-info{font-size:12px;color:var(--mu);font-family:var(--mono)}
+.pg-btns{display:flex;gap:4px;flex-wrap:wrap}
+.pg-btn{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);color:var(--mu);font-family:var(--mono);font-size:12px;padding:3px 9px;cursor:pointer;transition:all .12s}
+.pg-btn:hover{border-color:var(--bd2);color:var(--tx)}
+.pg-btn.act{background:var(--ac);border-color:var(--ac);color:#fff}
+.pg-btn:disabled{opacity:.35;cursor:not-allowed}
+.fsel-row td{background:rgba(99,102,241,.07)!important}
+.fresolved-row{opacity:.6}
+#v1.view.act{display:flex;flex-direction:column;overflow:hidden;padding:0;margin:-18px;height:calc(100% + 36px)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb" id="sb">
+  <div class="sb-top">
+    <div class="sb-logo">&#128274;</div>
+    <span class="sb-title">SecretSentinel</span>
+    <button class="sb-tog" onclick="toggleSB()">&#9664;</button>
+  </div>
+
+  <div class="sb-sec">Navigation</div>
+  <div class="si act" onclick="nav(this,0)"><span class="ico">&#128200;</span><span class="lbl">Dashboard</span></div>
+  <div class="si" onclick="nav(this,1)"><span class="ico">&#128269;</span><span class="lbl">Findings</span></div>
+  <div class="si" onclick="nav(this,4)"><span class="ico">&#128269;</span><span class="lbl">Scan</span></div>
+  <div class="si" onclick="nav(this,5)" id="si-repos"><span class="ico">&#128196;</span><span class="lbl">Repositories</span></div>
+
+  <div class="sb-sec" style="margin-top:6px">Top 5 Critical Repos</div>
+  <div class="repo-list" id="repoList" style="display:none">
+    <div class="ri act" onclick="filterRepo(this,'all')">
+      <div class="rd" style="background:var(--ac)"></div>
+      <span class="rn">All repos</span><span class="rc" id="rc-all">0</span>
+    </div>
+  </div>
+  <div id="top5-repos" style="padding:2px 4px"></div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <span class="tb-title" id="vtitle">Security Dashboard</span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+      <button class="theme-btn" onclick="toggleTheme()" style="width:auto;padding:5px 11px;font-size:14px">&#9790; Light mode</button>
+      <span id="topbar-username" style="font-size:14px;font-family:var(--mono);color:var(--mu);display:flex;align-items:center;gap:5px">👤 <span id="topbar-uname">User</span></span>
+      <button onclick="logout()" style="background:var(--cr);color:#fff;border:none;border-radius:var(--r);padding:5px 13px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--sans)">Sign out</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="view act" id="v0">
+      <div class="kpi-row-dash" id="dashKpis">
+        <div class="kpi" onclick="dashKpiClick('total')">
+          <div class="kpi-trend trend-up">&#9650; 14%</div>
+          <div class="kpi-n" id="dashTotal" style="color:var(--tx)">0</div>
+          <div class="kpi-l">Total Findings</div>
+          <div class="kpi-bar"><div class="kpi-bf" style="background:var(--ac);width:0%"></div></div>
+          <div class="clickable-hint">click to show findings &#8599;</div>
+        </div>
+        <div class="kpi" onclick="dashKpiClick('critical')">
+          <div class="kpi-trend trend-up">&#9650; 0</div>
+          <div class="kpi-n" id="dashCritical" style="color:var(--cr)">0</div>
+          <div class="kpi-l">Critical</div>
+          <div class="kpi-bar"><div class="kpi-bf" style="background:var(--cr);width:0%"></div></div>
+          <div class="clickable-hint">click to show findings &#8599;</div>
+        </div>
+        <div class="kpi" onclick="dashKpiClick('high')">
+          <div class="kpi-trend trend-up">&#9650; 0</div>
+          <div class="kpi-n" id="dashHigh" style="color:var(--hi)">0</div>
+          <div class="kpi-l">High</div>
+          <div class="kpi-bar"><div class="kpi-bf" style="background:var(--hi);width:0%"></div></div>
+          <div class="clickable-hint">click to show findings &#8599;</div>
+        </div>
+        <div class="kpi" onclick="navigateToReposTab()">
+          <div class="kpi-trend trend-neu">&#8212; 0</div>
+          <div class="kpi-n" id="dashRepos" style="color:var(--pu)">0</div>
+          <div class="kpi-l">Repos at Risk</div>
+          <div class="kpi-bar"><div class="kpi-bf" style="background:var(--pu);width:0%"></div></div>
+          <div class="clickable-hint">click to view repos &#8599;</div>
+        </div>
+        <div class="kpi" onclick="openKpiModal('exposure')">
+          <div class="kpi-trend trend-neu">&#8212; 0d</div>
+          <div class="kpi-n" id="dashExposure" style="color:var(--me)">0d</div>
+          <div class="kpi-l">Avg Exposure</div>
+          <div class="kpi-bar"><div class="kpi-bf" style="background:var(--me);width:0%"></div></div>
+          <div class="clickable-hint">click to expand &#8599;</div>
+        </div>
+        <div class="kpi" onclick="openKpiModal('incidents')">
+          <div class="kpi-trend trend-neu">&#8212; 0</div>
+          <div class="kpi-n" id="dashIncidents" style="color:var(--ye)">0</div>
+          <div class="kpi-l">Open Incidents</div>
+          <div class="kpi-bar"><div class="kpi-bf" style="background:var(--ye);width:0%"></div></div>
+          <div class="clickable-hint">click to expand &#8599;</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 1 -->
+      <div class="charts-row">
+        <div class="chart-card-dash clickable" onclick="openChartModal('trend')">
+          <div class="chart-hdr">
+            <div>
+              <div class="chart-t">Findings Over Time</div>
+              <div class="chart-sub">Daily new findings</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center">
+              <div style="display:flex;align-items:center;gap:5px;font-size:12px;font-family:var(--mono)"><span style="width:8px;height:3px;background:var(--cr);display:inline-block;border-radius:2px"></span>Critical</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:12px;font-family:var(--mono)"><span style="width:8px;height:3px;background:var(--hi);display:inline-block;border-radius:2px"></span>High</div>
+              <span class="expand-icon">&#x29E2;</span>
+            </div>
+          </div>
+          <div class="chart-wrap-dash h200"><canvas id="dashTrendChart"></canvas></div>
+        </div>
+
+        <div class="chart-card-dash clickable" onclick="openChartModal('risk')">
+          <div class="chart-hdr">
+            <div>
+              <div class="chart-t">Risk Distribution</div>
+              <div class="chart-sub">By risk level</div>
+            </div>
+            <span class="expand-icon">&#x29E2;</span>
+          </div>
+          <div class="chart-wrap-dash h160" style="display:flex;align-items:center;justify-content:center">
+            <canvas id="dashRiskChart" style="max-width:140px;max-height:140px"></canvas>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;margin-top:8px" id="dashRiskLabels"></div>
+        </div>
+
+        <div class="chart-card-dash clickable" onclick="openChartModal('health')">
+          <div class="chart-hdr">
+            <div>
+              <div class="chart-t">Security Health</div>
+              <div class="chart-sub">Overall posture</div>
+            </div>
+            <span class="expand-icon">&#x29E2;</span>
+          </div>
+          <div class="health-wrap" style="flex-direction:column;gap:10px">
+            <div class="health-ring">
+              <svg width="90" height="90" viewBox="0 0 90 90">
+                <circle class="ring-bg" cx="45" cy="45" r="36"/>
+                <circle class="ring-fill" cx="45" cy="45" r="36" stroke="var(--hi)" stroke-dasharray="226" stroke-dashoffset="70"/>
+              </svg>
+              <div class="health-label">
+                <span class="health-pct" id="dashHealthScore" style="color:var(--hi)">--</span>
+                <span class="health-txt">/ 100</span>
+              </div>
+            </div>
+            <div id="dashHealthLabel" style="font-size:13px;color:var(--hi);font-weight:600;text-align:center">No data</div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <div class="stat-pill" style="flex:1"><div class="sp-n" id="dashResolved" style="color:var(--lo);font-size:17px">0%</div><div class="sp-l">Resolved</div></div>
+            <div class="stat-pill" style="flex:1"><div class="sp-n" id="dashOpen" style="color:var(--cr);font-size:17px">0%</div><div class="sp-l">Open</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 2 -->
+      <div class="charts-row2">
+        <div class="chart-card-dash clickable" onclick="openChartModal('coverage')">
+          <div class="chart-hdr">
+            <div>
+              <div class="chart-t">Scan Coverage</div>
+              <div class="chart-sub">Repos scanned vs findings</div>
+            </div>
+            <span class="expand-icon">&#x29E2;</span>
+          </div>
+          <div class="chart-wrap-dash h220"><canvas id="dashCoverChart"></canvas></div>
+        </div>
+
+        <div class="chart-card-dash">
+          <div class="chart-hdr">
+            <div class="chart-t">Findings by Secret Type</div>
+          </div>
+          <div id="dashTopTypes" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 3 -->
+      <div class="charts-row3">
+        <div class="chart-card-dash">
+          <div class="chart-hdr">
+            <div class="chart-t">Repository Risk Summary</div>
+            <button class="btn btn-gr btn-sm">View All</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Repository</th><th>Owner</th><th>Visibility</th><th>Critical</th><th>High</th><th>Risk Score</th><th>Last Scan</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashRepoTbody"></tbody>
+          </table>
+          <!-- ACTIVITY HEATMAP -->
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)">
+            <div class="chart-hdr" style="margin-bottom:6px">
+              <div class="chart-t" style="font-size:13px">Finding Activity — Last 28 Days</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mu);font-family:var(--mono)">
+                <span style="width:10px;height:10px;background:var(--ft);border-radius:2px;display:inline-block"></span>none
+                <span style="width:10px;height:10px;background:rgba(249,115,22,.5);border-radius:2px;display:inline-block"></span>some
+                <span style="width:10px;height:10px;background:rgba(239,68,68,.7);border-radius:2px;display:inline-block"></span>many
+              </div>
+            </div>
+            <div class="hm-labels"><span>4w ago</span><span>3w ago</span><span>2w ago</span><span>1w ago</span><span>today</span></div>
+            <div class="heatmap" id="dashHeatmap"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ── FINDINGS ── -->
+    <div class="view" id="v1">
+
+      <!-- LIST VIEW -->
+      <div id="findings-view-list" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+
+        <!-- KPI STRIP -->
+        <div class="kpi-strip" id="fKpiStrip">
+          <div class="ks sel" id="fks0" onclick="filterFKpi(this,'','')"><div class="ks-n" id="fksN0">0</div><div class="ks-l">Total</div></div>
+          <div class="ks" id="fks1" onclick="filterFKpi(this,'sev','CRITICAL')"><div class="ks-n" id="fksN1" style="color:var(--cr)">0</div><div class="ks-l">Critical</div></div>
+          <div class="ks" id="fks2" onclick="filterFKpi(this,'sev','HIGH')"><div class="ks-n" id="fksN2" style="color:var(--hi)">0</div><div class="ks-l">High</div></div>
+          <div class="ks" id="fks3" onclick="filterFKpi(this,'sev','MEDIUM')"><div class="ks-n" id="fksN3" style="color:var(--me)">0</div><div class="ks-l">Medium</div></div>
+          <div class="ks" id="fks4" onclick="filterFKpi(this,'sev','LOW')"><div class="ks-n" id="fksN4" style="color:var(--lo)">0</div><div class="ks-l">Low</div></div>
+          <div class="ks" id="fks5" onclick="filterFKpi(this,'status','Open')"><div class="ks-n" id="fksN5" style="color:var(--ye)">0</div><div class="ks-l">Open</div></div>
+          <div class="ks" id="fks6" onclick="filterFKpi(this,'status','Resolved')"><div class="ks-n" id="fksN6" style="color:var(--lo)">0</div><div class="ks-l">Resolved</div></div>
+          <div class="ks" id="fks7" onclick="filterFKpi(this,'status','False Positive')"><div class="ks-n" id="fksN7" style="color:var(--mu)">0</div><div class="ks-l">False Pos</div></div>
+        </div>
+
+        <!-- ACTION BAR -->
+        <div class="action-bar">
+          <button class="btn btn-ac btn-sm" onclick="switchTab(4)">&#9654; Run Scan</button>
+          <div class="sep"></div>
+          <button class="btn btn-gr btn-sm" onclick="exportFindingsCSV()">&#8681; Export CSV</button>
+          <button class="btn btn-gr btn-sm" onclick="exportFindingsJSON()">&#8681; Export JSON</button>
+          <button class="btn btn-gr btn-sm" onclick="runReport()">&#128196; Report</button>
+          <div class="sep"></div>
+          <span class="sel-info hidden" id="fSelInfo">0 selected</span>
+          <button class="btn btn-lo btn-sm" id="fBtnResolve" disabled onclick="bulkActionF('Resolved')">&#10003; Mark Resolved</button>
+          <button class="btn btn-pu btn-sm" id="fBtnSN" disabled onclick="bulkActionF('SN Incidents created')">&#127869; Create SN Incidents</button>
+          <button class="btn btn-hi btn-sm" id="fBtnAccept" disabled onclick="bulkActionF('Accepted Risk')">&#9888; Accept Risk</button>
+          <button class="btn btn-red btn-sm" id="fBtnFP" disabled onclick="bulkActionF('False Positive')">&#128683; False Positive</button>
+          <div class="sep"></div>
+          <button class="btn btn-gr btn-sm" onclick="uncheckAllF()">&#8635; Clear</button>
+          <span class="fl" id="ffl">0 of 0</span>
+        </div>
+
+        <!-- FILTER BAR -->
+        <div class="fbar" style="margin:0;padding:8px 14px;background:var(--sf2);border-bottom:1px solid var(--bd);flex-shrink:0">
+          <div class="srch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><input id="fs" placeholder="Search ID, file, type&#8230;" oninput="applyF()"></div>
+          <select id="fRp" onchange="applyF()"><option value="">All Repos</option></select>
+          <select id="fSv" onchange="applyF()"><option value="">Severity</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select>
+          <select id="fStat" onchange="applyF()"><option value="">Status</option><option>Open</option><option>Resolved</option><option>Accepted Risk</option><option>False Positive</option></select>
+          <select id="fTy" onchange="applyF()"><option value="">Secret type</option></select>
+          <select id="fPr" onchange="applyF()"><option value="">Privilege</option><option>Admin</option><option>High</option><option>Medium</option><option>Low</option></select>
+          <select id="fConf" onchange="applyF()"><option value="">Confidence</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select>
+          <button class="btn-rsm" onclick="resetF()">&#x21BA; Reset</button>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-area" style="flex:1;overflow-y:auto;min-height:0">
+          <table>
+            <thead><tr>
+              <th style="width:34px"><input type="checkbox" id="fChkAll" onchange="toggleAllF(this)"></th>
+              <th onclick="srt('id')"><div class="thi">ID<span class="sa" id="a-id">&#x2195;</span></div></th>
+              <th onclick="srt('riskScore')"><div class="thi">Risk Score<span class="sa" id="a-riskScore">&#x2195;</span></div></th>
+              <th onclick="srt('secretType')"><div class="thi">Type<span class="sa" id="a-secretType">&#x2195;</span></div></th>
+              <th onclick="srt('file')"><div class="thi">File:Line<span class="sa" id="a-file">&#x2195;</span></div></th>
+              <th onclick="srt('repo')"><div class="thi">Repo<span class="sa" id="a-repo">&#x2195;</span></div></th>
+              <th onclick="srt('sev')"><div class="thi">Severity<span class="sa" id="a-sev">&#x2195;</span></div></th>
+              <th onclick="srt('priv')"><div class="thi">Privilege<span class="sa" id="a-priv">&#x2195;</span></div></th>
+              <th onclick="srt('conf')"><div class="thi">Confidence<span class="sa" id="a-conf">&#x2195;</span></div></th>
+              <th>Exposure</th>
+              <th>Status</th>
+              <th>SN Incident</th>
+              <th style="width:50px"></th>
+            </tr></thead>
+            <tbody id="ftb"></tbody>
+          </table>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pager">
+          <span class="pg-info" id="fPgInfo">Showing 0 of 0</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:12px;color:var(--mu);font-family:var(--mono)">Per page:</span>
+            <select id="fPageSize" style="padding:3px 20px 3px 8px;font-size:12px" onchange="fPage=1;renderFTable()">
+              <option>25</option><option>50</option><option>100</option>
+            </select>
+          </div>
+          <div class="pg-btns" id="fPgBtns"></div>
+        </div>
+
+      </div><!-- /findings-view-list -->
+
+      <!-- FINDING DETAIL VIEW -->
+      <div id="finding-view-detail" style="display:none;flex:1;overflow-y:auto;padding:18px">
+        <div id="findingDetailContent"></div>
+      </div>
+    </div>
+
+
+    <!-- ── AI SCORING ── -->
+    <div class="view" id="v2">
+      <div class="kpi-row" id="akpis">
+        <div class="kpi" id="ak0" onclick="toggleAK(0)"><div class="kpi-ico">&#128202;</div><div class="kpi-n" id="akN0">0</div><div class="kpi-l">Total Findings</div><div class="kpi-bar"><div class="kpi-bf" id="akB0" style="background:var(--ac);width:100%"></div></div></div>
+        <div class="kpi" id="ak1" onclick="toggleAK(1)"><div class="kpi-ico">&#127919;</div><div class="kpi-n" id="akN1" style="color:var(--hi)">0</div><div class="kpi-l">Avg Risk Score</div><div class="kpi-bar"><div class="kpi-bf" id="akB1" style="background:var(--hi);width:0%"></div></div></div>
+        <div class="kpi" id="ak2" onclick="toggleAK(2)"><div class="kpi-ico">&#129302;</div><div class="kpi-n" id="akN2" style="color:var(--bl)">0</div><div class="kpi-l">Avg AI Score</div><div class="kpi-bar"><div class="kpi-bf" id="akB2" style="background:var(--bl);width:0%"></div></div></div>
+        <div class="kpi" id="ak3" onclick="toggleAK(3)"><div class="kpi-ico">&#128193;</div><div class="kpi-n" id="akN3" style="color:var(--pu)">0</div><div class="kpi-l">Affected Files</div><div class="kpi-bar"><div class="kpi-bf" id="akB3" style="background:var(--pu);width:0%"></div></div></div>
+      </div>
+      <div class="kd" id="akd"><div class="kd-t" id="akdT">—</div><div id="akdB"></div></div>
+
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-t">Risk Level Distribution</div><div class="chart-wrap"><canvas id="chDist"></canvas></div></div>
+        <div class="chart-card"><div class="chart-t">Avg Risk by Secret Type</div><div class="chart-wrap"><canvas id="chType"></canvas></div></div>
+        <div class="chart-card"><div class="chart-t">Findings by Repo</div><div class="chart-wrap"><canvas id="chRepo"></canvas></div></div>
+        <div class="chart-card"><div class="chart-t">Avg Risk by Privilege</div><div class="chart-wrap"><canvas id="chPriv"></canvas></div></div>
+      </div>
+
+      <div class="tcard">
+        <div class="tscroll"><table>
+          <thead><tr>
+            <th></th>
+            <th onclick="srtA('id')"><div class="thi">ID<span class="sa" id="aa-id">&#x2195;</span></div></th>
+            <th onclick="srtA('file')"><div class="thi">File<span class="sa" id="aa-file">&#x2195;</span></div></th>
+            <th onclick="srtA('secretType')"><div class="thi">Secret type<span class="sa" id="aa-secretType">&#x2195;</span></div></th>
+            <th onclick="srtA('rule_score')"><div class="thi">Rule<span class="sa" id="aa-rule_score">&#x2195;</span></div></th>
+            <th onclick="srtA('ai_score')"><div class="thi">AI<span class="sa" id="aa-ai_score">&#x2195;</span></div></th>
+            <th onclick="srtA('riskScore')"><div class="thi">Risk<span class="sa" id="aa-riskScore">&#x2195;</span></div></th>
+            <th onclick="srtA('sev')"><div class="thi">Severity<span class="sa" id="aa-sev">&#x2195;</span></div></th>
+          </tr></thead>
+          <tbody id="atb"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── SERVICENOW ── -->
+    <div class="view" id="v3">
+      <div class="panel" id="snCfgPanel">
+        <div class="panel-hdr"><h2>ServiceNow Configuration</h2><span id="snCfgStatus" class="cfg-status" style="font-size:13px;color:var(--mu)">Not configured</span></div>
+        <div class="sn-config-form">
+          <div class="form-row"><label>Instance URL</label><input id="snUrl" placeholder="https://your-instance.service-now.com" type="url"></div>
+          <div class="form-row"><label>Username</label><input id="snUser" placeholder="admin" type="text"></div>
+          <div class="form-row"><label>Password</label><input id="snPass" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" type="password"></div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn btn-ac" onclick="saveSnConfig()"><span class="bico">&#128190;</span><div class="spin"></div>Save config</button>
+            <button class="btn btn-pu" id="btnCreateSN" onclick="createIncidents()" disabled><span class="bico">&#127991;</span><div class="spin"></div>Create incidents</button>
+            <button class="btn btn-gr" onclick="loadSNList()">Refresh list</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-row cols-3">
+        <div class="kpi"><div class="kpi-ico">&#127991;</div><div class="kpi-n" id="snN0" style="color:var(--pu)">—</div><div class="kpi-l">Total Incidents</div><div class="kpi-bar"><div class="kpi-bf" id="snB0" style="background:var(--pu)"></div></div></div>
+        <div class="kpi"><div class="kpi-ico">&#128308;</div><div class="kpi-n" id="snN1" style="color:var(--cr)">—</div><div class="kpi-l">Critical (P1)</div><div class="kpi-bar"><div class="kpi-bf" id="snB1" style="background:var(--cr)"></div></div></div>
+        <div class="kpi"><div class="kpi-ico">&#9989;</div><div class="kpi-n" id="snN2" style="color:var(--lo)">—</div><div class="kpi-l">Incidents Created</div><div class="kpi-bar"><div class="kpi-bf" id="snB2" style="background:var(--lo)"></div></div></div>
+      </div>
+
+      <div class="fbar">
+        <div class="srch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><input id="snSrch" placeholder="Search incident, description&#8230;" oninput="renderSN()"></div>
+        <select id="snPrio" onchange="renderSN()"><option value="">All priorities</option><option>P1 - Critical</option><option>P2 - High</option><option>P3 - Medium</option><option>P4 - Low</option></select>
+        <span class="fl" id="snfl">—</span>
+      </div>
+
+      <div class="tcard">
+        <div class="tscroll"><table>
+          <thead><tr>
+            <th>Incident #</th><th>Description</th><th>Repo</th>
+            <th>Priority</th><th>Assigned to</th><th>Created</th><th>Action</th><th>Link</th>
+          </tr></thead>
+          <tbody id="sntb"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── SCAN ── -->
+    <div class="view" id="v4">
+      <div class="panel">
+        <div class="panel-hdr"><h2>Scan Repositories</h2><p>One GitHub URL per line &#183; Ctrl+Enter</p></div>
+        <textarea class="url-area" id="urlArea" rows="3" placeholder="https://github.com/owner/repo-one&#x0a;https://github.com/owner/repo-two"></textarea>
+        <div class="scan-row">
+          <div class="tok-box"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:.35;flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><input type="password" id="tokInput" placeholder="GitHub token (private repos)"><button class="tok-eye" onclick="this.previousElementSibling.type=this.previousElementSibling.type==='password'?'text':'password'">&#128065;</button></div>
+          <button class="btn btn-ac" id="btnScan" onclick="startScan()"><svg class="bico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><div class="spin"></div>Scan</button>
+          <button class="btn btn-gr" onclick="loadResults()">Load saved</button>
+          <button class="btn btn-bl" id="btnScore" onclick="runScore()" disabled><span class="bico">&#9889;</span><div class="spin"></div>Score findings</button>
+          <button class="btn btn-gr" onclick="runReport()" id="btnRep" disabled>&#128196; Report</button>
+        </div>
+        <div class="plog-wrap" id="plogWrap">
+          <div class="plog" id="plog"></div>
+          <div class="pbar-track"><div class="pbar-fill" id="pbar"></div></div>
+        </div>
+      </div>
+      <div class="panel" style="font-size:13px;color:var(--mu);font-family:var(--mono);line-height:2">
+        <div class="panel-hdr"><h2>How to run</h2></div>
+        <b style="color:var(--tx)">1. Setup</b><br>
+        &nbsp;&nbsp;npm install<br>
+        &nbsp;&nbsp;pip install requests<br><br>
+        <b style="color:var(--tx)">2. Start server</b><br>
+        &nbsp;&nbsp;node server.js<br><br>
+        <b style="color:var(--tx)">3. Scan</b> — paste GitHub URLs → click Scan<br>
+        <b style="color:var(--tx)">4. Score</b> — click "Score findings" → scorer.js runs<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;saves: scored-results.json + findings.json<br>
+        <b style="color:var(--tx)">5. ServiceNow</b> — save config → click "Create incidents"<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;runs: app.py → servicenow_incident.py<br>
+        <b style="color:var(--tx)">6. Report</b> — click "Report" → reporter.js output<br><br>
+        <b style="color:var(--tx)">Or run CLI directly:</b><br>
+        &nbsp;&nbsp;node index.js scan-results.json<br>
+        &nbsp;&nbsp;python3 app.py
+      </div>
+    </div>
+
+    <!-- ── REPOSITORIES ── -->
+    <div class="view" id="v5">
+      <!-- LIST VIEW -->
+      <div class="view act" id="repo-view-list" style="display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0">
+        <div class="action-bar">
+          <button class="btn btn-ac btn-sm" onclick="toast('Use Scan tab to run all repos','ok')">&#9654; Run All Scans</button>
+          <div class="sep"></div>
+          <button class="btn btn-gr btn-sm" onclick="toast('Export CSV — coming soon','ok')">&#8681; Export CSV</button>
+          <button class="btn btn-gr btn-sm" onclick="scanRepoNow('')">&#43; Add Repository</button>
+          <span style="margin-left:auto;font-size:12px;font-family:var(--mono);color:var(--mu)" id="repoSummaryLabel">0 repos configured</span>
+        </div>
+        <div class="filter-bar">
+          <div class="srch">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input id="repoSearch" placeholder="Search repo name or org..." oninput="renderRepoList()">
+          </div>
+          <select id="repoVisFilter" onchange="renderRepoList()"><option value="">All Visibility</option><option>Public</option><option>Private</option></select>
+          <select id="repoRiskFilter" onchange="renderRepoList()"><option value="">All Risk</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>CLEAN</option></select>
+          <select id="repoStatusFilter" onchange="renderRepoList()"><option value="">All Status</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>CLEAN</option></select>
+          <select id="repoSchedFilter" onchange="renderRepoList()"><option value="">All Schedules</option><option>Manual</option><option>Every 6h</option><option>Daily</option><option>Weekly</option></select>
+        </div>
+        <div class="table-area" style="flex:1;overflow-y:auto;min-height:0">
+          <table>
+            <thead>
+              <tr>
+                <th>Repository</th>
+                <th>Org</th>
+                <th>Visibility</th>
+                <th>Schedule</th>
+                <th>Last Scan</th>
+                <th>Next Scan</th>
+                <th>Findings</th>
+                <th>Critical</th>
+                <th>High</th>
+                <th>Risk Score</th>
+                <th>Trend (7d)</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="repoTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DETAIL VIEW -->
+      <div class="view" id="repo-view-detail" style="display:none;flex-direction:column;flex:1;overflow:hidden;height:100%">
+        <div class="repo-detail-bar" id="repoDetailBar">
+          <div class="breadcrumb" id="repoBreadcrumb"></div>
+          <div class="repo-detail-actions" id="repoDetailActions"></div>
+        </div>
+        <div class="detail-page" id="repoDetailContent"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ MODAL OVERLAY ============ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title" id="modalTitle">Detail View</div>
+        <div class="modal-sub" id="modalSub"></div>
+      </div>
+      <button class="modal-close" onclick="closeModalDirect()">&#10005;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">0 findings</div>
+
+<script>
+// ── MODAL STYLES (injected for dashboard modals) ──
+(function(){
+  const s=document.createElement('style');
+  s.textContent=`
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--sf);border:1px solid var(--bd2);border-radius:var(--rxl);width:min(720px,94vw);max-height:86vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(20px);transition:transform .25s;box-shadow:0 32px 80px rgba(0,0,0,.6)}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-hdr{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-title{font-size:17px;font-weight:700}
+.modal-sub{font-size:12px;color:var(--mu);font-family:var(--mono);margin-top:2px}
+.modal-close{background:none;border:none;color:var(--mu);cursor:pointer;font-size:22px;padding:2px 6px;border-radius:var(--r);transition:all .12s}
+.modal-close:hover{background:var(--ft);color:var(--tx)}
+.modal-body{padding:20px;overflow-y:auto;flex:1}
+.modal-section{margin-bottom:20px}
+.modal-section-title{font-size:13px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+.modal-chart-wrap{height:220px;margin-bottom:16px;position:relative}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.detail-tile{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--rl);padding:12px;text-align:center}
+.detail-n{font-size:26px;font-weight:700;font-family:var(--mono)}
+.detail-l{font-size:12px;color:var(--mu);margin-top:3px}
+.finding-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.finding-row:last-child{border-bottom:none}
+.finding-file{font-family:var(--mono);font-size:12px;color:var(--ac2);flex:1}
+.finding-line{font-family:var(--mono);font-size:12px;color:var(--mu);min-width:60px}
+.insight-box{background:var(--sf2);border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:var(--r);padding:12px;font-size:13px;line-height:1.6;color:var(--mu);margin-top:8px}
+.insight-box strong{color:var(--tx)}
+.day-finding-item{background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);padding:10px 12px}
+`;
+  document.head.appendChild(s);
+})();
+</script>
+
+<script>
+// ── AUTH GUARD ──
+(function(){
+  const token = sessionStorage.getItem('ss_token');
+  const role  = sessionStorage.getItem('ss_role');
+  if(!token || (role !== 'user' && role !== 'admin')){
+    sessionStorage.clear();
+    window.location.replace('index.html');
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    // Set username in topbar
+    const uname = sessionStorage.getItem('ss_user') || 'User';
+    const unameEl = document.getElementById('topbar-uname');
+    if(unameEl) unameEl.textContent = uname;
+
+    const publishedMode = new URLSearchParams(window.location.search).get('view') === 'scored' || sessionStorage.getItem('ss_user_view') === 'scored';
+    if(role !== 'admin' || publishedMode){
+      document.querySelectorAll('.si').forEach(el => {
+        const text = (el.textContent || '').toLowerCase();
+        if (text.includes('scan')) el.style.display = 'none';
+      });
+      ['tb4','v4'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display='none'; });
+      switchTab(0);
+      const cfgPanel = document.getElementById('snCfgPanel');
+      if(cfgPanel) cfgPanel.style.display='none';
+    }
+  });
+})();
+const API = window.location.origin || 'http://localhost:3000';
+
+function logout(){
+  sessionStorage.clear();
+  fetch(`${API}/api/auth/logout`,{method:'POST',credentials:'include'}).catch(()=>{});
+  window.location.replace('index.html');
+}
+const _origFetch = window.fetch;
+window.fetch = function(url, opts={}){
+  const token = sessionStorage.getItem('ss_token');
+  const urlStr = typeof url === 'string' ? url : (url && url.url ? url.url : '');
+  if(token && (urlStr.startsWith(API) || urlStr.startsWith('/api/'))){
+    opts.headers = Object.assign({'Authorization':'Bearer '+token}, opts.headers||{});
+  }
+  return _origFetch(url, opts);
+};
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+let ALL=[], filtered=[], SCORED=[], SN_INC=[];
+let RESULTS_LOADING=false, RESULTS_LOADED=false;
+let sortK='riskScore', sortD=-1, aiSortK='riskScore', aiSortD=-1;
+let curRepo='all', activeFK=null, activeAK=null;
+let charts={}, evtSrc=null;
+const SEV_O={CRITICAL:0,HIGH:1};const PRV_O={Admin:0,High:1,Medium:2,Low:3};const RL_O={CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3};
+
+// ═══════════════════════════════════════════════════════════
+// SIDEBAR / THEME
+function toggleSB(){const s=document.getElementById('sb');s.classList.toggle('col');document.querySelector('.sb-tog').textContent=s.classList.contains('col')?'&#9654;':'&#9664;';}
+function toggleTheme(){const h=document.documentElement;const d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');const btn=document.querySelector('.theme-btn');if(btn)btn.textContent=d?'🌙 Dark mode':'☀️ Light mode';setTimeout(rebuildDashCharts,50);}
+function nav(el,i){document.querySelectorAll('.si').forEach(x=>x.classList.remove('act'));el.classList.add('act');switchTab(i);}
+
+// ═══════════════════════════════════════════════════════════
+// TABS
+const TITLES=['Security Dashboard','Findings','AI Scoring','ServiceNow','Scan','Repositories'];
+function wantsScoredView(){
+  return new URLSearchParams(window.location.search).get('view')==='scored' || sessionStorage.getItem('ss_user_view')==='scored';
+}
+function switchTab(i){
+  document.querySelectorAll('.content > .view').forEach((v,idx)=>v.classList.toggle('act',idx===i));
+  document.querySelectorAll('.tb-tabs .tbt').forEach((t,idx)=>t.classList.toggle('act',idx===i));
+  document.getElementById('vtitle').textContent=TITLES[i];
+  if(i===0){setTimeout(rebuildDashCharts,80);updateDashKpis();}
+  if(i===1){closeFindingDetail();uncheckAllF();}
+  if(i===2){setTimeout(rebuildCharts,80);renderATable();}
+  if(i===3){loadSNList();}
+  if(i===5){showRepoList();}
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// TOAST / STATUS
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast show '+type;
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3200);
+}
+function setSt(cls,txt){
+  const dot=document.getElementById('stDot');if(dot)dot.className='st-dot '+(cls==='sc'?'live':'');
+  const t=document.getElementById('stTxt');if(t)t.textContent=txt;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PROGRESS LOG
+function plog(line){
+  const log=document.getElementById('plog');
+  const d=document.createElement('div');
+  const lo=line.toLowerCase();
+  if(lo.includes('error')||lo.includes('failed'))d.className='lerr';
+  else if(lo.startsWith('===')||lo.includes('scanning:')||lo.includes('complete')||lo.startsWith('[servicenow]'))d.className='lhd';
+  else if(lo.includes('&#9989;')||lo.includes('findings')||lo.includes('incident'))d.className='lok';
+  d.textContent=line;log.appendChild(d);log.scrollTop=log.scrollHeight;
+}
+function clearLog(){document.getElementById('plog').innerHTML='';document.getElementById('pbar').style.width='0%';}
+function connectSSE(){
+  if(evtSrc){evtSrc.close();evtSrc=null;}
+  const token = encodeURIComponent(sessionStorage.getItem('ss_token') || '');
+  evtSrc=new EventSource(`${API}/api/scan/progress${token ? '?token=' + token : ''}`);
+  evtSrc.onmessage=e=>{
+    const d=JSON.parse(e.data);
+    if(d.log)plog(d.log);
+    if(d.done){document.getElementById('pbar').style.width='100%';evtSrc.close();evtSrc=null;}
+  };
+  evtSrc.onerror=()=>{evtSrc.close();evtSrc=null;};
+}
+
+// ═══════════════════════════════════════════════════════════
+// SCAN
+async function startScan(){
+  const raw=document.getElementById('urlArea').value.trim();
+  const tok=document.getElementById('tokInput').value.trim();
+  if(!raw){toast('Paste at least one GitHub URL','err');return;}
+  const urls=raw.split('\n').map(u=>u.trim()).filter(u=>u.startsWith('http'));
+  if(!urls.length){toast('No valid URLs','err');return;}
+  const btn=document.getElementById('btnScan');
+  btn.disabled=true;btn.classList.add('ld');
+  setSt('sc',`Scanning ${urls.length} repo(s)…`);
+  document.getElementById('plogWrap').classList.add('show');
+  clearLog();plog(`Starting scan of ${urls.length} repo(s)…`);
+  let pct=5;const tick=setInterval(()=>{pct=Math.min(pct+1.5,88);document.getElementById('pbar').style.width=pct+'%';},800);
+  connectSSE();
+  try{
+    const r=await fetch(`${API}/api/scan`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({urls,token:tok})});
+    clearInterval(tick);
+    if(!r.ok){const e=await r.json();throw new Error(e.error||'Server error');}
+    const res=await r.json();
+    ingest(res.findings);
+    document.getElementById('btnScore').disabled=false;
+    setSt('',`${res.total} findings found`);
+    toast(`✓ Scan complete — ${res.total} findings`,'ok');
+    if(res.errors&&res.errors.length)res.errors.forEach(e=>plog(`[Error] ${e.url}: ${e.error}`));
+  }catch(err){
+    clearInterval(tick);plog(`[Error] ${err.message}`);
+    toast('Scan failed: '+err.message,'err');setSt('','Error');
+  }finally{btn.disabled=false;btn.classList.remove('ld');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOAD SAVED
+async function loadResults(){
+  if (RESULTS_LOADING) return;
+  RESULTS_LOADING = true;
+  try{
+    const r=await fetch(`${API}/api/results`, { cache: 'no-store' });
+    if(r.status===401){
+      throw new Error('Session expired - sign in again');
+      return;
+    }
+    if(!r.ok){
+      const e=await r.json().catch(()=>({}));
+      throw new Error(e.error || `Failed to load findings (${r.status})`);
+    }
+    const d=await r.json();
+    const incoming=dedupeFindings(d.findings||[]);
+    if(incoming.length){
+      clearDashboardState(false);
+      ingest(incoming);setSt('',`${incoming.length} loaded`);
+      RESULTS_LOADED = true;
+      toast(`Loaded ${incoming.length} findings`);
+      const scoreBtn=document.getElementById('btnScore'); if(scoreBtn)scoreBtn.disabled=false;
+      // Ensure SN incidents exist for all findings, then merge into table
+      fetch(`${API}/api/servicenow/ensure-incidents`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(()=>loadSNList()).catch(()=>loadSNList());
+      // Auto-score ALL loaded findings so AI Scoring + SN tabs always show full count
+      autoScore(incoming);
+    }else{
+      clearDashboardState(false);
+      RESULTS_LOADED = true;
+      setSt('','0 findings');
+    }
+  }catch(err){
+    if(!ALL.length) setSt('','Load failed');
+    toast(err.message || 'Cannot reach server - run: node server.js','err');
+  }finally{
+    RESULTS_LOADING = false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// SCORE
+// Auto-score: silently scores all findings on load so every tab shows full count
+async function autoScore(rawFindings){
+  try{
+    const toScore = rawFindings.map(f => f._raw || f);
+    const r=await fetch(`${API}/api/score`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({findings:toScore})});
+    if(!r.ok) return;
+    const res=await r.json();
+    if(!res.scored||!res.scored.length) return;
+    SCORED=res.scored;
+    const sm=new Map(SCORED.map((s,i)=>[i,s]));
+    ALL=ALL.map((f,i)=>({...f,...(sm.get(i)||{})}));
+    filtered=[...ALL];
+    updateAIStats();renderFTable();renderATable();
+    setTimeout(rebuildCharts,80);setTimeout(rebuildDashCharts,80);
+    loadSNList();updateDashKpis();
+    const repBtn=document.getElementById('btnRep');if(repBtn)repBtn.disabled=false;
+    const snBtn=document.getElementById('btnCreateSN');if(snBtn)snBtn.disabled=false;
+  }catch{}
+}
+
+async function runScore(){
+  if(!ALL.length){toast('Load findings first','err');return;}
+  const btn=document.getElementById('btnScore');
+  btn.disabled=true;btn.classList.add('ld');
+  setSt('sc','Scoring via scorer.js…');
+  try{
+    const rawToScore = ALL.map(f => f._raw || f);
+    const r=await fetch(`${API}/api/score`,{method:'POST',headers:{'Content-Type':'application/json'},body: JSON.stringify({ findings: rawToScore })});
+    if(!r.ok){const e=await r.json();throw new Error(e.error||'Scoring failed');}
+    const res=await r.json();
+    SCORED=res.scored;
+    const sm=new Map(SCORED.map((s,i)=>[i,s]));
+    ALL=ALL.map((f,i)=>({...f,...(sm.get(i)||{})}));
+    filtered=[...ALL];
+    updateAIStats();renderFTable();updateDashKpis();rebuildDashCharts();
+    document.getElementById('btnRep').disabled=false;
+    document.getElementById('btnCreateSN').disabled=false;
+    setSt('',`Scored ${SCORED.length} findings`);
+    toast(`✓ Scored ${SCORED.length} findings — findings.json saved`,'ok');
+    switchTab(2);
+  }catch(err){toast('Score failed: '+err.message,'err');setSt('','Error');}
+  finally{btn.disabled=false;btn.classList.remove('ld');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// REPORT
+async function runReport(){
+  if(!SCORED.length){toast('Run scoring first','err');return;}
+  setSt('sc','Generating report via reporter.js…');
+  try{
+    const r=await fetch(`${API}/api/report`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scored:SCORED})});
+    if(!r.ok){const e=await r.json();throw new Error(e.error||'Report failed');}
+    const res=await r.json();
+    const win=window.open('','_blank');
+    win.document.write(`<html><head><title>SecretSentinel Report</title><style>body{background:#0a0c10;color:#d1d5db;font-family:'Courier New',monospace;font-size:14px;padding:20px;line-height:1.7}pre{white-space:pre-wrap}</style></head><body><pre>${res.report}</pre></body></html>`);
+    win.document.close();
+    setSt('','Report ready');toast(`✓ Report opened (${res.lines} lines)`,'ok');
+  }catch(err){toast('Report failed: '+err.message,'err');setSt('','Error');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// SERVICENOW CONFIG
+async function loadSnConfig(){
+  try{
+    const r=await fetch(`${API}/api/servicenow/config`);const d=await r.json();
+    if(d.configured){
+      document.getElementById('snCfgStatus').textContent=`&#9989; Configured: ${d.instanceUrl}`;
+      document.getElementById('snCfgStatus').style.color='var(--lo)';
+      document.getElementById('snUrl').value=d.instanceUrl||'';
+      document.getElementById('snUser').value=d.username||'';
+      document.getElementById('btnCreateSN').disabled=false;
+    }
+  }catch{}
+}
+async function saveSnConfig(){
+  const url=document.getElementById('snUrl').value.trim();
+  const user=document.getElementById('snUser').value.trim();
+  const pass=document.getElementById('snPass').value.trim();
+  if(!url||!user||!pass){toast('All three fields are required','err');return;}
+  try{
+    const r=await fetch(`${API}/api/servicenow/config`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instanceUrl:url,username:user,password:pass})});
+    if(!r.ok)throw new Error('Save failed');
+    document.getElementById('snCfgStatus').textContent=`&#9989; Configured: ${url}`;
+    document.getElementById('snCfgStatus').style.color='var(--lo)';
+    document.getElementById('btnCreateSN').disabled=false;
+    toast('✓ config.json saved','ok');
+  }catch(err){toast('Config save failed: '+err.message,'err');}
+}
+
+// CREATE INCIDENTS
+async function createIncidents(){
+  const btn=document.getElementById('btnCreateSN');
+  btn.disabled=true;btn.classList.add('ld');
+  setSt('sc','Creating incidents via app.py…');
+  document.getElementById('plogWrap').classList.add('show');
+  connectSSE();
+  plog('[ServiceNow] Calling app.py → servicenow_incident.py…');
+  try{
+    const r=await fetch(`${API}/api/servicenow/create`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(120000)});
+    if(!r.ok){const e=await r.json();throw new Error(e.error||'Failed');}
+    const res=await r.json();
+    plog(`[ServiceNow] &#9989; Created ${res.total} incident(s): ${res.incidentNums.join(', ')}`);
+    setSt('',`${res.total} incidents created`);
+    toast(`✓ Created ${res.total} ServiceNow incidents`,'ok');
+    loadSNList();
+    switchTab(3);
+  }catch(err){
+    plog(`[ServiceNow Error] ${err.message}`);
+    toast('Incident creation failed: '+err.message,'err');setSt('','Error');
+  }finally{btn.disabled=false;btn.classList.remove('ld');}
+}
+
+// LOAD SN LIST
+async function loadSNList(){
+  try{
+    const r=await fetch(`${API}/api/servicenow/list`);const d=await r.json();
+    const snData=dedupeFindings(d.findings||d.scored||[]);
+    if(snData.length){
+      SN_INC=snData;renderSN();
+      // Merge incidentNum back into ALL findings so the table shows the SN column
+      const incMap=new Map(snData.filter(f=>f.id&&f.incidentNum).map(f=>[String(f.id),{incidentNum:f.incidentNum,snLink:f.snLink||''}]));
+      if(incMap.size){
+        ALL.forEach(f=>{
+          const inc=incMap.get(String(f.id));
+          if(inc){if(f._raw)f._raw.incidentNum=inc.incidentNum;if(f._raw)f._raw.snLink=inc.snLink;}
+        });
+        filtered=[...ALL];renderFTable();
+        // Refresh open detail panel if any
+        if(CURRENT_FINDING){const cf=ALL.find(x=>x.idx===CURRENT_FINDING.idx);if(cf){CURRENT_FINDING=cf;renderFindingDetail(cf);}}
+      }
+      const uniqueIncidents = new Set(SN_INC.filter(f=>f.incidentNum).map(f=>f.incidentNum));
+      const totalUnique = uniqueIncidents.size;
+      const critIncidents = new Set(SN_INC.filter(f=>(f.severity||f.sev||'').toUpperCase()==='CRITICAL' && f.incidentNum).map(f=>f.incidentNum));
+      document.getElementById('snN0').textContent=totalUnique;
+      document.getElementById('snN1').textContent=critIncidents.size;
+      document.getElementById('snN2').textContent=totalUnique;
+      document.getElementById('snB0').style.width='100%';
+      document.getElementById('snB1').style.width=(totalUnique?critIncidents.size/totalUnique*100:0)+'%';
+      document.getElementById('snB2').style.width=(totalUnique?totalUnique/totalUnique*100:0)+'%';
+    }else{
+      SN_INC=[];renderSN();
+      ['snN0','snN1','snN2'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='0';});
+      ['snB0','snB1','snB2'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width='0%';});
+    }
+    updateDashKpis();
+  }catch{}
+}
+
+// ═══════════════════════════════════════════════════════════
+// INGEST FINDINGS
+function findingKey(f){
+  return [f.repo||'',f.File||f.file||'',f.StartLine||f.line||'',f.secret_type||f.secretType||'',f.Match||f.match||'',f.Link||f.link||''].join('|').toLowerCase();
+}
+function dedupeFindings(raw){
+  const seen=new Set();
+  return (raw||[]).filter(f=>{
+    if(!f||typeof f!=='object')return false;
+    const key=findingKey(f);
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+  });
+}
+function clearDashboardState(showToast=true){
+  ALL=[];filtered=[];SCORED=[];SN_INC=[];activeFK=null;activeAK=null;openExp=null;fPage=1;fSelectedIds=new Set();
+  const rc=document.getElementById('rc-all');if(rc)rc.textContent='0';
+  const rl=document.getElementById('repoList');if(rl)[...rl.querySelectorAll('.ri:not(:first-child)')].forEach(e=>e.remove());
+  const fRp=document.getElementById('fRp');if(fRp)fRp.innerHTML='<option value="">Repo</option>';
+  const fkd=document.getElementById('fkd');if(fkd)fkd.classList.remove('show');
+  const akd=document.getElementById('akd');if(akd)akd.classList.remove('show');
+  updateFKpis();updateAIStats();renderFTable();renderATable();renderSN();rebuildCharts();rebuildDashCharts();updateDashKpis();
+  ['btnRep','btnCreateSN'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=true;});
+  setSt('','0 findings');
+  if(showToast)toast('0 findings');
+}
+const REPO_COLORS=['#ef4444','#f97316','#06b6d4','#22c55e','#8b5cf6','#3b82f6'];
+function ingest(raw){
+  CACHED_REPOS = [];
+  raw=dedupeFindings(raw);
+  ALL=raw.map((f,i)=>({
+    id:f.id||(i+1),idx:i+1,
+    ruleId:f.RuleID||f.ruleId||f.rule||'',
+    secretType:f.secret_type||f.secretType||'',
+    file:(f.File||f.file||'').replace(/\\/g,'/'),
+    line:f.StartLine||f.line||0,
+    sev:(f.severity||f.sev||'HIGH').toUpperCase(),priv:f.privilege||'Low',
+    conf:f.confidence||0,exp:f.exposure_days??f.exposureDays??0,
+    detector:f.detector||f.engine||'',status:(f.status==='Active'?'Open':(f.status||'Open')),
+    repo:f.repo||exRepo(f.Link||f.link||'')||'Unknown',
+    repoVis:f.repo_visibility||'Unknown',
+    inComment:f.inComment||false,
+    entropy:f.Entropy||f.entropy||0,
+    match:(f.Match||f.match||f.value||'').substring(0,50),
+    link:f.Link||f.link||'',author:f.Author||f.author||'',
+    date:(f.Date||f.date||f.scannedAt||'').slice(0,10),
+    sources:f.sources||[f.detector||f.engine||''],
+    rule_score:f.rule_score??null,ai_score:f.ai_score??null,
+    riskScore:f.risk_score??f.riskScore??f.ai_score??f.rule_score??null,
+    riskLevel:f.risk_level??f.riskLevel??((f.severity||f.sev||'').toUpperCase() || null),
+    ai_justification:f.ai_justification||null,
+    _raw:f,
+  }));
+  filtered=[...ALL];
+  const repos=[...new Set(ALL.map(f=>f.repo).filter(Boolean))].sort();
+  const rl=document.getElementById('repoList');
+  const all_count=document.getElementById('rc-all');
+  if(all_count)all_count.textContent=ALL.length;
+  if(rl)[...rl.querySelectorAll('.ri:not(:first-child)')].forEach(e=>e.remove());
+  const fRp=document.getElementById('fRp');
+  if(fRp)fRp.innerHTML='<option value="">All Repos</option>'+repos.map(r=>`<option>${r}</option>`).join('');
+  const types=[...new Set(ALL.map(f=>f.secretType).filter(Boolean))].sort();
+  const fTy=document.getElementById('fTy');
+  if(fTy)fTy.innerHTML='<option value="">Secret type</option>'+types.map(t=>`<option>${escHtml(t)}</option>`).join('');
+  repos.forEach((r,i)=>{
+    if(!rl)return;
+    const c=REPO_COLORS[i%REPO_COLORS.length];
+    const div=document.createElement('div');
+    div.className='ri';div.onclick=()=>filterRepo(div,r);
+    div.innerHTML=`<div class="rd" style="background:${c}"></div><span class="rn">${r}</span><span class="rc">${ALL.filter(f=>f.repo===r).length}</span>`;
+    rl.appendChild(div);
+  });
+  renderTop5CriticalRepos();
+  updateFKpis();renderFTable();updateDashKpis();rebuildDashCharts();
+}
+function exRepo(link){try{return link.split('/')[4]||'';}catch{return '';}}
+function exOwner(link){try{return link.split('/')[3]||'';}catch{return '';}}
+
+// ═══════════════════════════════════════════════════════════
+// KPI — FINDINGS (strip)
+function updateFKpis(){
+  const total=ALL.length;
+  const cr=ALL.filter(f=>f.sev==='CRITICAL').length;
+  const hi=ALL.filter(f=>f.sev==='HIGH').length;
+  const me=ALL.filter(f=>f.sev==='MEDIUM').length;
+  const lo=ALL.filter(f=>f.sev==='LOW').length;
+  const open=ALL.filter(f=>f.status==='Open'||f.status==='Active').length;
+  const res=ALL.filter(f=>f.status==='Resolved').length;
+  const fp=ALL.filter(f=>f.status==='False Positive').length;
+  [total,cr,hi,me,lo,open,res,fp].forEach((v,i)=>{const el=document.getElementById('fksN'+i);if(el)el.textContent=v;});
+  const ffl=document.getElementById('ffl');if(ffl)ffl.textContent=`${filtered.length} of ${total}`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// FILTERS
+function applyF(){
+  const q=(document.getElementById('fs')?.value||'').toLowerCase();
+  const sv=document.getElementById('fSv')?.value||'';
+  const ty=document.getElementById('fTy')?.value||'';
+  const rp=(document.getElementById('fRp')?.value||'')||(curRepo==='all'?'':curRepo);
+  const pr=document.getElementById('fPr')?.value||'';
+  const st=document.getElementById('fStat')?.value||'';
+  const cf=document.getElementById('fConf')?.value||'';
+  filtered=ALL.filter(f=>{
+    if(sv&&f.sev!==sv)return false;
+    if(ty&&f.secretType!==ty)return false;
+    if(rp&&f.repo!==rp)return false;
+    if(pr&&f.priv!==pr)return false;
+    if(st&&f.status!==st&&!(st==='Open'&&f.status==='Active'))return false;
+    if(cf&&confLabel(f.conf)!==cf)return false;
+    if(q&&!(String(f.id).includes(q)||f.file.toLowerCase().includes(q)||f.secretType.toLowerCase().includes(q)||f.ruleId.toLowerCase().includes(q)||f.match.toLowerCase().includes(q)))return false;
+    return true;
+  });
+  fPage=1;updateFKpis();renderFTable();
+}
+function resetF(){
+  ['fs','fSv','fTy','fRp','fPr','fStat','fConf'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  curRepo='all';
+  document.querySelectorAll('.ri').forEach((e,i)=>e.classList.toggle('act',i===0));
+  document.querySelectorAll('#fKpiStrip .ks').forEach((k,i)=>k.classList.toggle('sel',i===0));
+  filtered=[...ALL];fPage=1;updateFKpis();renderFTable();
+}
+function filterRepo(el,r){document.querySelectorAll('.ri').forEach(e=>e.classList.remove('act'));el.classList.add('act');curRepo=r;document.getElementById('fRp').value=r==='all'?'':r;applyF();}
+
+function renderTop5CriticalRepos(){
+  const container = document.getElementById('top5-repos');
+  if(!container) return;
+  // Build per-repo stats from ALL findings
+  const repoMap = {};
+  ALL.forEach(f=>{
+    const r = f.repo; if(!r) return;
+    if(!repoMap[r]) repoMap[r]={name:r,count:0,critical:0,high:0,maxRisk:0};
+    repoMap[r].count++;
+    if(f.sev==='CRITICAL') repoMap[r].critical++;
+    else if(f.sev==='HIGH') repoMap[r].high++;
+    const rs = f.riskScore||f.risk_score||0;
+    if(rs > repoMap[r].maxRisk) repoMap[r].maxRisk = rs;
+  });
+  const top5 = Object.values(repoMap)
+    .sort((a,b)=> b.critical!==a.critical ? b.critical-a.critical : b.maxRisk-a.maxRisk)
+    .slice(0,5);
+  if(top5.length===0){ container.innerHTML=''; return; }
+  const riskColor = s => s>=85?'var(--cr)':s>=65?'var(--hi)':s>=40?'var(--ye)':'var(--ac)';
+  container.innerHTML = top5.map(r=>`
+    <div onclick="navigateToRepo(${JSON.stringify(r.name)})" style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:6px;cursor:pointer;margin-bottom:2px;transition:background .12s" onmouseenter="this.style.background='var(--ft)'" onmouseleave="this.style.background='transparent'">
+      <div style="overflow:hidden">
+        <div style="font-size:13px;font-weight:600;color:var(--tx);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px" title="${escHtml(r.name)}">${escHtml(r.name)}</div>
+        <div style="font-size:12px;color:var(--mu);margin-top:1px">${r.critical?'<span style="color:var(--cr)">'+r.critical+' crit</span>':''} ${r.high?'<span style="color:var(--hi)">'+r.high+' high</span>':''}</div>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:${riskColor(r.maxRisk)};font-family:var(--mono);flex-shrink:0;margin-left:6px">${r.maxRisk||r.count}</div>
+    </div>`).join('');
+}
+
+function navigateToRepo(repoName){
+  // Navigate to Repositories tab and open the repo detail
+  const siRepos = document.getElementById('si-repos');
+  if(siRepos) nav(siRepos, 5);
+  // After tab switch, open repo detail if function exists
+  setTimeout(()=>{ if(typeof openRepoDetail==='function') openRepoDetail(repoName); }, 80);
+}
+
+// ═══════════════════════════════════════════════════════════
+// SORT
+let fPage=1, fSelectedIds=new Set();
+const SKEYS=['id','riskScore','secretType','file','repo','sev','priv','conf'];
+function srt(k){
+  if(sortK===k)sortD*=-1;else{sortK=k;sortD=1;}
+  document.querySelectorAll('#v1 .sa').forEach(e=>e.textContent='&#x2195;');
+  document.querySelectorAll('#v1 th').forEach(t=>t.classList.remove('srt'));
+  const el=document.getElementById('a-'+k);if(el){el.textContent=sortD===1?'&#x2191;':'&#x2193;';}
+  const idx=SKEYS.indexOf(k);if(idx>=0)document.querySelectorAll('#v1 thead th')[idx+1]?.classList.add('srt');
+  renderFTable();
+}
+function srtA(k){
+  if(aiSortK===k)aiSortD*=-1;else{aiSortK=k;aiSortD=1;}
+  document.querySelectorAll('#v2 .sa').forEach(e=>e.textContent='&#x2195;');
+  document.querySelectorAll('#v2 th').forEach(t=>t.classList.remove('srt'));
+  const el=document.getElementById('aa-'+k);if(el){el.textContent=aiSortD===1?'&#x2191;':'&#x2193;';}
+  renderATable();
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER HELPERS
+function sc(s){if(s===null||s===undefined)return'var(--mu)';if(s>=85)return'#ef4444';if(s>=65)return'#f97316';if(s>=45)return'#06b6d4';return'#22c55e';}
+function cc(c){return c>=90?'#ef4444':c>=75?'#f97316':'#3b82f6';}
+function confLabel(c){return c>=85?'HIGH':c>=70?'MEDIUM':'LOW';}
+function confCls(c){return c>=85?'bph':c>=70?'bpm':'bpl';}
+function ec(d){return d>=7?'var(--cr)':d>=4?'var(--hi)':'var(--lo)';}
+function pcls(p){return{Admin:'bpa',High:'bph',Medium:'bpm',Low:'bpl'}[p]||'bpl';}
+function rlcls(r){return{CRITICAL:'brc',HIGH:'brh',MEDIUM:'brm',LOW:'brl'}[r]||'brl';}
+function scls(s){return s==='CRITICAL'?'bsc':'bsh';}
+function mbar(val,color){
+  if(val===null||val===undefined)return`<span style="font-family:var(--mono);font-size:12px;color:var(--mu)">—</span>`;
+  return`<div class="mb"><div class="mb-t"><div class="mb-f" style="width:${val}%;background:${color}"></div></div><span class="mb-n" style="color:${color}">${val}</span></div>`;
+}
+function buildJust(f){
+  const cl=f.conf>=85?'high':f.conf>=70?'moderate':'low';
+  const src=f.sources||[f.detector||''];
+  return[`${f.secretType} detected in '${f.file}' at line ${f.line}.`,
+    `Severity is ${f.sev} with ${f.priv}-level privilege.`,
+    `Exposed for ${f.exp} day(s). Confidence: ${cl} (${f.conf}%).`,
+    src.length>1?`Corroborated by ${src.length} scanners (${src.join(', ')}).`:'',
+    `Risk score: ${f.riskScore||'—'}/100 &rarr; Level: ${f.riskLevel||'—'}. Rotate immediately.`
+  ].filter(Boolean).join(' ');}
+
+// ═══════════════════════════════════════════════════════════
+// BULK ACTIONS — FINDINGS TAB
+function toggleAllF(cb){
+  const boxes=document.querySelectorAll('#ftb input[type=checkbox]');
+  boxes.forEach(b=>{
+    b.checked=cb.checked;
+    const idx=parseInt(b.closest('tr').id.replace('frow-',''));
+    cb.checked?fSelectedIds.add(idx):fSelectedIds.delete(idx);
+    b.closest('tr').classList.toggle('fsel-row',cb.checked);
+  });
+  updateFBulkBar();
+}
+function toggleFRow(idx,cb){
+  cb.checked?fSelectedIds.add(idx):fSelectedIds.delete(idx);
+  const row=document.getElementById('frow-'+idx);
+  if(row)row.classList.toggle('fsel-row',cb.checked);
+  updateFBulkBar();
+}
+function updateFBulkBar(){
+  const n=fSelectedIds.size;
+  const info=document.getElementById('fSelInfo');
+  const btns=['fBtnResolve','fBtnSN','fBtnAccept','fBtnFP'];
+  if(info){info.textContent=n+' finding'+(n!==1?'s':'')+' selected';info.classList.toggle('hidden',n===0);}
+  btns.forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=n===0;});
+}
+function bulkActionF(action){
+  toast(`${action} for ${fSelectedIds.size} finding(s)`,'ok');
+  uncheckAllF();
+}
+function uncheckAllF(){
+  fSelectedIds.clear();
+  document.querySelectorAll('#ftb input[type=checkbox]').forEach(b=>{b.checked=false;b.closest('tr')?.classList.remove('fsel-row');});
+  const chk=document.getElementById('fChkAll');if(chk)chk.checked=false;
+  updateFBulkBar();
+}
+function filterFKpi(el,field,val){
+  document.querySelectorAll('#fKpiStrip .ks').forEach(k=>k.classList.remove('sel'));
+  el.classList.add('sel');
+  ['fs','fSv','fTy','fRp','fPr','fStat','fConf'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  if(field==='sev'){const e=document.getElementById('fSv');if(e)e.value=val;}
+  else if(field==='status'){const e=document.getElementById('fStat');if(e)e.value=val;}
+  curRepo='all';
+  document.querySelectorAll('.ri').forEach((e,i)=>e.classList.toggle('act',i===0));
+  fPage=1;applyF();
+}
+function exportFindingsCSV(){
+  if(!ALL.length){toast('No findings to export','err');return;}
+  const hdr=['ID','Type','File','Line','Repo','Severity','Privilege','Confidence','Risk Score','Status'];
+  const rows=filtered.map(f=>[f.id,f.secretType,f.file,f.line,f.repo,f.sev,f.priv,confLabel(f.conf),f.riskScore||'',f.status].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(','));
+  const blob=new Blob([[hdr.join(','),...rows].join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='findings.csv';a.click();URL.revokeObjectURL(a.href);
+  toast('Exported '+filtered.length+' findings','ok');
+}
+function exportFindingsJSON(){
+  if(!ALL.length){toast('No findings to export','err');return;}
+  const blob=new Blob([JSON.stringify(filtered.map(f=>f._raw||f),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='findings.json';a.click();URL.revokeObjectURL(a.href);
+  toast('Exported '+filtered.length+' findings','ok');
+}
+function fdQuickAction(idx,status){
+  const f=ALL.find(x=>x.idx===idx);if(!f)return;
+  f.status=status;filtered=[...ALL];fPage=1;renderFTable();updateFKpis();
+  toast(`Finding ${f.id} → ${status}`,'ok');
+}
+// ═══════════════════════════════════════════════════════════
+// RENDER FINDINGS TABLE
+function sortData(data,k,d){
+  return[...data].sort((a,b)=>{
+    let av,bv;
+    if(k==='sev'){av=SEV_O[a.sev]??9;bv=SEV_O[b.sev]??9;}
+    else if(k==='priv'){av=PRV_O[a.priv]??9;bv=PRV_O[b.priv]??9;}
+    else if(k==='riskScore'){av=a.riskScore??-1;bv=b.riskScore??-1;}
+    else{av=a[k];bv=b[k];}
+    if(typeof av==='string'&&typeof bv==='string')return d*av.localeCompare(bv);
+    return d*((av??0)-(bv??0));
+  });
+}
+function renderFTable(){
+  const data=sortData(filtered,sortK,sortD);
+  const tb=document.getElementById('ftb');
+  const pageSize=parseInt(document.getElementById('fPageSize')?.value||25);
+  const total=data.length;
+  const totalPages=Math.max(1,Math.ceil(total/pageSize));
+  if(fPage>totalPages)fPage=totalPages;
+  const start=(fPage-1)*pageSize;
+  const pageData=data.slice(start,start+pageSize);
+
+  if(!data.length){
+    tb.innerHTML=`<tr><td colspan="13" class="empty-s"><div class="empty-ico">&#x2298;</div>${ALL.length?'No findings match filters':'0 findings — run a scan or check the Scan tab'}</td></tr>`;
+    _updateFPager(0,0,0,1);return;
+  }
+  tb.innerHTML=pageData.map(f=>{
+    const checked=fSelectedIds.has(f.idx)?'checked':'';
+    const resolvedCls=f.status==='Resolved'?'fresolved-row':'';
+    const selCls=fSelectedIds.has(f.idx)?'fsel-row':'';
+    const rsColor=f.riskScore>=80?'var(--cr)':f.riskScore>=60?'var(--hi)':f.riskScore>=40?'var(--me)':'var(--lo)';
+    const rlBadge={CRITICAL:'brc',HIGH:'brh',MEDIUM:'brm',LOW:'brl'}[f.sev]||'brm';
+    const privBadge={Admin:'bpa',High:'bph',Medium:'bpm',Low:'bpl'}[f.priv]||'bpl';
+    const cl=confLabel(f.conf);
+    const ccls={HIGH:'brc',MEDIUM:'brh',LOW:'brl'}[cl]||'brm';
+    const stMap={Open:'b-open',Active:'b-open',Resolved:'b-res','False Positive':'b-fp','Accepted Risk':'b-acc'};
+    const stBadge=stMap[f.status]||'b-open';
+    const stLabel={Open:'Open',Active:'Open',Resolved:'Resolved','False Positive':'FP','Accepted Risk':'Accepted'}[f.status]||f.status;
+    const snCell=f._raw?.incidentNum?`<span class="badge bsn">${f._raw.incidentNum}</span>`:'<span style="color:var(--mu);font-family:var(--mono);font-size:11px">—</span>';
+    const rsBar=f.riskScore!=null?`<div class="rs-wrap"><div class="rs-bar"><div class="rs-fill" style="width:${Math.min(100,f.riskScore)}%;background:${rsColor}"></div></div><span class="rs-n" style="color:${rsColor}">${f.riskScore}</span></div>`:'<span style="color:var(--mu);font-size:11px">—</span>';
+    const expColor=f.exp>=7?'var(--cr)':f.exp>=4?'var(--hi)':'var(--mu)';
+    const expStr=f.exp?`${f.exp}d`:'—';
+    return `<tr class="${resolvedCls} ${selCls}" id="frow-${f.idx}" onclick="openFindingDetail(${f.idx})" style="cursor:pointer">
+      <td onclick="event.stopPropagation()"><input type="checkbox" ${checked} onchange="toggleFRow(${f.idx},this)"></td>
+      <td class="id-c" style="color:var(--mu)">${f.id}</td>
+      <td>${rsBar}</td>
+      <td style="font-size:13px" title="${escHtml(f.secretType)}">${f.secretType.length>22?f.secretType.slice(0,20)+'…':f.secretType}</td>
+      <td class="fc" title="${escHtml(f.file)}:${f.line}"><span style="color:var(--ac2)">${f.file}</span><span class="fl2">:${f.line}</span></td>
+      <td><span style="font-family:var(--mono);font-size:12px;color:var(--mu)">${f.repo||'—'}</span></td>
+      <td><span class="badge ${rlBadge}"><span class="bdo"></span>${f.sev[0]+f.sev.slice(1).toLowerCase()}</span></td>
+      <td><span class="badge ${privBadge}">${f.priv}</span></td>
+      <td><span class="badge ${ccls}" style="font-size:10px">${cl}</span></td>
+      <td style="font-family:var(--mono);font-size:11px;color:${expColor}">${expStr}</td>
+      <td><span class="badge ${stBadge}">${stLabel}</span></td>
+      <td>${snCell}</td>
+      <td onclick="event.stopPropagation()"><button class="btn btn-lo btn-xs" onclick="fdQuickAction(${f.idx},'Resolved')" title="Resolve">&#10003;</button></td>
+    </tr>`;
+  }).join('');
+  _updateFPager(total,start+1,Math.min(start+pageSize,total),totalPages);
+  const ffl=document.getElementById('ffl');if(ffl)ffl.textContent=`${total} of ${ALL.length}`;
+}
+function _updateFPager(total,from,to,totalPages){
+  const info=document.getElementById('fPgInfo');
+  if(info)info.textContent=total?`Showing ${from}–${to} of ${total}`:'No findings';
+  const btns=document.getElementById('fPgBtns');
+  if(!btns)return;
+  if(totalPages<=1){btns.innerHTML='';return;}
+  const parts=[];
+  parts.push(`<button class="pg-btn" onclick="fPage=Math.max(1,fPage-1);renderFTable()" ${fPage===1?'disabled':''}>&#8249;</button>`);
+  let last=0;
+  for(let i=1;i<=totalPages;i++){
+    if(i===1||i===totalPages||Math.abs(i-fPage)<=1){
+      if(last&&i-last>1)parts.push(`<span style="padding:3px 5px;color:var(--mu);font-family:var(--mono);font-size:12px">…</span>`);
+      parts.push(`<button class="pg-btn ${i===fPage?'act':''}" onclick="fPage=${i};renderFTable()">${i}</button>`);
+      last=i;
+    }
+  }
+  parts.push(`<button class="pg-btn" onclick="fPage=Math.min(${totalPages},fPage+1);renderFTable()" ${fPage===totalPages?'disabled':''}>&#8250;</button>`);
+  btns.innerHTML=parts.join('');
+}
+let openExp=null;
+function toggleExp(id,row){
+  const exp=document.getElementById('exp-'+id);const ch=document.getElementById('ch-'+id);
+  if(!exp)return;
+  const isOpen=openExp===id;
+  if(openExp){const pe=document.getElementById('exp-'+openExp);const pc=document.getElementById('ch-'+openExp);if(pe)pe.style.display='none';if(pc){pc.classList.remove('op');}document.querySelectorAll('#ftb tr.exp-row').forEach(r=>r.classList.remove('exp-row'));}
+  if(!isOpen){exp.style.display='table-row';ch.classList.add('op');row.classList.add('exp-row');openExp=id;}
+  else openExp=null;
+}
+
+// ═══════════════════════════════════════════════════════════
+// FINDING DETAIL VIEW
+let CURRENT_FINDING=null;
+function openFindingDetail(idx){
+  const f=ALL.find(x=>x.idx===idx);
+  if(!f){toast('Finding not found','err');return;}
+  CURRENT_FINDING=f;
+  document.getElementById('findings-view-list').style.display='none';
+  document.getElementById('finding-view-detail').style.display='block';
+  document.getElementById('vtitle').textContent=f.secretType;
+  renderFindingDetail(f);
+}
+function closeFindingDetail(){
+  document.getElementById('finding-view-detail').style.display='none';
+  document.getElementById('findings-view-list').style.display='flex';
+  document.getElementById('vtitle').textContent='Findings';
+  CURRENT_FINDING=null;
+}
+function fdContextChips(f){
+  const chips=[];
+  if(f.repoVis==='Public')chips.push('public-repo');
+  if(f.priv==='Admin')chips.push('admin-key');
+  if(f.exp>=7)chips.push('long-exposure');
+  if(/config|prod|\.env/i.test(f.file))chips.push('production-file');
+  if(/\.env/i.test(f.file)===false && /env/i.test(f.file)===false)chips.push('no-env-var');
+  if(f.inComment)chips.push('in-comment');
+  return chips;
+}
+function renderFindingDetail(f){
+  const justification=f.ai_justification||buildJust(f);
+  const chips=fdContextChips(f);
+  document.getElementById('findingDetailContent').innerHTML=`
+    <div class="breadcrumb" style="margin-bottom:14px">
+      <a onclick="closeFindingDetail()">Findings</a><span class="sep">&#8250;</span><span>${escHtml(f.id)} ${escHtml(f.secretType)}</span>
+    </div>
+    <div class="fd-hdr">
+      <h1>${escHtml(f.secretType)}</h1>
+      <div class="fd-chips">
+        <span class="badge ${scls(f.sev)}"><span class="bdo"></span>${escHtml(f.sev)}</span>
+        <span class="badge ${pcls(f.priv)}">${escHtml(f.priv)} Privilege</span>
+        <span class="badge ${{Open:'b-open',Active:'b-open',Resolved:'b-res','False Positive':'b-fp','Accepted Risk':'b-acc'}[f.status]||'b-open'}">${escHtml(f.status)}</span>
+        <span class="badge ${f.repoVis==='Public'?'b-pub':'b-prv'}">${escHtml(f.repoVis)} Repo</span>
+        <span style="font-family:var(--mono);font-size:13px;color:var(--mu)">&#9203; ${f.exp}d exposure</span>
+        <span style="font-family:var(--mono);font-size:13px;color:var(--mu)">${escHtml(String(f.id))}</span>
+      </div>
+    </div>
+
+    <div class="fd-actions">
+      <button class="btn btn-lo btn-sm" onclick="fdMarkResolved()">&#10003; Mark Resolved</button>
+      <button class="btn btn-pu btn-sm" onclick="fdCreateIncident()">&#128231; Create SN Incident</button>
+      <button class="btn btn-hi btn-sm" onclick="fdAcceptRisk()">&#9888; Accept Risk</button>
+      <button class="btn btn-red btn-sm" onclick="fdFalsePositive()">&#10060; False Positive</button>
+      ${f.link?`<button class="btn btn-gr btn-sm" onclick="window.open('${escAttr(f.link)}','_blank')">&#128279; View in GitHub</button>`:''}
+      <button class="btn btn-gr btn-sm" onclick="fdExport()">&#11015; Export</button>
+      <button class="btn btn-gr btn-sm" onclick="fdCopyLink()">&#128279; Copy Link</button>
+    </div>
+
+    <div class="fd-scores" style="grid-template-columns:repeat(2,1fr);margin-bottom:18px">
+      <div class="fd-score-tile">
+        <div class="fd-score-n" style="color:${sc(f.riskScore)}">${f.riskScore??'—'}</div>
+        <div class="fd-score-l">Risk Score</div>
+        <div class="fd-score-bar"><div class="fd-score-bar-f" style="width:${f.riskScore||0}%;background:${sc(f.riskScore)}"></div></div>
+      </div>
+      <div class="fd-score-tile">
+        <div class="fd-score-n" style="color:var(--pu)">${f.ai_score??'—'}</div>
+        <div class="fd-score-l">AI Score</div>
+        <div class="fd-score-bar"><div class="fd-score-bar-f" style="width:${f.ai_score||0}%;background:var(--pu)"></div></div>
+      </div>
+    </div>
+
+    <div class="fd-grid2">
+      <div class="card">
+        <div class="card-title">Finding Details</div>
+        <div class="dc-row"><span class="dc-k">Rule ID</span><span class="dc-v">${escHtml(f.ruleId||'—')}</span></div>
+        <div class="dc-row"><span class="dc-k">File</span><span class="dc-v link" ${f.link?`onclick="window.open('${escAttr(f.link)}','_blank')"`:''}>${escHtml(f.file)}</span></div>
+        <div class="dc-row"><span class="dc-k">Line</span><span class="dc-v">${escHtml(String(f.line))}</span></div>
+        <div class="dc-row"><span class="dc-k">Match</span><span class="dc-v" style="color:var(--cr)">${escHtml(f.match||'—')}</span></div>
+        <div class="dc-row"><span class="dc-k">Entropy</span><span class="dc-v">${escHtml(String(f.entropy||0))}</span></div>
+        <div class="dc-row"><span class="dc-k">Detector</span><span class="dc-v">${escHtml(f.detector||'—')}</span></div>
+        <div class="dc-row"><span class="dc-k">Fingerprint</span><span class="dc-v" style="font-size:12px">${escHtml(f._raw?.Fingerprint||f._raw?.fingerprint||'—')}</span></div>
+        <div class="fd-secret-box">
+          <span class="fd-secret-val" id="fdSecretVal">&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679; (hidden)</span>
+          <button class="fd-reveal-btn" onclick="fdToggleReveal()" id="fdRevealBtn">&#128065; Reveal</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">AI Justification</div>
+        <div class="fd-just-box">&#x1F916; ${justification}</div>
+        <div class="fd-chip-row">${chips.map(c=>`<span class="fd-chip">${escHtml(c)}</span>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="fd-grid2">
+      <div class="card">
+        <div class="card-title">Git Metadata</div>
+        <div class="dc-row"><span class="dc-k">Commit</span><span class="dc-v">${escHtml((f._raw?.Commit||'').slice(0,10)||'—')}</span></div>
+        <div class="dc-row"><span class="dc-k">Author</span><span class="dc-v">${escHtml(f.author||'—')}</span></div>
+        <div class="dc-row"><span class="dc-k">Date</span><span class="dc-v">${escHtml(f.date||'—')}</span></div>
+        <div class="dc-row"><span class="dc-k">Message</span><span class="dc-v">${escHtml(f._raw?.Message||'—')}</span></div>
+        <div class="dc-row"><span class="dc-k">Branch</span><span class="dc-v">${escHtml(f._raw?.Branch||'main')}</span></div>
+        <div class="dc-row"><span class="dc-k">Repository</span><span class="dc-v link" onclick="closeFindingDetail();navigateToRepoDetail('${escAttr(f.repo||'')}')">${escHtml(f.repo||'—')} &#8599;</span></div>
+        <div class="dc-row"><span class="dc-k">Visibility</span><span class="dc-v" style="color:${f.repoVis==='Public'?'var(--cr)':'var(--mu)'}">${escHtml(f.repoVis)}</span></div>
+        <div class="dc-row"><span class="dc-k">Exposure</span><span class="dc-v" style="color:${ec(f.exp)}">${f.exp}d</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Status &amp; Assignment</div>
+        <div class="dc-row"><span class="dc-k">Current Status</span><span class="badge ${{Open:'b-open',Active:'b-open',Resolved:'b-res','False Positive':'b-fp','Accepted Risk':'b-acc'}[f.status]||'b-open'}">${escHtml(f.status)}</span></div>
+        <label class="fd-label">Change Status</label>
+        <select class="fd-select" id="fdStatusSelect" onchange="fdChangeStatus(this.value)">
+          <option ${(f.status==='Open'||f.status==='Active')?'selected':''}>Open</option>
+          <option ${f.status==='Resolved'?'selected':''}>Resolved</option>
+          <option ${f.status==='Accepted Risk'?'selected':''}>Accepted Risk</option>
+          <option ${f.status==='False Positive'?'selected':''}>False Positive</option>
+        </select>
+        <label class="fd-label">Assign To</label>
+        <input class="fd-input" id="fdAssignInput" placeholder="email@corp.com" value="${escAttr(f._raw?.assignedTo||'')}">
+        <div class="card-title" style="margin-top:18px">ServiceNow</div>
+        <div class="dc-row"><span class="dc-k">Incident</span><span class="dc-v ${f._raw?.incidentNum?'link':''}" ${f._raw?.snLink?`onclick="window.open('${escAttr(f._raw.snLink)}','_blank')"`:''}>${escHtml(f._raw?.incidentNum||'Not created')}</span></div>
+        ${f._raw?.snLink?`<div class="dc-row"><span class="dc-k">SN Link</span><span class="dc-v link" onclick="window.open('${escAttr(f._raw.snLink)}','_blank')">&#8599; Open in ServiceNow</span></div>`:''}
+      </div>
+    </div>`;
+}
+function fdToggleReveal(){
+  const span=document.getElementById('fdSecretVal');
+  const btn=document.getElementById('fdRevealBtn');
+  if(!span||!CURRENT_FINDING)return;
+  const revealed=span.dataset.revealed==='1';
+  if(revealed){
+    span.textContent='&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679; (hidden)';
+    span.dataset.revealed='0';btn.innerHTML='&#128065; Reveal';
+  }else{
+    span.textContent=CURRENT_FINDING.match||CURRENT_FINDING._raw?.Secret||'(no value)';
+    span.dataset.revealed='1';btn.innerHTML='&#128683; Hide';
+  }
+}
+function fdChangeStatus(newStatus){
+  if(!CURRENT_FINDING)return;
+  CURRENT_FINDING.status=newStatus;
+  const i=ALL.findIndex(x=>x.idx===CURRENT_FINDING.idx);
+  if(i>=0)ALL[i].status=newStatus;
+  filtered=[...ALL];fPage=1;updateFKpis();
+  toast(`Status updated to ${newStatus}`,'ok');
+}
+function fdMarkResolved(){ if(!CURRENT_FINDING)return; fdChangeStatus('Resolved'); renderFindingDetail(CURRENT_FINDING); }
+function fdAcceptRisk(){ if(!CURRENT_FINDING)return; fdChangeStatus('Accepted Risk'); renderFindingDetail(CURRENT_FINDING); }
+function fdFalsePositive(){ if(!CURRENT_FINDING)return; fdChangeStatus('False Positive'); renderFindingDetail(CURRENT_FINDING); }
+async function fdCreateIncident(){
+  if(!CURRENT_FINDING)return;
+  if(CURRENT_FINDING._raw?.incidentNum){toast(`Incident already exists: ${CURRENT_FINDING._raw.incidentNum}`,'ok');return;}
+  toast('Creating SN incident…');
+  try{
+    await fetch(`${API}/api/servicenow/ensure-incidents`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    await loadSNList();
+    if(CURRENT_FINDING._raw?.incidentNum)toast(`✓ Incident created: ${CURRENT_FINDING._raw.incidentNum}`,'ok');
+  }catch(e){toast('Failed: '+e.message,'err');}
+}
+function fdExport(){
+  if(!CURRENT_FINDING)return;
+  const blob=new Blob([JSON.stringify(CURRENT_FINDING._raw||CURRENT_FINDING,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`finding-${CURRENT_FINDING.id}.json`;a.click();
+  URL.revokeObjectURL(url);
+  toast('Finding exported','ok');
+}
+function fdCopyLink(){
+  if(!CURRENT_FINDING)return;
+  const link=CURRENT_FINDING.link||window.location.href;
+  navigator.clipboard?.writeText(link).then(()=>toast('Link copied','ok')).catch(()=>toast('Copy failed','err'));
+}
+
+// ═══════════════════════════════════════════════════════════
+// AI SCORING VIEW
+function updateAIStats(){
+  if(!SCORED.length){
+    ['akN0','akN1','akN2','akN3'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='0';});
+    ['akB0','akB1','akB2','akB3'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width='0%';});
+    return;
+  }
+  const avgRisk=Math.round(SCORED.reduce((a,f)=>a+(f.risk_score||0),0)/SCORED.length);
+  const avgAI=Math.round(SCORED.reduce((a,f)=>a+(f.ai_score||0),0)/SCORED.length);
+  const files=new Set(SCORED.map(f=>f.file)).size;
+  const totalCount=Math.max(SCORED.length,ALL.length);
+  document.getElementById('akN0').textContent=totalCount;
+  document.getElementById('akN1').textContent=avgRisk;
+  document.getElementById('akN2').textContent=avgAI;
+  document.getElementById('akN3').textContent=files;
+  document.getElementById('akB0').style.width='100%';
+  document.getElementById('akB1').style.width=avgRisk+'%';
+  document.getElementById('akB2').style.width=avgAI+'%';
+  document.getElementById('akB3').style.width=(files/20*100)+'%';
+}
+function toggleAK(i){
+  document.querySelectorAll('#akpis .kpi').forEach((k,j)=>k.classList.toggle('sel',j===i&&activeAK!==i));
+  const kd=document.getElementById('akd');
+  if(activeAK===i){activeAK=null;kd.classList.remove('show');return;}
+  activeAK=i;
+  const bd=document.getElementById('akdB');
+  if(i===0){
+    document.getElementById('akdT').textContent='Risk Level Distribution';
+    const lvls={CRITICAL:0,HIGH:0,MEDIUM:0,LOW:0};
+    SCORED.forEach(f=>lvls[f.risk_level]=(lvls[f.risk_level]||0)+1);
+    bd.innerHTML=Object.entries(lvls).map(([l,c])=>`<div class="kd-row"><span class="kd-k">${l}</span><div class="mb" style="flex:1;margin:0 10px"><div class="mb-t"><div class="mb-f" style="width:${SCORED.length?c/SCORED.length*100:0}%;background:${sc({CRITICAL:95,HIGH:75,MEDIUM:50,LOW:25}[l])}"></div></div></div><span class="kd-v">${c}</span></div>`).join('');
+  }else if(i===1){
+    document.getElementById('akdT').textContent='Top 5 Highest Risk Scores';
+    const t=[...SCORED].sort((a,b)=>b.risk_score-a.risk_score).slice(0,5);
+    bd.innerHTML=t.map(f=>`<div class="kd-row"><span class="kd-k" style="font-family:var(--mono);font-size:12px">${f.file}</span><span class="kd-v" style="color:${sc(f.risk_score)}">${f.risk_score}/100</span></div>`).join('');
+  }else if(i===2){
+    document.getElementById('akdT').textContent='Top 5 Highest AI Scores';
+    const t=[...SCORED].sort((a,b)=>b.ai_score-a.ai_score).slice(0,5);
+    bd.innerHTML=t.map(f=>`<div class="kd-row"><span class="kd-k" style="font-family:var(--mono);font-size:12px">${f.secretType}</span><span class="kd-v" style="color:var(--bl)">${f.ai_score}/100</span></div>`).join('');
+  }else{
+    document.getElementById('akdT').textContent='Files with Most Findings';
+    const fc={};SCORED.forEach(f=>fc[f.file]=(fc[f.file]||0)+1);
+    const t=Object.entries(fc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    bd.innerHTML=t.map(([file,cnt])=>`<div class="kd-row"><span class="kd-k" style="font-family:var(--mono);font-size:12px">${file}</span><span class="kd-v">${cnt}</span></div>`).join('');
+  }
+  kd.classList.add('show');
+}
+function renderATable(){
+  const src=(SCORED.length>=ALL.length)?SCORED:
+            (SCORED.length>0?ALL.map((f,i)=>({...f,...(SCORED[i]||{})})):ALL);
+  const data=[...src].sort((a,b)=>aiSortD*((b[aiSortK==='riskScore'?'risk_score':aiSortK]||0)-(a[aiSortK==='riskScore'?'risk_score':aiSortK]||0)));
+  const tb=document.getElementById('atb');
+  if(!data.length){tb.innerHTML=`<tr><td colspan="8" class="empty-s"><div class="empty-ico">&#9889;</div>Run scoring to see scores</td></tr>`;return;}
+  tb.innerHTML=data.map((f,i)=>`
+    <tr onclick="toggleExp('a${i}',this)" style="cursor:pointer" class="${openExp==='a'+i?'exp-row':''}">
+      <td><button class="chev ${openExp==='a'+i?'op':''}" id="ch-a${i}">&#x25B6;</button></td>
+      <td class="id-c">${f.index||i+1}</td>
+      <td class="fc">${(f.file||'').replace(/\\/g,'/')}</td>
+      <td style="font-size:12px;color:var(--mu)">${(f.secretType||'').length>22?(f.secretType||'').slice(0,20)+'…':f.secretType||''}</td>
+      <td>${mbar(f.rule_score,sc(f.rule_score))}</td>
+      <td>${mbar(f.ai_score,sc(f.ai_score))}</td>
+      <td>${mbar(f.risk_score,sc(f.risk_score))}</td>
+      <td><span class="badge ${scls(f.severity||'HIGH')}"><span class="bdo"></span>${(f.severity||'HIGH')[0]+(f.severity||'HIGH').slice(1).toLowerCase()}</span></td>
+    </tr>
+    <tr id="exp-a${i}" style="display:${openExp==='a'+i?'table-row':'none'}" class="exp-body">
+      <td colspan="8"><div class="just-box">&#x1F916; ${f.ai_justification||'No justification — run /api/score first'}</div></td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD
+function updateDashKpis(){
+  const src=(SCORED.length>=ALL.length)?SCORED:
+            (SCORED.length>0?ALL.map((f,i)=>({...f,...(SCORED[i]||{})})):ALL);
+  const total=src.length;
+  const critical=src.filter(f=>(f.severity||f.sev||'HIGH')==='CRITICAL').length;
+  const high=src.filter(f=>(f.severity||f.sev||'')==='HIGH').length;
+  const repos=new Set(src.map(f=>f.repo||exRepo(f.link||''))).size;
+  const avgExp=src.length?Math.round(src.reduce((a,f)=>a+(f.exp||0),0)/src.length):0;
+  const uniqueIncidents = new Set(SN_INC.filter(f=>f.incidentNum).map(f=>f.incidentNum));
+  const incidents = uniqueIncidents.size;
+  document.getElementById('dashTotal').textContent=total;
+  document.getElementById('dashCritical').textContent=critical;
+  document.getElementById('dashHigh').textContent=high;
+  document.getElementById('dashRepos').textContent=repos;
+  document.getElementById('dashExposure').textContent=avgExp+'d';
+  document.getElementById('dashIncidents').textContent=incidents;
+  document.getElementById('dashTotal').parentElement.querySelector('.kpi-bar .kpi-bf').style.width=total?Math.min(100,total*4)+'%':'0%';
+  document.getElementById('dashCritical').parentElement.querySelector('.kpi-bar .kpi-bf').style.width=total?(critical/total*100)+'%':'0%';
+  document.getElementById('dashHigh').parentElement.querySelector('.kpi-bar .kpi-bf').style.width=total?(high/total*100)+'%':'0%';
+  document.getElementById('dashRepos').parentElement.querySelector('.kpi-bar .kpi-bf').style.width=repos?Math.min(100,repos*20)+'%':'0%';
+  document.getElementById('dashExposure').parentElement.querySelector('.kpi-bar .kpi-bf').style.width=avgExp?Math.min(100,avgExp*10)+'%':'0%';
+  document.getElementById('dashIncidents').parentElement.querySelector('.kpi-bar .kpi-bf').style.width=incidents?Math.min(100,incidents*15)+'%':'0%';
+  const resolved=src.filter(f=>f.status==='Resolved'||f.status==='Inactive').length;
+  const pctResolved=total?Math.round(resolved/total*100):0;
+  const pctOpen=100-pctResolved;
+  document.getElementById('dashResolved').textContent=pctResolved+'%';
+  document.getElementById('dashOpen').textContent=pctOpen+'%';
+  const health=total?Math.round((1-critical/total)*70+30):0;
+  document.getElementById('dashHealthScore').textContent=health;
+  const hc=health>=80?'var(--lo)':health>=60?'var(--hi)':'var(--cr)';
+  document.getElementById('dashHealthScore').style.color=hc;
+  document.getElementById('dashHealthLabel').textContent=health>=80?'Good' : health>=60?'Needs Attention' : 'Critical';
+  document.getElementById('dashHealthLabel').style.color=hc;
+  const ring=document.querySelector('#dashKpis ~ .charts-row .health-ring .ring-fill');
+  if(ring)ring.setAttribute('stroke-dashoffset',Math.round(226-(226*health/100)));
+}
+
+function rebuildDashCharts(){
+  const src=SCORED.length?SCORED:ALL;
+  if(!src.length){
+    ['dashTrendChart','dashRiskChart','dashCoverChart'].forEach(id=>{const c=document.getElementById(id);if(c){const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);}});
+    document.getElementById('dashRiskLabels').innerHTML='<div style="font-size:13px;color:var(--mu);padding:12px 0">No findings loaded</div>';
+    return;
+  }
+  const GRID={color:'rgba(255,255,255,0.04)',drawBorder:false};
+  const TICK={color:'#64748b',font:{family:'JetBrains Mono',size:9}};
+  if(window.dashCharts)Object.values(window.dashCharts).forEach(c=>{try{c.destroy&&c.destroy();}catch{}});
+  window.dashCharts={};
+  const labels=src.slice(0,7).map((_,i)=>'Day '+(i+1));
+  const critData=src.slice(0,7).map(f=>f.sev==='CRITICAL'?1:0);
+  const highData=src.slice(0,7).map(f=>f.sev==='HIGH'?1:0);
+  window.dashCharts.trend=new Chart(document.getElementById('dashTrendChart'),{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'Critical',data:critData,borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,0.08)',tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#ef4444'},
+      {label:'High',data:highData,borderColor:'#f97316',backgroundColor:'rgba(249,115,22,0.06)',tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#f97316'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1c2333',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,padding:10,titleFont:{family:'JetBrains Mono',size:10},bodyFont:{family:'JetBrains Mono',size:10}}},scales:{x:{grid:GRID,ticks:TICK},y:{grid:GRID,ticks:{...TICK,stepSize:1},beginAtZero:true}}}
+  });
+  const critical=src.filter(f=>(f.severity||f.sev||'HIGH')==='CRITICAL').length;
+  const high=src.filter(f=>(f.severity||f.sev||'')==='HIGH').length;
+  const medium=src.filter(f=>(f.severity||f.sev||'')==='MEDIUM').length;
+  const low=src.filter(f=>(f.severity||f.sev||'')==='LOW').length||src.length-critical-high-medium;
+  window.dashCharts.risk=new Chart(document.getElementById('dashRiskChart'),{
+    type:'doughnut',
+    data:{labels:['Critical','High','Medium','Low'],datasets:[{data:[critical,high,medium,low],backgroundColor:['#ef4444','#f97316','#06b6d4','#22c55e'],borderColor:'#07080c',borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#1c2333',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,padding:10}}}
+  });
+  document.getElementById('dashRiskLabels').innerHTML=
+    `<div class="mb"><span style="width:8px;height:8px;border-radius:50%;background:var(--cr);flex-shrink:0"></span><span class="mb-label" style="font-size:12px;color:var(--mu)">Critical</span><div class="mb-t"><div class="mb-f" style="width:${src.length?critical/src.length*100:0}%;background:var(--cr)"></div></div><span class="mb-n">${critical}</span></div>
+<div class="mb"><span style="width:8px;height:8px;border-radius:50%;background:var(--hi);flex-shrink:0"></span><span class="mb-label" style="font-size:12px;color:var(--mu)">High</span><div class="mb-t"><div class="mb-f" style="width:${src.length?high/src.length*100:0}%;background:var(--hi)"></div></div><span class="mb-n">${high}</span></div>
+<div class="mb"><span style="width:8px;height:8px;border-radius:50%;background:var(--me);flex-shrink:0"></span><span class="mb-label" style="font-size:12px;color:var(--mu)">Medium</span><div class="mb-t"><div class="mb-f" style="width:${src.length?medium/src.length*100:0}%;background:var(--me)"></div></div><span class="mb-n">${medium}</span></div>
+<div class="mb"><span style="width:8px;height:8px;border-radius:50%;background:var(--lo);flex-shrink:0"></span><span class="mb-label" style="font-size:12px;color:var(--mu)">Low</span><div class="mb-t"><div class="mb-f" style="width:${src.length?low/src.length*100:0}%;background:var(--lo)"></div></div><span class="mb-n">${low}</span></div>`;
+  // Total aggregated counts for Scan Coverage
+  const totalUniqueFiles = new Set(src.map(f=>f.file||'').filter(Boolean)).size;
+  const totalFindingsCount = src.length;
+  const repoLabels=[...new Set(src.map(f=>f.repo||exRepo(f.link||'')||(f.file||'').split('/')[0]||'unknown'))].slice(0,8);
+  const repoFiles=repoLabels.map(r=>new Set(src.filter(f=>(f.repo||exRepo(f.link||'')||(f.file||'').split('/')[0]||'unknown')===r).map(f=>f.file||'').filter(Boolean)).size);
+  const repoFindings=repoLabels.map(r=>src.filter(f=>(f.repo||exRepo(f.link||'')||(f.file||'').split('/')[0]||'unknown')===r).length);
+  const maxVal=Math.max(...repoFiles,...repoFindings,1);
+  document.getElementById('dashCoverChart').parentElement.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;padding:10px 0">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">
+        <span style="font-size:12px;font-family:var(--mono);color:var(--mu)">Total files: <strong style="color:var(--ac2)">${totalUniqueFiles}</strong></span>
+        <span style="font-size:12px;font-family:var(--mono);color:var(--mu)">Total findings: <strong style="color:${totalFindingsCount>0?'var(--cr)':'var(--lo)'}">${totalFindingsCount}</strong></span>
+      </div>
+      ${repoLabels.map((r,i)=>`
+        <div class="cov-repo-row" style="cursor:pointer;border-radius:6px;padding:3px 4px;margin:-3px -4px;transition:background .12s" onmouseenter="this.style.background='var(--ft)'" onmouseleave="this.style.background='transparent'" onclick="navigateToRepoDetail('${escAttr(r)}')">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-family:var(--mono);margin-bottom:3px">
+            <span style="color:var(--ac2)">${r}</span>
+            <span style="color:var(--mu)">${repoFiles[i]} files / ${repoFindings[i]} findings</span>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center">
+            <div style="flex:1;height:8px;background:var(--ft);border-radius:4px;overflow:hidden;display:flex;gap:2px">
+              <div style="height:100%;width:${repoFiles[i]/maxVal*100}%;background:rgba(99,102,241,0.6);border-radius:4px;transition:width .6s" title="Files: ${repoFiles[i]}"></div>
+              <div style="height:100%;width:${repoFindings[i]/maxVal*100}%;background:${repoFindings[i]>0?'rgba(239,68,68,0.7)':'rgba(34,197,94,0.5)'};border-radius:4px;transition:width .6s" title="Findings: ${repoFindings[i]}"></div>
+            </div>
+          </div>
+        </div>`).join('')}
+      <div style="display:flex;gap:12px;margin-top:4px;font-size:11px;font-family:var(--mono);color:var(--mu)">
+        <span><span style="display:inline-block;width:10px;height:3px;background:rgba(99,102,241,0.6);border-radius:2px;vertical-align:middle;margin-right:4px"></span>Files scanned</span>
+        <span><span style="display:inline-block;width:10px;height:3px;background:rgba(239,68,68,0.7);border-radius:2px;vertical-align:middle;margin-right:4px"></span>Findings</span>
+      </div>
+    </div>`;
+  const tb=document.getElementById('dashRepoTbody');
+  const repoSummary={};
+  src.forEach(f=>{
+    const r=f.repo||exRepo(f.link||'')||(f.file||'').split('/')[0]||'unknown';
+    if(!repoSummary[r])repoSummary[r]={crit:0,high:0,findings:0,vis:f.repoVis||'Private',scan:f.date||'—',owner:f.owner||exOwner(f.link||''),scoreSum:0,scoreCount:0};
+    repoSummary[r].findings++;
+    if(f.sev==='CRITICAL')repoSummary[r].crit++;
+    else if(f.sev==='HIGH')repoSummary[r].high++;
+    // capture owner the first time we see it for this repo (or if not yet set)
+    if(!repoSummary[r].owner){const o=f.owner||exOwner(f.link||'');if(o)repoSummary[r].owner=o;}
+    // accumulate real risk score (riskScore from f.risk_score, only when scoring has run)
+    const rs=f.riskScore??f.risk_score;
+    if(rs!=null&&!isNaN(rs)){repoSummary[r].scoreSum+=Number(rs);repoSummary[r].scoreCount++;}
+  });
+  tb.innerHTML=Object.entries(repoSummary).sort((a,b)=>b[1].findings-a[1].findings).map(([r,s])=>{
+    // true average risk score across this repo's scored findings; fall back to a
+    // count-based estimate only when no findings have been scored yet
+    const sc=s.scoreCount>0?Math.round(s.scoreSum/s.scoreCount):(s.findings>10?92:s.findings>5?74:61);
+    const scColor=sc>=85?'var(--cr)':sc>=65?'var(--hi)':'var(--lo)';
+    const visBadge=s.vis==='Public'?'bac':'';
+    const status=s.crit?'Critical':s.high?'High':'Clean';
+    const statusCls=s.crit?'brc':s.high?'brh':'brl';
+    return `<tr class="clickable-row" onclick="navigateToRepoDetail('${escAttr(r)}')" style="cursor:pointer">
+      <td><span style="font-family:var(--mono);font-size:13px;color:var(--ac2)">${r}</span></td>
+      <td><span style="font-family:var(--mono);font-size:13px;color:var(--mu)">${s.owner||'—'}</span></td>
+      <td><span class="badge ${visBadge}" style="${visBadge?'':`background:var(--sf3);color:var(--mu);border:1px solid var(--bd)`}">${s.vis}</span></td>
+      <td><span style="font-family:var(--mono);color:var(--cr);font-weight:700">${s.crit}</span></td>
+      <td><span style="font-family:var(--mono);color:var(--hi);font-weight:700">${s.high}</span></td>
+      <td><div class="rs-wrap"><div class="rs-bar"><div class="rs-fill" style="width:${sc}%;background:${scColor}"></div></div><span class="rs-n" style="color:${scColor}">${sc}</span></div></td>
+      <td style="font-size:12px;color:var(--mu);font-family:var(--mono)">${s.scan||'—'}</td>
+      <td><span class="badge ${statusCls}"><span class="bdo"></span>${status}</span></td>
+    </tr>`;
+  }).join('');
+  const typeCounts={};src.forEach(f=>{const t=f.secretType||f.secret_type||'unknown';typeCounts[t]=(typeCounts[t]||0)+1;});
+  const topTypes=Object.entries(typeCounts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const dashTopTypesEl=document.getElementById('dashTopTypes');
+  if(dashTopTypesEl){
+    dashTopTypesEl.innerHTML=topTypes.map(([t,c])=>{
+      const pct=src.length?c/src.length*100:0;
+      const cl=pct>30?'var(--cr)':pct>20?'var(--hi)':pct>10?'var(--pu)':'var(--me)';
+      return `<div class="mb-row mb" onclick="event.stopPropagation();dashSecretTypeClick('${t}')" style="cursor:pointer" title="Click to view ${t} findings"><span class="mb-label">${t}</span><div class="mb-t"><div class="mb-f" style="width:${pct}%;background:${cl}"></div></div><span class="mb-n" style="color:${cl}">${c}</span></div>`;
+    }).join('');
+  }
+  const hm=document.getElementById('dashHeatmap');
+  if(hm){
+    hm.innerHTML='';
+    const classes=['hc-0','hc-1','hc-2','hc-3','hc-4'];
+    for(let i=0;i<28;i++){
+      const lvl=src.length?Math.min(4,Math.floor(src.filter((_,j)=>j%28===i).length*2)):0;
+      const d=document.createElement('div');
+      d.className='hc '+classes[Math.min(lvl,4)];
+      d.title='Day '+(i+1)+': '+(lvl===0?'No findings':lvl+' finding'+(lvl>1?'s':''));
+      hm.appendChild(d);
+    }
+  }
+  const feed=document.getElementById('dashFeed');
+  if(feed){
+    const recent=src.slice(0,5);
+    feed.innerHTML=recent.length?recent.map((f,i)=>{
+      const sev=f.sev==='CRITICAL'?'var(--cr)':f.sev==='HIGH'?'var(--hi)':'var(--me)';
+      const badge=f.sev==='CRITICAL'?'brc':f.sev==='HIGH'?'brh':'brm';
+      const btxt=f.sev==='CRITICAL'?'NEW':f.sev==='HIGH'?'HIGH':'INFO';
+      return `<div class="feed-item" onclick="openChartModal('trend')">
+        <div class="feed-dot" style="background:${sev}"></div>
+        <div class="feed-body">
+          <div class="feed-msg"><strong>${f.sev==='CRITICAL'?'CRITICAL':f.sev==='HIGH'?'HIGH':'MEDIUM'}</strong> &mdash; ${f.secretType} in <span style="color:var(--ac2);font-family:var(--mono)">${f.file}</span></div>
+          <div class="feed-meta">${f.repo||'?'} &middot; ${f.date||'recent'}</div>
+        </div>
+        <span class="badge ${badge}">${btxt}</span>
+      </div>`;
+    }).join(''):'<div style="font-size:13px;color:var(--mu);padding:12px 0;text-align:center">No recent activity</div>';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODALS
+function openModal(title,sub,bodyHtml){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalSub').textContent=sub||'';
+  document.getElementById('modalBody').innerHTML=bodyHtml;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e){ if(e.target===document.getElementById('modalOverlay')) closeModalDirect(); }
+function closeModalDirect(){ document.getElementById('modalOverlay').classList.remove('open'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModalDirect(); });
+
+// ── DASHBOARD KPI CLICK — navigates to Findings tab with filter ──
+function dashKpiClick(type) {
+  // Reset filters first
+  resetF();
+  if (type === 'critical') {
+    document.getElementById('fSv').value = 'CRITICAL';
+  } else if (type === 'high') {
+    document.getElementById('fSv').value = 'HIGH';
+  }
+  // type === 'total' means no severity filter (show all)
+  applyF();
+  switchTab(1);
+}
+
+// ── NAVIGATE TO REPOS TAB ──
+function navigateToReposTab() {
+  switchTab(5);
+}
+
+// ── DASHBOARD SECRET TYPE CLICK — navigates to Findings tab filtered by secret type ──
+function dashSecretTypeClick(secretType) {
+  // Reset filters first
+  resetF();
+  // Set the secret type filter dropdown
+  const ty = document.getElementById('fTy');
+  if (ty) {
+    // Check if the option exists, if not add it
+    let found = false;
+    for (let i = 0; i < ty.options.length; i++) {
+      if (ty.options[i].value === secretType) {
+        ty.selectedIndex = i;
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      const opt = document.createElement('option');
+      opt.value = secretType;
+      opt.textContent = secretType;
+      ty.appendChild(opt);
+      ty.value = secretType;
+    }
+  }
+  applyF();
+  switchTab(1);
+}
+
+function openKpiModal(key){
+  const src=SCORED.length?SCORED:ALL;
+  const total=src.length;
+  const critical=src.filter(f=>(f.severity||f.sev||'HIGH')==='CRITICAL').length;
+  const high=src.filter(f=>(f.severity||f.sev||'')==='HIGH').length;
+  const medium=src.filter(f=>(f.severity||f.sev||'')==='MEDIUM').length;
+  const low=src.length-critical-high-medium;
+  const repos=new Set(src.map(f=>f.repo||exRepo(f.link||'')||'?'));
+  const repoCounts={};src.forEach(f=>{const r=f.repo||exRepo(f.link||'')||'?';repoCounts[r]=(repoCounts[r]||0)+1;});
+  const repoBars=Object.entries(repoCounts).sort((a,b)=>b[1]-a[1]).map(([r,c])=>`<div class="mb"><span class="mb-label">${r}</span><div class="mb-t"><div class="mb-f" style="width:${total?c/total*100:0}%;background:${['var(--cr)','var(--hi)','var(--pu)','var(--me)','var(--lo)'][Math.floor(Math.random()*5)]}"></div></div><span class="mb-n">${c}</span></div>`).join('');
+  const kpiModals={
+    total:{title:'Total Findings Breakdown',sub:total+' findings across all repos',
+      body:`<div class="detail-grid">
+        <div class="detail-tile"><div class="detail-n" style="color:var(--cr)">${critical}</div><div class="detail-l">Critical</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--hi)">${high}</div><div class="detail-l">High</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--me)">${medium}</div><div class="detail-l">Medium</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--lo)">${low}</div><div class="detail-l">Low</div></div>
+      </div>
+      <div class="modal-section-title">Findings per Repository</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">${repoBars||'<div style="font-size:13px;color:var(--mu)">No data</div>'}</div>
+      <div class="insight-box">Total of <strong>${total}</strong> findings across <strong>${repos.size}</strong> repo(s). ${critical>0?'<strong>'+critical+' critical</strong> findings require immediate attention.':''}</div>`},
+    critical:{title:'Critical Findings — '+critical+' Open',sub:'Severity score &ge; 85',
+      body:`<div class="detail-grid">
+        <div class="detail-tile"><div class="detail-n" style="color:var(--cr)">${critical}</div><div class="detail-l">Total Critical</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--hi)">${high}</div><div class="detail-l">High</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--ac2)">${repos.size}</div><div class="detail-l">Repos affected</div></div>
+      </div>
+      <div class="modal-section-title">Critical Finding Details</div>
+      <div style="display:flex;flex-direction:column">${src.filter(f=>f.sev==='CRITICAL').slice(0,5).map(f=>`<div class="finding-row"><span class="badge brc"><span class="bdo"></span>CRIT</span><span class="finding-file">${f.file}</span><span class="finding-line">Line ${f.line}</span><span style="font-family:var(--mono);font-size:12px;color:var(--mu)">${f.secretType}</span></div>`).join('')||'<div style="font-size:13px;color:var(--mu);padding:12px 0">No critical findings</div>'}</div>
+      <div class="insight-box" style="border-left-color:var(--cr)">Critical findings require immediate remediation. Prioritize secrets with high exposure days.</div>`},
+    high:{title:'High Severity Findings — '+high+' Open',sub:'Severity score 65&ndash;84',
+      body:`<div class="detail-grid">
+        <div class="detail-tile"><div class="detail-n" style="color:var(--hi)">${high}</div><div class="detail-l">High findings</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--cr)">${critical}</div><div class="detail-l">Critical</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--mu)">${total}</div><div class="detail-l">Total findings</div></div>
+      </div>
+      <div class="insight-box" style="border-left-color:var(--hi)">High severity findings should be addressed within 48 hours.</div>`},
+    repos:{title:'Repos at Risk — '+repos.size+' Repositories',sub:'All repositories with active findings',
+      body:`<div class="detail-grid">
+        <div class="detail-tile"><div class="detail-n" style="color:var(--pu)">${repos.size}</div><div class="detail-l">Repos</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--cr)">${critical}</div><div class="detail-l">Critical findings</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--hi)">${high}</div><div class="detail-l">High findings</div></div>
+      </div>
+      <div class="modal-section-title">Risk by Repository</div>
+      <div style="display:flex;flex-direction:column;gap:10px">${Object.entries(repoCounts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([r,c])=>`<div style="background:var(--sf2);border:1px solid rgba(239,68,68,.2);border-radius:var(--r);padding:10px 12px;display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:50%;background:${c>5?'var(--cr)':'var(--hi)'};flex-shrink:0"></span><span style="font-family:var(--mono);font-size:13px;flex:1">${r}</span><span style="font-family:var(--mono);font-size:13px;color:${c>5?'var(--cr)':'var(--hi)'}">${c} findings</span></div>`).join('')}</div>
+      <div class="insight-box">Prioritize repos with the most critical findings.</div>`},
+    exposure:{title:'Avg Exposure Time',sub:'Time between secret commit and detection',
+      body:`<div class="detail-grid">
+        <div class="detail-tile"><div class="detail-n" style="color:var(--cr)">${src.length?Math.max(...src.map(f=>f.exp||0)):0}d</div><div class="detail-l">Longest exposure</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--lo)">${src.length?Math.min(...src.map(f=>f.exp||0)):0}d</div><div class="detail-l">Shortest</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--me)">${src.length?Math.round(src.reduce((a,f)=>a+(f.exp||0),0)/src.length):0}d</div><div class="detail-l">Average</div></div>
+      </div>
+      <div class="insight-box">Reduce exposure time with pre-commit hooks and more frequent scanning.</div>`},
+    incidents:{title:'Open ServiceNow Incidents — '+incidents,sub:'Active incidents pending resolution',
+      body:(function(){
+        const uniqueIncNums = new Set(SN_INC.filter(f=>f.incidentNum).map(f=>f.incidentNum));
+        const uniqueCritNums = new Set(SN_INC.filter(f=>f.risk_level==='CRITICAL' && f.incidentNum).map(f=>f.incidentNum));
+        return `<div class="detail-grid">
+        <div class="detail-tile"><div class="detail-n" style="color:var(--pu)">${uniqueIncNums.size}</div><div class="detail-l">Total Incidents</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--cr)">${uniqueCritNums.size}</div><div class="detail-l">Critical</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--lo)">${uniqueIncNums.size}</div><div class="detail-l">Created</div></div>
+      </div>
+      <div class="insight-box" style="border-left-color:var(--ye)">ServiceNow incidents auto-created from critical and high findings.</div>`;
+      })()}
+  };
+  const d=kpiModals[key];
+  if(d)openModal(d.title,d.sub,d.body);
+}
+
+function openChartModal(key){
+  const src=SCORED.length?SCORED:ALL;
+  const total=src.length;
+  const critical=src.filter(f=>(f.severity||f.sev||'HIGH')==='CRITICAL').length;
+  const high=src.filter(f=>(f.severity||f.sev||'')==='HIGH').length;
+  const chartModals={
+    trend:{title:'Findings Over Time — Detailed View',sub:'Breakdown by severity',
+      body:`<div class="insight-box">Total <strong>${total}</strong> findings. Critical: ${critical}, High: ${high}.</div>`},
+    risk:{title:'Risk Distribution — Full Breakdown',sub:'Categorized by severity',
+      body:`<div class="detail-grid">
+        <div class="detail-tile"><div class="detail-n" style="color:var(--cr)">${total?Math.round(critical/total*100):0}%</div><div class="detail-l">Critical share</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--hi)">${total?Math.round(high/total*100):0}%</div><div class="detail-l">High share</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--lo)">${total?Math.round((total-critical-high)/total*100):0}%</div><div class="detail-l">Low share</div></div>
+      </div>
+      <div class="modal-section-title">Score Distribution</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--cr)">● Critical (85–100)</span><span style="font-family:var(--mono)">${critical} findings</span></div><div style="height:8px;background:var(--ft);border-radius:4px;overflow:hidden"><div style="height:100%;width:${total?critical/total*100:0}%;background:var(--cr);border-radius:4px"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--hi)">● High (65–84)</span><span style="font-family:var(--mono)">${high} findings</span></div><div style="height:8px;background:var(--ft);border-radius:4px;overflow:hidden"><div style="height:100%;width:${total?high/total*100:0}%;background:var(--hi);border-radius:4px"></div></div></div>
+      </div>`},
+    health:{title:'Security Health Score',sub:'Composite posture score',
+      body:`<div class="insight-box">Health is computed from finding severity distribution. Lower critical ratio equals higher score.</div>`},
+    coverage:{title:'Scan Coverage — All Repositories',sub:'Files scanned vs findings discovered',
+      body:`<div class="detail-grid">
+        <div class="detail-tile"><div class="detail-n" style="color:var(--lo)">${new Set(src.map(f=>f.repo||exRepo(f.link||'')||'?')).size}</div><div class="detail-l">Repos scanned</div></div>
+        <div class="detail-tile"><div class="detail-n" style="color:var(--cr)">${total}</div><div class="detail-l">Findings</div></div>
+      </div>`},
+    topTypes:{title:'Top Secret Types — Frequency Analysis',sub:'Click rows for details',
+      body:`<div class="insight-box">Most frequent secret types detected across all scanned repos.</div>`},
+    topFiles:{title:'Top Exposed Files',sub:'Files with highest secret concentration',
+      body:`<div class="insight-box">Filenames like .env, config.js, and terraform.tfvars are classic secret hotspots.</div>`}
+  };
+  const d=chartModals[key];
+  if(d)openModal(d.title,d.sub,d.body);
+}
+
+// ═══════════════════════════════════════════════════════════
+// AI SCORING CHARTS
+function chartSource(){
+  return SCORED.length ? SCORED : ALL;
+}
+function chartColor(v){
+  if(v>=85)return '#ef4444';
+  if(v>=65)return '#f97316';
+  if(v>=45)return '#06b6d4';
+  return '#22c55e';
+}
+function canvasFor(id){
+  const c=document.getElementById(id);
+  if(!c)return null;
+  const wrap=c.parentElement;
+  const w=Math.max(320, wrap.clientWidth || 560);
+  const h=Math.max(180, wrap.clientHeight || 190);
+  const dpr=window.devicePixelRatio || 1;
+  c.width=Math.floor(w*dpr); c.height=Math.floor(h*dpr);
+  c.style.width=w+'px'; c.style.height=h+'px';
+  const ctx=c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {c,ctx,w,h};
+}
+function drawEmpty(id,msg){
+  const box=canvasFor(id); if(!box)return;
+  const {ctx,w,h}=box;
+  ctx.fillStyle='#64748b';ctx.font='12px JetBrains Mono, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(msg,w/2,h/2);
+}
+function drawDoughnut(id,items){
+  const box=canvasFor(id); if(!box)return;
+  const {ctx,w,h}=box;
+  const total=items.reduce((a,x)=>a+x.value,0);
+  if(!total){drawEmpty(id,'No scored findings');return;}
+  const cx=Math.min(w*0.38, w-160), cy=h/2, r=Math.min(h*0.34,w*0.22), inner=r*0.58;
+  let a=-Math.PI/2;
+  items.forEach(it=>{ const slice=(it.value/total)*Math.PI*2; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,a,a+slice); ctx.closePath(); ctx.fillStyle=it.color; ctx.fill(); a+=slice; });
+  ctx.globalCompositeOperation='destination-out'; ctx.beginPath(); ctx.arc(cx,cy,inner,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#e2e8f0';ctx.font='700 22px JetBrains Mono, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(total),cx,cy-3);
+  ctx.fillStyle='#64748b';ctx.font='10px JetBrains Mono, monospace';ctx.fillText('findings',cx,cy+17);
+  let y=42; ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='11px JetBrains Mono, monospace';
+  items.forEach(it=>{ctx.fillStyle=it.color;ctx.fillRect(w-170,y-5,10,10);ctx.fillStyle='#94a3b8';ctx.fillText(`${it.label} ${it.value}`,w-152,y);y+=24;});
+}
+function drawBars(id,items,maxValue=100){
+  const box=canvasFor(id); if(!box)return;
+  const {ctx,w,h}=box;
+  const data=items.filter(x=>x.value>0).slice(0,8);
+  if(!data.length){drawEmpty(id,'No chart data');return;}
+  const left=130,right=18,top=18,rowH=Math.min(28,(h-top-18)/data.length),barH=Math.max(10,rowH*0.52);
+  const max=Math.max(maxValue,...data.map(x=>x.value));
+  ctx.font='10px JetBrains Mono, monospace';ctx.textBaseline='middle';
+  data.forEach((it,i)=>{
+    const y=top+i*rowH+rowH/2;
+    const label=(it.label||'?').length>20?(it.label||'?').slice(0,18)+'...':(it.label||'?');
+    ctx.fillStyle='#94a3b8';ctx.textAlign='right';ctx.fillText(label,left-10,y);
+    ctx.fillStyle='rgba(148,163,184,.13)';ctx.fillRect(left,y-barH/2,w-left-right,barH);
+    const bw=(w-left-right)*(it.value/max);
+    ctx.fillStyle=it.color||chartColor(it.value);ctx.fillRect(left,y-barH/2,bw,barH);
+    ctx.fillStyle='#e2e8f0';ctx.textAlign='left';ctx.fillText(String(Math.round(it.value)),left+bw+6,y);
+  });
+}
+function rebuildCharts(){
+  const src=chartSource();
+  if(!src.length){['chDist','chType','chRepo','chPriv'].forEach(id=>drawEmpty(id,'No findings loaded'));return;}
+  Object.values(charts).forEach(c=>{try{c.destroy&&c.destroy();}catch{}});charts={};
+  const levels={CRITICAL:0,HIGH:0,MEDIUM:0,LOW:0};
+  src.forEach(f=>{const lvl=f.risk_level||f.riskLevel||((f.riskScore||f.risk_score||0)>=85?'CRITICAL':(f.riskScore||f.risk_score||0)>=65?'HIGH':(f.riskScore||f.risk_score||0)>=45?'MEDIUM':'LOW');levels[lvl]=(levels[lvl]||0)+1;});
+  drawDoughnut('chDist',[
+    {label:'Critical',value:levels.CRITICAL,color:'#ef4444'},
+    {label:'High',value:levels.HIGH,color:'#f97316'},
+    {label:'Medium',value:levels.MEDIUM,color:'#06b6d4'},
+    {label:'Low',value:levels.LOW,color:'#22c55e'}
+  ]);
+  const byType={};
+  src.forEach(f=>{const k=f.secretType||f.secret_type||'Unknown'; const v=f.riskScore||f.risk_score||0; byType[k]=byType[k]||{sum:0,count:0}; byType[k].sum+=v; byType[k].count++;});
+  drawBars('chType',Object.entries(byType).map(([label,o])=>({label,value:Math.round(o.sum/o.count),color:chartColor(o.sum/o.count)})).sort((a,b)=>b.value-a.value),100);
+  const byRepo={};
+  src.forEach(f=>{const k=f.repo||exRepo(f.link||f.Link||'')||'unknown'; byRepo[k]=(byRepo[k]||0)+1;});
+  drawBars('chRepo',Object.entries(byRepo).map(([label,value],i)=>({label,value,color:['#6366f1','#ef4444','#f97316','#06b6d4','#22c55e','#8b5cf6'][i%6]})).sort((a,b)=>b.value-a.value),Math.max(1,...Object.values(byRepo)));
+  const byPriv={};
+  src.forEach(f=>{const k=f.privilege||f.priv||'Unknown'; const v=f.riskScore||f.risk_score||0; byPriv[k]=byPriv[k]||{sum:0,count:0}; byPriv[k].sum+=v; byPriv[k].count++;});
+  drawBars('chPriv',Object.entries(byPriv).map(([label,o])=>({label,value:Math.round(o.sum/o.count),color:chartColor(o.sum/o.count)})).sort((a,b)=>b.value-a.value),100);
+}
+
+// SERVICENOW TABLE
+const ASSIGNED=['Alice Chen','Bob Singh','Carol Wu','David Kim','Emma Patel'];
+function getPrio(ai_score){return ai_score>=80?'P1 - Critical':ai_score>=60?'P2 - High':ai_score>=40?'P3 - Medium':'P4 - Low';}
+function prioCls(p){return p.startsWith('P1')?'p1':p.startsWith('P2')?'p2':p.startsWith('P3')?'p3':'p4';}
+function renderSN(){
+  const src=SN_INC.length?SN_INC:(SCORED.length?SCORED:ALL);
+  const q=document.getElementById('snSrch').value.toLowerCase();
+  const pr=document.getElementById('snPrio').value;
+  const data=src.filter(f=>{
+    const prio=getPrio(f.ai_score||f.aiScore||50);
+    if(pr&&prio!==pr)return false;
+    const desc=`${f.secretType||f.secret_type||''} in ${f.file||f.File||''} repo ${f.repo||''}`;
+    if(q&&!(desc.toLowerCase().includes(q)||(f.incidentNum||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+  document.getElementById('snfl').textContent=`${data.length} incidents`;
+  const tb=document.getElementById('sntb');
+  if(!data.length){tb.innerHTML=`<tr><td colspan="8" class="empty-s"><div class="empty-ico">&#127991;</div>${SN_INC.length?'No incidents match':'0 incidents'}</td></tr>`;return;}
+  tb.innerHTML=data.map((f,i)=>{
+    const prio=getPrio(f.ai_score||50);
+    const inc=f.incidentNum||`INC${String(2001000+i).padStart(7,'0')}`;
+    const snLink=f.snLink||'#';
+    const stype=f.secretType||f.secret_type||'Secret';
+    const file=f.file||f.File||'?';
+    const repo=f.repo||'unknown';
+    const desc=`${stype} detected in ${repo}/${file}`;
+    const action=f.risk_score>=85||f.riskScore>=85?'Rotate immediately':'Investigate & rotate';
+    return`<tr>
+      <td><span class="badge bsn">${inc}</span></td>
+      <td style="font-size:13px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${desc}">${desc}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--mu)">${repo}</td>
+      <td><span class="pb ${prioCls(prio)}">${prio}</span></td>
+      <td style="font-size:13px">${ASSIGNED[i%ASSIGNED.length]}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--mu)">${(f.date||new Date().toISOString().slice(0,10))}</td>
+      <td style="font-size:13px;color:${(f.risk_score||f.riskScore||0)>=85?'var(--cr)':'var(--hi)'}">${action}</td>
+      <td><a href="${snLink}" target="_blank" rel="noopener" style="color:var(--mu);font-size:16px;text-decoration:none" title="Open in ServiceNow">&#x2197;</a></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// REPOSITORIES VIEW — Fetches aggregated data from backend /api/repos
+// ═══════════════════════════════════════════════════════════════════
+let CACHED_REPOS = [];
+let REPOS_LAST_SCAN = '';
+
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escAttr(s) {
+  return escHtml(s).replace(/'/g, '&#39;');
+}
+
+async function getRepoData(force) {
+  if (CACHED_REPOS.length && !force) return CACHED_REPOS;
+  try {
+    const r = await fetch(`${API}/api/repos`);
+    if (!r.ok) return [];
+    const d = await r.json();
+    CACHED_REPOS = d.repos || [];
+    REPOS_LAST_SCAN = d.lastScanAgo || '';
+    return CACHED_REPOS;
+  } catch {
+    return [];
+  }
+}
+
+async function renderRepoList() {
+  const repos = await getRepoData();
+  const q = (document.getElementById('repoSearch')?.value || '').toLowerCase();
+  const vf = document.getElementById('repoVisFilter')?.value || '';
+  const rf = document.getElementById('repoRiskFilter')?.value || '';
+  const sf = document.getElementById('repoStatusFilter')?.value || '';
+  const schedF = document.getElementById('repoSchedFilter')?.value || '';
+  const filteredRepos = repos.filter(r => {
+    if (q && !r.name.toLowerCase().includes(q) && !(r.org || '').toLowerCase().includes(q)) return false;
+    if (vf && r.vis !== vf) return false;
+    if (rf && r.status !== rf) return false;
+    if (sf && r.status !== sf) return false;
+    if (schedF && (r.schedule || 'Manual') !== schedF) return false;
+    return true;
+  });
+  const latestAgo = repos.map(r => r.lastScanAgo).filter(Boolean)[0] || REPOS_LAST_SCAN || '—';
+  document.getElementById('repoSummaryLabel').textContent =
+    `${repos.length} repos configured · Last scan ${latestAgo}`;
+  const tb = document.getElementById('repoTbody');
+  if (!filteredRepos.length) {
+    tb.innerHTML = `<tr><td colspan="13" class="empty-s"><div class="empty-ico">&#128196;</div>No repositories${repos.length ? ' match filters' : ' — scan a repo first'}</td></tr>`;
+    return;
+  }
+  // Precompute true average risk scores per repo from actual findings —
+  // same approach as the AI Scoring tab's "Avg Risk Score" KPI — instead of
+  // trusting a single static field from the backend that may be stale or 0.
+  const _listSrc = SCORED.length ? SCORED : ALL;
+  const _repoScoreMap = {};
+  _listSrc.forEach(f => {
+    const rs = f.riskScore ?? f.risk_score;
+    if (rs == null) return;
+    const rName = f.repo || exRepo(f.link || f.Link || '');
+    if (!rName) return;
+    if (!_repoScoreMap[rName]) _repoScoreMap[rName] = { sum: 0, count: 0 };
+    _repoScoreMap[rName].sum += Number(rs);
+    _repoScoreMap[rName].count++;
+  });
+  tb.innerHTML = filteredRepos.map(r => {
+    const _rs = _repoScoreMap[r.name];
+    const score = _rs && _rs.count > 0 ? Math.round(_rs.sum / _rs.count) : (r.riskScore ?? r.avgScore ?? 0);
+    const rsColor = score >= 80 ? 'var(--cr)' : score >= 60 ? 'var(--hi)' : score >= 40 ? 'var(--me)' : 'var(--lo)';
+    const riskBadge = { CRITICAL: 'brc', HIGH: 'brh', MEDIUM: 'brm', CLEAN: 'brl' }[r.status] || 'brl';
+    const visBadge = r.vis === 'Public' ? 'b-pub' : 'b-prv';
+    const trendColor = r.trendColor || rsColor;
+    const trend = r.trend || [r.findings, r.findings, r.findings, r.findings, r.findings, r.findings, r.findings];
+    const maxTrend = Math.max(...trend, 1);
+    const sparkBars = trend.map(v => {
+      const h = Math.max(4, Math.round((v / maxTrend) * 24));
+      return `<div class="spark-b" style="height:${h}px;width:5px;background:${trendColor}"></div>`;
+    }).join('');
+    const nextColor = r.nextScanIn === 'Overdue' ? 'var(--cr)' : 'var(--tx)';
+    const statusLabel = r.status === 'CLEAN' ? 'Clean' : r.status;
+    return `<tr onclick="openRepoDetail('${escAttr(r.name)}')" style="cursor:pointer">
+      <td>
+        <div style="font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ac2)">${escHtml(r.name)}</div>
+        <div style="font-size:12px;color:var(--mu);margin-top:2px">${escHtml(r.defaultBranch || 'main')} · depth ${r.depth || 50}</div>
+      </td>
+      <td style="font-family:var(--mono);font-size:13px;color:var(--mu)">${escHtml(r.org || '—')}</td>
+      <td><span class="badge ${visBadge}">${escHtml(r.vis)}</span></td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--me)">${escHtml(r.schedule || 'Manual')}</td>
+      <td>
+        <div style="font-family:var(--mono);font-size:13px">${escHtml(r.lastScan || '—')}</div>
+        <div style="font-size:12px;color:var(--mu)">${escHtml(r.lastScanAgo || '')}</div>
+      </td>
+      <td>
+        <div style="font-family:var(--mono);font-size:13px;color:${nextColor}">${escHtml(r.nextScanIn && r.nextScanIn !== '—' ? r.nextScanIn : (r.nextScan || '—'))}</div>
+      </td>
+      <td style="font-family:var(--mono);font-size:14px;font-weight:700">${r.findings}</td>
+      <td style="font-family:var(--mono);font-size:14px;font-weight:700;color:${r.critical ? 'var(--cr)' : 'var(--mu)'}">${r.critical}</td>
+      <td style="font-family:var(--mono);font-size:14px;font-weight:700;color:${r.high ? 'var(--hi)' : 'var(--mu)'}">${r.high}</td>
+      <td>
+        <div class="rs">
+          <div class="rs-bar"><div class="rs-fill" style="width:${Math.min(100, score)}%;background:${rsColor}"></div></div>
+          <span class="rs-n" style="color:${rsColor}">${score}</span>
+        </div>
+      </td>
+      <td><div class="spark">${sparkBars}</div></td>
+      <td><span class="badge ${riskBadge}"><span class="bdo"></span>${escHtml(statusLabel)}</span></td>
+      <td onclick="event.stopPropagation()">
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-lo btn-xs" onclick="scanRepoNow('${escAttr(r.url || '')}')">&#9654;</button>
+          <button class="btn btn-gr btn-xs" onclick="openRepoDetail('${escAttr(r.name)}')">&#128270;</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// Cross-tab navigation: switch to Repositories tab, then open the repo's detail view.
+// Used by Dashboard widgets (Repository Risk Summary, Scan Coverage) and the
+// finding detail page's "Repository" link, since those are not already on tab 5.
+function navigateToRepoDetail(name) {
+  if (!name) { toast('No repository name available', 'err'); return; }
+  switchTab(5);
+  // openRepoDetail is async (fetches repo data) — let the tab switch settle first
+  setTimeout(() => openRepoDetail(name), 0);
+}
+
+async function openRepoDetail(name) {
+  const repos = await getRepoData(true);
+  const r = repos.find(x => x.name === name);
+  if (!r) return;
+
+  CURRENT_REPO_DETAIL = r;
+  document.getElementById('v5').querySelectorAll('.view').forEach(v => v.style.display = 'none');
+  document.getElementById('repo-view-detail').style.display = 'flex';
+  document.getElementById('vtitle').textContent = r.name;
+
+  document.getElementById('repoBreadcrumb').innerHTML =
+    `<a onclick="showRepoList()">Repositories</a><span class="sep">›</span><span>${escHtml(r.name)}</span>`;
+  document.getElementById('repoDetailActions').innerHTML =
+    `<button class="btn btn-gr btn-sm" onclick="configureRepo('${escAttr(r.name)}')">&#9881; Configure</button>
+     <button class="btn btn-lo btn-sm" onclick="scanRepoNow('${escAttr(r.url || '')}')">&#9654; Run Scan Now</button>`;
+
+  // Compute the TRUE average risk score from this repo's own findings —
+  // same approach as the AI Scoring tab's "Avg Risk Score" KPI — instead of
+  // trusting a single static field from the backend.
+  const _detailSrc = SCORED.length ? SCORED : ALL;
+  const _repoScored = _detailSrc.filter(f => (f.repo || exRepo(f.link || f.Link || '')) === r.name && (f.riskScore ?? f.risk_score) != null);
+  const score = _repoScored.length
+    ? Math.round(_repoScored.reduce((a, f) => a + Number(f.riskScore ?? f.risk_score ?? 0), 0) / _repoScored.length)
+    : (r.riskScore ?? r.avgScore ?? 0);
+  const rsColor = score >= 80 ? 'var(--cr)' : score >= 60 ? 'var(--hi)' : score >= 40 ? 'var(--me)' : 'var(--lo)';
+  const riskBadge = { CRITICAL: 'brc', HIGH: 'brh', MEDIUM: 'brm', CLEAN: 'brl' }[r.status] || 'brl';
+  const visBadge = r.vis === 'Public' ? 'b-pub' : 'b-prv';
+  const findingsList = r.findingsList || r.findingDetails || [];
+  const scanHistory = r.scanHistory || [{ date: r.lastScan || r.latestDate || '—', duration: r.scanDuration || '—', findings: r.findings, status: r.status, files: r.scannedFiles || 0 }];
+
+  const findingRows = findingsList.length ? findingsList.map(f => {
+    const fc = { CRITICAL: 'brc', HIGH: 'brh', MEDIUM: 'brm', LOW: 'brl' }[f.sev || f.severity] || 'brl';
+    const rs = f.riskScore || f.risk_score || 0;
+    const rsC = rs >= 80 ? 'var(--cr)' : rs >= 60 ? 'var(--hi)' : 'var(--me)';
+    const stCls = f.status === 'Resolved' ? 'b-res' : f.status === 'False Positive' ? 'b-fp' : f.status === 'Accepted Risk' ? 'b-acc' : 'b-open';
+    return `<tr onclick="viewRepoFindings('${escAttr(r.name)}')">
+      <td style="font-family:var(--mono);font-size:12px;color:var(--mu)">${escHtml(String(f.id || ''))}</td>
+      <td style="font-family:var(--mono);font-size:13px">${escHtml(f.secretType || f.secret_type || '')}</td>
+      <td><span style="font-family:var(--mono);font-size:12px;color:var(--ac2)">${escHtml(f.file || '')}</span><span style="color:var(--mu);font-family:var(--mono);font-size:12px">:${f.line || 0}</span></td>
+      <td><span class="badge ${fc}"><span class="bdo"></span>${f.sev || f.severity || ''}</span></td>
+      <td><div class="rs"><div class="rs-bar"><div class="rs-fill" style="width:${Math.min(100, rs)}%;background:${rsC}"></div></div><span class="rs-n" style="color:${rsC}">${rs || '—'}</span></div></td>
+      <td><span class="badge ${stCls}">${escHtml(f.status || 'Open')}</span></td>
+      <td onclick="event.stopPropagation()"><button class="btn btn-gr btn-xs" onclick="viewRepoFindings('${escAttr(r.name)}')">&#128270;</button></td>
+    </tr>`;
+  }).join('')
+  : `<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--mu);font-family:var(--mono);font-size:14px">No findings — repository is clean</td></tr>`;
+
+  const histRows = scanHistory.map(h => {
+    const sc = { CRITICAL: 'brc', HIGH: 'brh', MEDIUM: 'brm', CLEAN: 'brl' }[h.status] || 'brl';
+    return `<tr>
+      <td style="font-family:var(--mono);font-size:13px">${escHtml(h.date || '—')}</td>
+      <td style="font-family:var(--mono);font-size:13px">${escHtml(h.duration || '—')}</td>
+      <td style="font-family:var(--mono);font-size:13px">${Number(h.files || 0).toLocaleString()}</td>
+      <td style="font-family:var(--mono);font-size:14px;font-weight:700;color:${h.findings ? 'var(--hi)' : 'var(--lo)'}">${h.findings ?? 0}</td>
+      <td><span class="badge ${sc}"><span class="bdo"></span>${escHtml(h.status || 'CLEAN')}</span></td>
+      <td><button class="btn btn-gr btn-xs" onclick="toast('Scan log not available for this run')">&#128196; Log</button></td>
+    </tr>`;
+  }).join('');
+
+  const tokenWarn = r.tokenExpiry && r.tokenExpiry !== '—'
+    ? `<div class="token-warn">&#9888; Token expires ${escHtml(r.tokenExpiry)}</div>` : '';
+
+  document.getElementById('repoDetailContent').innerHTML = `
+    <div class="repo-header">
+      <div class="repo-header-left">
+        <h1>${escHtml(r.name)}</h1>
+        <div class="repo-meta-chips">
+          <span class="badge ${visBadge}">${escHtml(r.vis || 'Unknown')}</span>
+          <span class="badge ${riskBadge}"><span class="bdo"></span>${escHtml(r.status)}</span>
+          <span style="font-family:var(--mono);font-size:13px;color:var(--mu)">${escHtml(r.org || 'unknown')} / ${escHtml(r.name)}</span>
+          <span class="badge bac" onclick="window.open('${escAttr(r.url)}','_blank')" style="cursor:pointer">&#128279; GitHub &#8599;</span>
+        </div>
+        <div class="repo-desc">${escHtml(r.description || '')}</div>
+      </div>
+      <div class="repo-actions">
+        <button class="btn btn-lo" onclick="scanRepoNow('${escAttr(r.url || '')}')">&#9654; Run Scan Now</button>
+        <button class="btn btn-gr" onclick="configureRepo('${escAttr(r.name)}')">&#9881; Configure</button>
+        <button class="btn btn-gr" onclick="viewRepoFindings('${escAttr(r.name)}')">&#128269; All Findings</button>
+      </div>
+    </div>
+
+
+    <div class="repo-kpi-row">
+      <div class="kpi">
+        <div class="kpi-n" style="color:${rsColor}">${score}</div>
+        <div class="kpi-l">Risk Score</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:${Math.min(100, score)}%;background:${rsColor}"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n">${r.findings}</div>
+        <div class="kpi-l">Total Findings</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:${Math.min(r.findings * 8, 100)}%;background:var(--ac)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n" style="color:${r.critical ? 'var(--cr)' : 'var(--mu)'}">${r.critical}</div>
+        <div class="kpi-l">Critical</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:${Math.min(r.critical * 12, 100)}%;background:var(--cr)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n" style="color:${r.high ? 'var(--hi)' : 'var(--mu)'}">${r.high}</div>
+        <div class="kpi-l">High</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:${Math.min(r.high * 10, 100)}%;background:var(--hi)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n" style="color:var(--me)">${Number(r.scannedFiles || 0).toLocaleString()}</div>
+        <div class="kpi-l">Files Scanned</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:70%;background:var(--me)"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-n" style="color:var(--lo)">${escHtml(r.scanDuration || '—')}</div>
+        <div class="kpi-l">Last Scan Duration</div>
+        <div class="kpi-bar"><div class="kpi-bf" style="width:40%;background:var(--lo)"></div></div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab act" onclick="switchRepoTab(this,'rp-overview')">Overview</button>
+      <button class="tab" onclick="switchRepoTab(this,'rp-findings')">Findings (${findingsList.length})</button>
+      <button class="tab" onclick="switchRepoTab(this,'rp-history')">Scan History (${scanHistory.length})</button>
+    </div>
+
+    <div class="tab-pane act" id="rp-overview">
+      <div class="repo-overview-grid">
+        <div class="card">
+          <div class="card-title">Repository Metadata</div>
+          <div class="dc-row"><span class="dc-k">Full Name</span><span class="dc-v">${escHtml(r.org || 'unknown')}/${escHtml(r.name)}</span></div>
+          <div class="dc-row"><span class="dc-k">URL</span><span class="dc-v link" onclick="window.open('${escAttr(r.url)}','_blank')">${escHtml(r.url || '—')}</span></div>
+          <div class="dc-row"><span class="dc-k">Visibility</span><span class="dc-v">${escHtml(r.vis || 'Unknown')}</span></div>
+          <div class="dc-row"><span class="dc-k">Language</span><span class="dc-v">${escHtml(r.language || '—')}</span></div>
+          <div class="dc-row"><span class="dc-k">Size</span><span class="dc-v">${escHtml(r.size || '—')}</span></div>
+          <div class="dc-row"><span class="dc-k">Default Branch</span><span class="dc-v">${escHtml(r.defaultBranch || 'main')}</span></div>
+          <div class="dc-row"><span class="dc-k">Open PRs</span><span class="dc-v">${escHtml(String(r.openPRs ?? '—'))}</span></div>
+          <div class="dc-row"><span class="dc-k">Last Commit</span><span class="dc-v">${escHtml(r.lastCommit || r.latestDate || '—')}</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Scan Configuration</div>
+          <div class="dc-row"><span class="dc-k">Schedule</span><span class="dc-v" style="color:var(--me)">${escHtml(r.schedule || 'Manual')}</span></div>
+          <div class="dc-row"><span class="dc-k">Last Scan</span><span class="dc-v">${escHtml(r.lastScan || r.latestDate || '—')}</span></div>
+          <div class="dc-row"><span class="dc-k">Next Scan</span><span class="dc-v">${escHtml(r.nextScan || '—')}${r.nextScanIn && r.nextScanIn !== '—' ? ' (' + escHtml(r.nextScanIn) + ')' : ''}</span></div>
+          <div class="dc-row"><span class="dc-k">Clone Depth</span><span class="dc-v">${escHtml(String(r.depth || 50))} commits</span></div>
+          <div class="dc-row"><span class="dc-k">Branches</span><span class="dc-v">${r.allBranches ? 'All branches' : 'Default only'}</span></div>
+          <div class="dc-row"><span class="dc-k">Token</span><span class="dc-v">${escHtml(r.token || 'Not configured')}</span></div>
+          <div class="dc-row"><span class="dc-k">Token Expiry</span><span class="dc-v" style="color:${r.tokenExpiry && r.tokenExpiry !== '—' ? 'var(--ye)' : 'var(--mu)'}">${escHtml(r.tokenExpiry || '—')}</span></div>
+          ${tokenWarn}
+        </div>
+        <div class="card">
+          <div class="card-title">Risk Breakdown</div>
+          <div class="mb"><span class="mb-label">Critical</span><div class="mb-t"><div class="mb-f" style="width:${r.findings ? r.critical / r.findings * 100 : 0}%;background:var(--cr)"></div></div><span class="mb-n">${r.critical}</span></div>
+          <div class="mb"><span class="mb-label">High</span><div class="mb-t"><div class="mb-f" style="width:${r.findings ? r.high / r.findings * 100 : 0}%;background:var(--hi)"></div></div><span class="mb-n">${r.high}</span></div>
+          <div class="mb"><span class="mb-label">Medium</span><div class="mb-t"><div class="mb-f" style="width:${r.findings ? r.medium / r.findings * 100 : 0}%;background:var(--me)"></div></div><span class="mb-n">${r.medium}</span></div>
+          <div class="mb"><span class="mb-label">Low</span><div class="mb-t"><div class="mb-f" style="width:${r.findings ? r.low / r.findings * 100 : 0}%;background:var(--lo)"></div></div><span class="mb-n">${r.low}</span></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Scan Summary</div>
+          <div class="dc-row"><span class="dc-k">Duration</span><span class="dc-v">${escHtml(r.scanDuration || '—')}</span></div>
+          <div class="dc-row"><span class="dc-k">Files Scanned</span><span class="dc-v">${Number(r.scannedFiles || 0).toLocaleString()}</span></div>
+          <div class="dc-row"><span class="dc-k">New Findings</span><span class="dc-v" style="color:${r.findings ? 'var(--cr)' : 'var(--lo)'}">${r.findings}</span></div>
+          <div class="dc-row"><span class="dc-k">Overall Risk</span><span class="dc-v"><span class="badge ${riskBadge}"><span class="bdo"></span>${escHtml(r.status)}</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="rp-findings">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button class="btn btn-gr btn-sm" onclick="viewRepoFindings('${escAttr(r.name)}')">&#128269; View in Findings</button>
+      </div>
+      <table class="findings-table">
+        <thead><tr><th>ID</th><th>Secret Type</th><th>File : Line</th><th>Severity</th><th>Risk Score</th><th>Status</th><th></th></tr></thead>
+        <tbody>${findingRows}</tbody>
+      </table>
+    </div>
+
+    <div class="tab-pane" id="rp-history">
+      <table class="hist-table">
+        <thead><tr><th>Scan Date</th><th>Duration</th><th>Files</th><th>Findings</th><th>Result</th><th>Log</th></tr></thead>
+        <tbody>${histRows}</tbody>
+      </table>
+    </div>`;
+}
+
+let CURRENT_REPO_DETAIL = null;
+
+function viewRepoFindings(repoName) {
+  curRepo = repoName;
+  const sel = document.getElementById('fRp');
+  if (sel) sel.value = repoName;
+  applyF();
+  switchTab(1);
+}
+
+function scanRepoNow(url) {
+  if (!url) { toast('No repository URL available', 'err'); return; }
+  const area = document.getElementById('urlArea');
+  if (area) area.value = url;
+  switchTab(4);
+  toast('Scan tab opened — click Start Scan', 'ok');
+}
+
+function configureRepo(name) {
+  toast('Repository configuration: ' + (name || 'repo'), 'ok');
+}
+
+function showRepoList() {
+  CACHED_REPOS = [];
+  CURRENT_REPO_DETAIL = null;
+  document.getElementById('v5').querySelectorAll('.view').forEach(v => v.style.display = '');
+  document.getElementById('repo-view-list').style.display = 'flex';
+  document.getElementById('repo-view-detail').style.display = 'none';
+  document.getElementById('vtitle').textContent = 'Repositories';
+  renderRepoList();
+}
+
+function switchRepoTab(el, paneId) {
+  const page = document.getElementById('repoDetailContent');
+  page.querySelectorAll('.tab').forEach(t => t.classList.remove('act'));
+  page.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('act'));
+  el.classList.add('act');
+  document.getElementById(paneId).classList.add('act');
+}
+
+// ═══════════════════════════════════════════════════════════
+// EVENTS & INIT
+const urlArea=document.getElementById('urlArea'); if(urlArea)urlArea.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')startScan();});
+function bootDashboardUser(){
+  if(bootDashboardUser.done)return;
+  bootDashboardUser.done=true;
+  clearDashboardState(false);
+  loadResults();
+  loadSnConfig();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootDashboardUser);
+else bootDashboardUser();
+window.addEventListener('pageshow',()=>{if(!ALL.length)loadResults();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ALL.length)loadResults();});
+</script>
+
+<span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span><span id="PING_CONTENT_APS_BALLOON" style="display: none;"></span></body></html>
+</final_file_content>
